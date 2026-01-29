@@ -3,11 +3,32 @@
 
 namespace ui::assets
 {
-    const uint8_t g_app_ico[] = {
+    constexpr uint8_t g_app_image[] = {
 
 #embed "LitRealm.png"
 
     };
 
-    const size_t g_app_ico_size = sizeof(g_app_ico);
+    wxImage& AppImage()
+    {
+        static wxImage image = []()
+        {
+            wxMemoryInputStream stream(g_app_image, sizeof(g_app_image));
+            return wxImage(stream, wxBITMAP_TYPE_PNG);
+        }();
+
+        return image;
+    }
+
+    wxIcon& AppIcon()
+    {
+        static wxIcon icon = []()
+        {
+            wxIcon icon;
+            icon.CopyFromBitmap(AppImage());
+            return icon;
+        }();
+
+        return icon;
+    }
 }

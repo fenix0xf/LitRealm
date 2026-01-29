@@ -15,18 +15,7 @@ namespace ui
             wxPersistentRegisterAndRestore(this, "LitRealmFrame");
             wxPersistentRegisterAndRestore(m_splitter1, "LitRealmFrameSplitter");
 
-            wxMemoryInputStream stream(assets::g_app_ico, assets::g_app_ico_size);
-
-            if (const wxImage image{stream, wxBITMAP_TYPE_PNG}; image.IsOk())
-            {
-                wxIcon icon;
-                icon.CopyFromBitmap(image);
-
-                if (icon.IsOk())
-                {
-                    SetIcon(icon);
-                }
-            }
+            SetIcon(assets::AppIcon());
         }
 
         void OnOKButtonClick(wxCommandEvent& event) override
