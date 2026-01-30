@@ -4,9 +4,12 @@
 namespace ui::assets
 {
     constexpr uint8_t g_app_image[] = {
-
+#if _MSC_VER
+#warning "MSVC workaround for #embed! TODO: Remove after MCVC update!"
+#include "LitRealm.png.txt"
+#else
 #embed "LitRealm.png"
-
+#endif
     };
 
     wxImage& AppImage()
