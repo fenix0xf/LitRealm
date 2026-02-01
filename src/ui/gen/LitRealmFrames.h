@@ -10,18 +10,19 @@
 #include <wx/artprov.h>
 #include <wx/xrc/xmlres.h>
 #include <wx/intl.h>
-#include <wx/panel.h>
-#include <wx/gdicmn.h>
-#include <wx/font.h>
-#include <wx/colour.h>
-#include <wx/settings.h>
+#include <wx/menu.h>
 #include <wx/string.h>
 #include <wx/bitmap.h>
 #include <wx/image.h>
 #include <wx/icon.h>
+#include <wx/gdicmn.h>
+#include <wx/font.h>
+#include <wx/colour.h>
+#include <wx/settings.h>
+#include <wx/toolbar.h>
+#include <wx/panel.h>
 #include <wx/notebook.h>
 #include <wx/sizer.h>
-#include <wx/menu.h>
 #include <wx/statusbr.h>
 #include <wx/frame.h>
 
@@ -39,14 +40,17 @@ namespace ui
 			private:
 
 			protected:
-				wxNotebook* m_notebook2;
-				wxPanel* m_panel3;
-				wxPanel* m_panel4;
-				wxPanel* m_panel5;
 				wxMenuBar* m_menubar2;
 				wxMenu* m_menu1;
 				wxMenu* m_menu2;
 				wxMenu* m_menu3;
+				wxToolBar* m_toolBar1;
+				wxToolBarToolBase* m_tool1;
+				wxToolBarToolBase* m_tool2;
+				wxNotebook* m_notebook2;
+				wxPanel* m_panel3;
+				wxPanel* m_panel4;
+				wxPanel* m_panel5;
 				wxStatusBar* m_statusBar1;
 
 			public:

@@ -11,16 +11,16 @@ namespace ui
     public:
         LitRealmFrame() : LitRealmFrameBase{nullptr}
         {
-            m_splitter1->Disconnect(wxEVT_IDLE, wxIdleEventHandler(LitRealmFrameBase::m_splitter1OnIdle));
+            // m_splitter1->Disconnect(wxEVT_IDLE, wxIdleEventHandler(LitRealmFrameBase::m_splitter1OnIdle));
             wxPersistentRegisterAndRestore(this, "LitRealmFrame");
-            wxPersistentRegisterAndRestore(m_splitter1, "LitRealmFrameSplitter");
+            // wxPersistentRegisterAndRestore(m_splitter1, "LitRealmFrameSplitter");
 
             SetIcon(assets::AppIcon());
         }
 
-        void OnOKButtonClick(wxCommandEvent& event) override
-        {
-            wxMessageBox("OK button clicked!", "Information", wxOK | wxICON_INFORMATION, this);
-        }
+        // void OnOKButtonClick(wxCommandEvent& event) override
+        // {
+        //     wxMessageBox("OK button clicked!", "Information", wxOK | wxICON_INFORMATION, this);
+        // }
     };
 }
