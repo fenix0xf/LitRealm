@@ -19,38 +19,40 @@ LitRealmFrameBase::LitRealmFrameBase( wxWindow* parent, wxWindowID id, const wxS
 	wxBoxSizer* bSizer1;
 	bSizer1 = new wxBoxSizer( wxHORIZONTAL );
 
-	m_splitter1 = new wxSplitterWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_3D );
-	m_splitter1->Connect( wxEVT_IDLE, wxIdleEventHandler( LitRealmFrameBase::m_splitter1OnIdle ), NULL, this );
+	m_notebook2 = new wxNotebook( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
+	m_panel3 = new wxPanel( m_notebook2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	m_notebook2->AddPage( m_panel3, _("a page"), true );
+	m_panel4 = new wxPanel( m_notebook2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	m_notebook2->AddPage( m_panel4, _("a page"), false );
+	m_panel5 = new wxPanel( m_notebook2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+	m_notebook2->AddPage( m_panel5, _("a page"), false );
 
-	m_panel3 = new wxPanel( m_splitter1, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
-	m_panel4 = new wxPanel( m_splitter1, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
-	wxBoxSizer* bSizer2;
-	bSizer2 = new wxBoxSizer( wxVERTICAL );
-
-	m_sdbSizer3 = new wxStdDialogButtonSizer();
-	m_sdbSizer3OK = new wxButton( m_panel4, wxID_OK );
-	m_sdbSizer3->AddButton( m_sdbSizer3OK );
-	m_sdbSizer3Cancel = new wxButton( m_panel4, wxID_CANCEL );
-	m_sdbSizer3->AddButton( m_sdbSizer3Cancel );
-	m_sdbSizer3->Realize();
-
-	bSizer2->Add( m_sdbSizer3, 1, wxEXPAND, 5 );
-
-
-	m_panel4->SetSizer( bSizer2 );
-	m_panel4->Layout();
-	bSizer2->Fit( m_panel4 );
-	m_splitter1->SplitVertically( m_panel3, m_panel4, 184 );
-	bSizer1->Add( m_splitter1, 1, wxEXPAND, 5 );
+	bSizer1->Add( m_notebook2, 1, wxEXPAND | wxALL, 5 );
 
 
 	this->SetSizer( bSizer1 );
 	this->Layout();
+	m_menubar2 = new wxMenuBar( 0 );
+	m_menu1 = new wxMenu();
+	m_menu1->AppendSeparator();
+
+	wxMenuItem* m_menuItem1;
+	m_menuItem1 = new wxMenuItem( m_menu1, wxID_ANY, wxString( _("MyMenuItem") ) , wxEmptyString, wxITEM_NORMAL );
+	m_menu1->Append( m_menuItem1 );
+
+	m_menubar2->Append( m_menu1, _("MyMenu") );
+
+	m_menu2 = new wxMenu();
+	m_menubar2->Append( m_menu2, _("MyMenu") );
+
+	m_menu3 = new wxMenu();
+	m_menubar2->Append( m_menu3, _("MyMenu") );
+
+	this->SetMenuBar( m_menubar2 );
+
+	m_statusBar1 = this->CreateStatusBar( 1, wxSTB_SIZEGRIP, wxID_ANY );
 
 	this->Centre( wxBOTH );
-
-	// Connect Events
-	m_sdbSizer3OK->Connect( wxEVT_COMMAND_BUTTON_CLICKED, wxCommandEventHandler( LitRealmFrameBase::OnOKButtonClick ), NULL, this );
 }
 
 LitRealmFrameBase::~LitRealmFrameBase()

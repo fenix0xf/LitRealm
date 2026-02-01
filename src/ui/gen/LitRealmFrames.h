@@ -16,9 +16,13 @@
 #include <wx/colour.h>
 #include <wx/settings.h>
 #include <wx/string.h>
+#include <wx/bitmap.h>
+#include <wx/image.h>
+#include <wx/icon.h>
+#include <wx/notebook.h>
 #include <wx/sizer.h>
-#include <wx/button.h>
-#include <wx/splitter.h>
+#include <wx/menu.h>
+#include <wx/statusbr.h>
 #include <wx/frame.h>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -35,28 +39,21 @@ namespace ui
 			private:
 
 			protected:
-				wxSplitterWindow* m_splitter1;
+				wxNotebook* m_notebook2;
 				wxPanel* m_panel3;
 				wxPanel* m_panel4;
-				wxStdDialogButtonSizer* m_sdbSizer3;
-				wxButton* m_sdbSizer3OK;
-				wxButton* m_sdbSizer3Cancel;
-
-				// Virtual event handlers, override them in your derived class
-				virtual void OnOKButtonClick( wxCommandEvent& event ) = 0;
-
+				wxPanel* m_panel5;
+				wxMenuBar* m_menubar2;
+				wxMenu* m_menu1;
+				wxMenu* m_menu2;
+				wxMenu* m_menu3;
+				wxStatusBar* m_statusBar1;
 
 			public:
 
-				LitRealmFrameBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Lit Realm"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 800,500 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
+				LitRealmFrameBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Lit Realm"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 842,551 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
 
 				~LitRealmFrameBase();
-
-				void m_splitter1OnIdle( wxIdleEvent& )
-				{
-					m_splitter1->SetSashPosition( 184 );
-					m_splitter1->Disconnect( wxEVT_IDLE, wxIdleEventHandler( LitRealmFrameBase::m_splitter1OnIdle ), NULL, this );
-				}
 
 		};
 
