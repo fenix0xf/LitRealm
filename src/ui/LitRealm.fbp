@@ -183,9 +183,6 @@
           <property name="statusbar"></property>
           <property name="tooltip"></property>
         </object>
-        <object class="toolSeparator" expanded="true">
-          <property name="permission">protected</property>
-        </object>
         <object class="tool" expanded="true">
           <property name="bitmap">Load From Art Provider; wxART_GO_FORWARD; wxART_TOOLBAR</property>
           <property name="context_menu">0</property>

@@ -7,10 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 
-################################################
-### Windows specific options and workarounds ###
-################################################
-if (MSVC)
+###########################################
+### OS specific options and workarounds ###
+###########################################
+set(WX_LIB_FAKE_TARGET wxWidgets_src_fake_target)
+if (WIN32 AND MSVC)
     #    Build wxWidgets using Visual Studio Build Tools 2026
     #
     # 1. Download and install Visual Studio Build Tools 2026: https://aka.ms/vs/stable/vs_BuildTools.exe
@@ -21,7 +22,19 @@ if (MSVC)
     # 5. Change current directory: cd ...\wxWidgets-3.2.9\build\msw
     # 6. Build debug libs: nmake -f makefile.vc BUILD=debug SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
     # 7. Build release libs: nmake -f makefile.vc BUILD=release SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
-    list(APPEND CMAKE_PREFIX_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
+    set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
+    list(APPEND CMAKE_PREFIX_PATH ${WX_LIB_PATH})
+
+    # Add fake wxWidgets target for code navigation in IDE
+    file(GLOB_RECURSE WX_LIB_SOURCES
+         ${WX_LIB_PATH}/src/*.[ch]*
+         ${WX_LIB_PATH}/include/*.[ch]*
+    )
+    add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
+    target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE
+                               ${WX_LIB_PATH}/src
+                               ${WX_LIB_PATH}/include
+    )
 
     # "/permissive-": disable Microsoft C++ extensions and compiler non standard behavior
     # "/Zc:preprocessor": disable old non-standard Microsoft preprocessor
@@ -30,7 +43,7 @@ if (MSVC)
     # Select static MSVC runtime (should be consistent with MSVC runtime in wxWidgets)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-    # Add global includes for MSVC CRT sources (for debug purposes)
+    # Add global includes for MSVC CRT sources (for code navigation in IDE)
     get_filename_component(COMPILER_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
     string(REGEX MATCH ".*/MSVC/[^/]+" MSVC_ROOT "${CMAKE_CXX_COMPILER}")
     set(MSVC_CRT_SRC_DIR "${MSVC_ROOT}/crt/src")
@@ -45,6 +58,14 @@ if (MSVC)
     else ()
         message(STATUS "MSVC CRT has not been found. Debug step into MSVC CRT sources will be unavailable.")
     endif ()
+elseif (LINUX)
+    # sudo pacman -S asp
+    # asp checkout wxwidgets-gtk3
+    # cd wxwidgets-gtk3/trunk
+    # makepkg -o
+    message(FATAL_ERROR "TODO!")
+else ()
+    message(FATAL_ERROR "Unsupported OS or compiler!")
 endif ()
 
 
@@ -58,10 +79,10 @@ find_package(wxWidgets REQUIRED COMPONENTS core base)
 ### Source files ###
 ####################
 list(APPEND SRC_FILES_MASK
-     src/*.[c,h]pp
-     src/ui/*.[c,h]pp
-     src/ui/assets/*.[c,h]pp
-     src/ui/gen/*.[c,h]pp
+     src/*.[ch]*
+     src/ui/*.[ch]*
+     src/ui/assets/*.[ch]*
+     src/ui/gen/*.[ch]*
 )
 if (MSVC)
     list(APPEND SRC_FILES_MASK winres/manifest.rc)
@@ -93,7 +114,6 @@ if (MSVC)
     # Windows specific options
     set_property(TARGET ${TARGET_NAME} PROPERTY WIN32_EXECUTABLE ON)
     target_link_options(${TARGET_NAME} PRIVATE "/MANIFEST:NO") # We use our own manifest file
-
 else ()
     # Linux specific options
     target_compile_options(${TARGET_NAME} PRIVATE
@@ -114,3 +134,11 @@ else ()
 
     target_link_libraries(${TARGET_NAME} PRIVATE stdc++exp) # for std::stacktrace on GCC
 endif ()
+
+
+# Copy assets to build directory
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory
+                   "${CMAKE_SOURCE_DIR}/assets"
+                   "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets"
+                   COMMENT "Copy assets to build directory"
+)

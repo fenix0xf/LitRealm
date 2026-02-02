@@ -2,7 +2,6 @@
 
 #include "pch.hpp"
 #include "gen/LitRealmFrames.h"
-#include "assets/assets.hpp"
 
 namespace ui
 {
@@ -15,7 +14,8 @@ namespace ui
             wxPersistentRegisterAndRestore(this, "LitRealmFrame");
             // wxPersistentRegisterAndRestore(m_splitter1, "LitRealmFrameSplitter");
 
-            SetIcon(assets::AppIcon());
+            wxIcon icon{"assets/LitRealm.ico", wxBITMAP_TYPE_ANY};
+            SetIcon(icon);
         }
 
         // void OnOKButtonClick(wxCommandEvent& event) override
