@@ -68,15 +68,21 @@ elseif (LINUX)
     # Add fake wxWidgets target for code navigation in IDE
     if (EXISTS "${WX_LIB_PATH}")
         file(GLOB_RECURSE WX_LIB_SOURCES
-             ${WX_LIB_PATH}/src/*.[ch]*
-             ${WX_LIB_PATH}/include/*.[ch]*
+             ${WX_LIB_PATH}/src/common/*.[ch]*
+             ${WX_LIB_PATH}/src/generic/*.[ch]*
+             ${WX_LIB_PATH}/src/gtk/*.[ch]*
         )
         add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
         target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE
-                                   ${WX_LIB_PATH}/src
-                                   ${WX_LIB_PATH}/include
+                                   /usr/lib/wx/include/gtk3-unicode-3.2
+                                   /usr/include/wx-3.2
         )
-
+        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE
+                                   WXUSINGDLL
+                                   __WXGTK3__
+                                   __WXGTK__
+                                   _FILE_OFFSET_BITS=64
+        )
         message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
     else ()
         message(STATUS "wxWidgets sources has not been found.")
