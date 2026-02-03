@@ -56,14 +56,31 @@ if (WIN32 AND MSVC)
         )
         message(STATUS "MSVC CRT has been added as a global include: ${MSVC_CRT_SRC_DIR}")
     else ()
-        message(STATUS "MSVC CRT has not been found. Debug step into MSVC CRT sources will be unavailable.")
+        message(STATUS "MSVC CRT has not been found. MSVC CRT sources will be unavailable.")
     endif ()
 elseif (LINUX)
-    # sudo pacman -S asp
-    # asp checkout wxwidgets-gtk3
-    # cd wxwidgets-gtk3/trunk
-    # makepkg -o
-    message(FATAL_ERROR "TODO!")
+    # These steps are necessary only for wxWidgets sources navigation in IDE.
+    #
+    # 1. Download wxWidgets 3.2.9: https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.9/wxWidgets-3.2.9.7z
+    # 2. Unpack wxWidgets-3.2.9.7z to ${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9
+    set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
+
+    # Add fake wxWidgets target for code navigation in IDE
+    if (EXISTS "${WX_LIB_PATH}")
+        file(GLOB_RECURSE WX_LIB_SOURCES
+             ${WX_LIB_PATH}/src/*.[ch]*
+             ${WX_LIB_PATH}/include/*.[ch]*
+        )
+        add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
+        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE
+                                   ${WX_LIB_PATH}/src
+                                   ${WX_LIB_PATH}/include
+        )
+
+        message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
+    else ()
+        message(STATUS "wxWidgets sources has not been found.")
+    endif ()
 else ()
     message(FATAL_ERROR "Unsupported OS or compiler!")
 endif ()
