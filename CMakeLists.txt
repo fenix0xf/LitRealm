@@ -26,15 +26,19 @@ if (WIN32 AND MSVC)
     list(APPEND CMAKE_PREFIX_PATH ${WX_LIB_PATH})
 
     # Add fake wxWidgets target for code navigation in IDE
-    file(GLOB_RECURSE WX_LIB_SOURCES
-         ${WX_LIB_PATH}/src/*.[ch]*
-         ${WX_LIB_PATH}/include/*.[ch]*
-    )
-    add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
-    target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE
-                               ${WX_LIB_PATH}/src
-                               ${WX_LIB_PATH}/include
-    )
+    if (EXISTS "${WX_LIB_PATH}")
+        file(GLOB_RECURSE WX_LIB_SOURCES
+             ${WX_LIB_PATH}/src/common/*.[ch]*
+             ${WX_LIB_PATH}/src/generic/*.[ch]*
+             ${WX_LIB_PATH}/src/msw/*.[ch]*
+        )
+        add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
+        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE ${WX_LIB_PATH}/lib/vc_x64_lib/mswu ${WX_LIB_PATH}/include)
+        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE __WXMSW__ _FILE_OFFSET_BITS=64)
+        message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
+    else ()
+        message(STATUS "wxWidgets sources has not been found.")
+    endif ()
 
     # "/permissive-": disable Microsoft C++ extensions and compiler non standard behavior
     # "/Zc:preprocessor": disable old non-standard Microsoft preprocessor
@@ -73,16 +77,8 @@ elseif (LINUX)
              ${WX_LIB_PATH}/src/gtk/*.[ch]*
         )
         add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
-        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE
-                                   /usr/lib/wx/include/gtk3-unicode-3.2
-                                   /usr/include/wx-3.2
-        )
-        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE
-                                   WXUSINGDLL
-                                   __WXGTK3__
-                                   __WXGTK__
-                                   _FILE_OFFSET_BITS=64
-        )
+        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE /usr/lib/wx/include/gtk3-unicode-3.2 /usr/include/wx-3.2)
+        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE WXUSINGDLL __WXGTK3__ __WXGTK__ _FILE_OFFSET_BITS=64)
         message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
     else ()
         message(STATUS "wxWidgets sources has not been found.")
@@ -159,7 +155,9 @@ else ()
 endif ()
 
 
-# Copy assets to build directory
+######################################
+### Copy assets to build directory ###
+######################################
 add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory
                    "${CMAKE_SOURCE_DIR}/assets"
                    "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets"
