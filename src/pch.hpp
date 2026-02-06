@@ -12,11 +12,13 @@
 #include <format>
 
 #include <array>
+#include <cctype>
 #include <memory>
 #include <string>
 #include <vector>
 #include <ranges>
 #include <chrono>
+#include <cstring>
 #include <numbers>
 #include <sstream>
 #include <utility>
@@ -26,6 +28,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <type_traits>
+#include <unordered_set>
 #include <source_location>
 
 #include <wx/wx.h>

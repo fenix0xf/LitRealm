@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.1)
 
-project(LitRealm LANGUAGES CXX)
+project(LitRealm LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -102,6 +102,7 @@ list(APPEND SRC_FILES_MASK
      src/ui/*.[ch]*
      src/ui/assets/*.[ch]*
      src/ui/gen/*.[ch]*
+     src/third_party/*.[ch]*
 )
 if (MSVC)
     list(APPEND SRC_FILES_MASK winres/manifest.rc)
@@ -123,7 +124,7 @@ add_executable(${TARGET_NAME} ${SRC_FILES})
 target_include_directories(${TARGET_NAME} PRIVATE src)
 #target_compile_definitions(${TARGET_NAME} PRIVATE )
 target_link_libraries(${TARGET_NAME} PRIVATE wxWidgets::wxWidgets)
-target_precompile_headers(${TARGET_NAME} PRIVATE src/pch.hpp)
+target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
 
 ###########################
