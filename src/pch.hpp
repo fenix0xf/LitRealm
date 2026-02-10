@@ -37,3 +37,5 @@
 #include <wx/persist/splitter.h>
 #include <wx/mstream.h>
 #include <wx/artprov.h>
+
+using namespace std::literals;
