@@ -4,7 +4,7 @@
 #include "inpx_loader.h"
 
 #ifdef _WIN32
-constexpr std::string_view g_test_inpx_file = "C:/books/library/library.inpx";
+constexpr std::string_view g_test_inpx_file = R"(C:\books\library\library.inpx)";
 #elifdef __linux__
 constexpr std::string_view g_test_inpx_file = "/home/user/books/library/library.inpx";
 #else

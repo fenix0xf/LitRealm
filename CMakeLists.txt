@@ -97,18 +97,12 @@ find_package(wxWidgets REQUIRED COMPONENTS core base)
 ####################
 ### Source files ###
 ####################
-list(APPEND SRC_FILES_MASK
-     src/*.[ch]*
-     src/ui/*.[ch]*
-     src/ui/assets/*.[ch]*
-     src/ui/gen/*.[ch]*
-     src/third_party/*.[ch]*
-)
-if (MSVC)
+list(APPEND SRC_FILES_MASK src/*.[ch]*)
+if (WIN32)
     list(APPEND SRC_FILES_MASK winres/manifest.rc)
 endif ()
 
-file(GLOB SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} ${SRC_FILES_MASK})
+file(GLOB_RECURSE SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} ${SRC_FILES_MASK})
 
 
 ####################
