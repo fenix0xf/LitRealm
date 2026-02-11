@@ -2,7 +2,7 @@
 
 #include "inpx_loader.h"
 
-#include "inpx_zip.h"
+#include "lib/zip_file.hpp"
 #include "tokenizer.h"
 
 namespace
@@ -11,37 +11,22 @@ namespace
     constexpr char INPX_ITEM_DELIMITER    = ':';
     constexpr char INPX_SUBITEM_DELIMITER = ',';
 
-    const char* DEFAULT_STRUCTURE = "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS";
+    constexpr auto default_structure = "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS"sv;
 }
 
 bool InpxLoader::Load(const std::string& inpx_path, LibraryIndex& lib, InpxCollectionInfo& info)
 {
-    InpxZip zip(inpx_path);
-    if (!zip.Open())
-    {
-        return false;
-    }
+    miniz_cpp::zip_file zip(inpx_path);
 
-    std::string structure;
-    std::string version;
-    std::string header_s;
-    std::string books;
+    auto structure = zip.has_file("structure.info") ? zip.read("structure.info") : std::string{default_structure};
 
-    zip.ReadFileToString("structure.info", structure);
-    zip.ReadFileToString("version.info", version);
-    zip.ReadFileToString("collection.info", header_s);
-    if (!zip.ReadFileToString("books.inp", books))
-    {
-        return false;
-    }
-
-    if (structure.empty())
-    {
-        structure = DEFAULT_STRUCTURE;
-    }
+    auto version  = zip.read("version.info");
+    auto header_s = zip.read("collection.info");
+    auto books    = zip.read("d.fb2-009373-367300.inp");
 
     info.structure = structure;
     info.version   = version;
+
     if (!header_s.empty())
     {
         ParseHeader(header_s, info.header);
