@@ -1,8 +1,8 @@
-#include "pch.hpp"
+#include "../pch.hpp"
 
 #include "inpx_loader.h"
 
-#include "lib/zip_file.hpp"
+#include "../lib/zip_file.hpp"
 #include "tokenizer.h"
 
 namespace

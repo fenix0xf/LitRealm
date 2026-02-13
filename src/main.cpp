@@ -1,7 +1,6 @@
 #include "pch.hpp"
 
 #include "ui/LitRealmFrame.hpp"
-#include "inpx_loader.h"
 
 #ifdef _WIN32
 constexpr auto g_test_inpx_file = R"(C:\books\library\library.inpx)"sv;
@@ -11,15 +10,16 @@ constexpr auto g_test_inpx_file = "/home/user/books/library/library.inpx"sv;
 #error Unsupported platform: define g_test_inpx_file for this OS.
 #endif
 
+static void inpx_load_test()
+{
+}
+
 class LitRealmApp : public wxApp
 {
 public:
     bool OnInit() override
     {
-        InpxLoader         inpx_loader;
-        LibraryIndex       inpx_index;
-        InpxCollectionInfo inpx_info;
-        inpx_loader.Load(std::string{g_test_inpx_file}, inpx_index, inpx_info);
+        inpx_load_test();
 
         wxInitAllImageHandlers();
         wxApp::OnInit();
