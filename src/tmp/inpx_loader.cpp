@@ -1,9 +1,9 @@
-#include "../pch.hpp"
+#include "pch.hpp"
 
 #include "inpx_loader.h"
-
-#include "../lib/zip_file.hpp"
 #include "tokenizer.h"
+
+#include "lib/miniz/zip_file.hpp"
 
 namespace
 {

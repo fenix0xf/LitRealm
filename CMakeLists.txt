@@ -115,7 +115,7 @@ add_executable(${TARGET_NAME} ${SRC_FILES})
 ### Common options ###
 ######################
 target_include_directories(${TARGET_NAME} PRIVATE src)
-#target_compile_definitions(${TARGET_NAME} PRIVATE )
+target_compile_definitions(${TARGET_NAME} PRIVATE MINIZ_CPP_USE_PCH=1)
 target_link_libraries(${TARGET_NAME} PRIVATE wxWidgets::wxWidgets)
 target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
