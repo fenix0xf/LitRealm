@@ -2,6 +2,9 @@
 
 #include "ui/LitRealmFrame.hpp"
 
+
+#include "lib/miniz/zip_file.hpp"
+
 namespace features_test
 {
 #ifdef _WIN32
@@ -19,18 +22,28 @@ namespace features_test
 
     void inpx_load_test()
     {
-        tf::Executor           executor;
-        tf::Taskflow           taskflow;
-        std::array<size_t, 20> array{10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200};
 
-        taskflow.for_each(std::begin(array), std::end(array), thread_worker);
+
+
+        tf::Executor executor;
+        tf::Taskflow taskflow;
+
+
+        // std::array<size_t, 20> array{10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200};
+        // taskflow.for_each(std::begin(array), std::end(array), thread_worker);
+
+        taskflow.emplace([] static
+        {
+            thread_worker(0);
+        });
+
         executor.run(taskflow).get();
     }
 }
 
 namespace detail
 {
-    void stdout_buffering_disable()
+    void stdout_buffering_off()
     {
         setvbuf(stdout, nullptr, _IONBF, 0);
     }
@@ -41,7 +54,7 @@ class LitRealmApp : public wxApp
 public:
     bool OnInit() override
     {
-        detail::stdout_buffering_disable();
+        detail::stdout_buffering_off();
 
         // for test only
         features_test::inpx_load_test();
