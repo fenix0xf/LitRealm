@@ -13,6 +13,8 @@ namespace detail
     std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
 }
 
+using book_id = uint32_t;
+
 struct book_author
 {
     std::string last_name;
@@ -59,7 +61,7 @@ private:
 // DEFAULTSTRUCTURE = 'AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS';
 struct book_item
 {
-    uint64_t                 unique_id;
+    book_id                  unique_id;
     std::vector<book_author> authors;
     std::vector<std::string> genres;
     std::string              title;
@@ -68,6 +70,10 @@ struct book_item
     bool                     is_deleted;
     book_date                date;
     std::string              lang;
-    std::string              rating; // TODO ?
     std::vector<std::string> keywords;
+};
+
+struct book_collection
+{
+    std::unordered_map<book_id, book_item> books;
 };
