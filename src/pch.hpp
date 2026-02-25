@@ -53,4 +53,6 @@
 #include "lib/taskflow/algorithm/sort.hpp"
 #include "lib/taskflow/algorithm/transform.hpp"
 
+#include "lib/ankerl/unordered_dense.hpp"
+
 using namespace std::literals;

@@ -4,6 +4,9 @@
 
 
 #include "lib/miniz/zip_file.hpp"
+#include "books_common.hpp"
+#include "books_loader.hpp"
+#include "inpx/inpx_loader.hpp"
 
 namespace features_test
 {
@@ -22,8 +25,11 @@ namespace features_test
 
     void inpx_load_test()
     {
+        inpx_loader inpx_ldr{};
 
+        books_loader& loader = inpx_ldr;
 
+        loader.load(g_test_inpx_file);
 
         tf::Executor executor;
         tf::Taskflow taskflow;
