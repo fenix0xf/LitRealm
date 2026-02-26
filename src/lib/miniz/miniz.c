@@ -3156,9 +3156,7 @@ static WCHAR* mz_utf8z_to_widechar(const char* str)
     WCHAR* wStr     = (WCHAR*)malloc(reqChars * sizeof(WCHAR));
     MultiByteToWideChar(CP_UTF8, 0, str, -1, wStr, reqChars);
     return wStr;
-}
-
-static FILE* mz_fopen(const char* pFilename, const char* pMode)
+}static FILE* mz_fopen(const char* pFilename, const char* pMode)
 {
     WCHAR*  wFilename = mz_utf8z_to_widechar(pFilename);
     WCHAR*  wMode     = mz_utf8z_to_widechar(pMode);
@@ -3167,9 +3165,7 @@ static FILE* mz_fopen(const char* pFilename, const char* pMode)
     free(wFilename);
     free(wMode);
     return err ? NULL : pFile;
-}
-
-static FILE* mz_freopen(const char* pPath, const char* pMode, FILE* pStream)
+}static FILE* mz_freopen(const char* pPath, const char* pMode, FILE* pStream)
 {
     WCHAR*  wPath = mz_utf8z_to_widechar(pPath);
     WCHAR*  wMode = mz_utf8z_to_widechar(pMode);
@@ -3544,10 +3540,7 @@ static MZ_TIME_T mz_zip_dos_to_time_t(int dos_time, int dos_date)
 static void mz_zip_time_t_to_dos_time(MZ_TIME_T time, mz_uint16* pDOS_time, mz_uint16* pDOS_date)
 {
 #ifdef _MSC_VER
-    struct tm  tm_struct;
-    struct tm* tm  = &tm_struct;
-    errno_t    err = localtime_s(tm, &time);
-    if (err)
+    struct tm tm_struct; struct tm* tm = &tm_struct; errno_t err = localtime_s(tm, &time); if (err)
     {
         *pDOS_date = 0;
         *pDOS_time = 0;
@@ -4618,10 +4611,13 @@ static mz_bool mz_zip_locate_file_binary_search(mz_zip_archive* pZip, const char
 int mz_zip_reader_locate_file(mz_zip_archive* pZip, const char* pName, const char* pComment, mz_uint flags)
 {
     mz_uint32 index;
+
     if (!mz_zip_reader_locate_file_v2(pZip, pName, pComment, flags, &index))
+    {
         return -1;
-    else
-        return (int)index;
+    }
+
+    return (int)index;
 }
 
 mz_bool mz_zip_reader_locate_file_v2(mz_zip_archive* pZip, const char* pName, const char* pComment, mz_uint flags, mz_uint32* pIndex)

@@ -29,6 +29,7 @@
 #include <expected>
 #include <iostream>
 #include <algorithm>
+#include <functional>
 #include <filesystem>
 #include <type_traits>
 #include <unordered_set>
@@ -54,5 +55,6 @@
 #include "lib/taskflow/algorithm/transform.hpp"
 
 #include "lib/ankerl/unordered_dense.hpp"
+#include "lib/miniz/zip_file.hpp"
 
 using namespace std::literals;

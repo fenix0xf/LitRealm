@@ -2,8 +2,6 @@
 
 #include "ui/LitRealmFrame.hpp"
 
-
-#include "lib/miniz/zip_file.hpp"
 #include "books_common.hpp"
 #include "books_loader.hpp"
 #include "inpx/inpx_loader.hpp"
@@ -29,7 +27,12 @@ namespace features_test
 
         books_loader& loader = inpx_ldr;
 
-        loader.load(g_test_inpx_file);
+        auto collection = loader.load(g_test_inpx_file);
+
+        if (!collection)
+        {
+            return;
+        }
 
         tf::Executor executor;
         tf::Taskflow taskflow;

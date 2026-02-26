@@ -39,6 +39,9 @@
 #include <string>
 #include <time.h>
 #include <vector>
+#include <expected>
+#include <functional>
+#include <string_view>
 #endif
 
 #include "miniz.h"
@@ -75,10 +78,10 @@ namespace miniz_cpp
     namespace detail
     {
 #ifdef _WIN32
-        inline char directory_separator     = '\\';
-        inline char alt_directory_separator = '/';
+        inline char directory_separator = '\\'; inline char alt_directory_separator = '/';
 #else
-        inline char directory_separator = '/'; inline char alt_directory_separator = '\\';
+        inline char directory_separator     = '/';
+        inline char alt_directory_separator = '\\';
 #endif
 
         inline std::string join_path(const std::vector<std::string>& parts)
@@ -180,11 +183,11 @@ namespace miniz_cpp
         inline tm safe_localtime(const time_t& t)
         {
 #ifdef _WIN32
-            tm time;
-            localtime_s(&time, &t);
-            return time;
+            tm time; localtime_s(&time, &t); return time;
 #else
-            tm* time = localtime(&t); assert(time != nullptr); return *time;
+            tm* time = localtime(&t);
+            assert(time != nullptr);
+            return *time;
 #endif
         }
 
@@ -239,7 +242,7 @@ namespace miniz_cpp
     class zip_file
     {
     public:
-        zip_file() : archive_{std::make_unique<mz_zip_archive>()}
+        zip_file() : m_archive{std::make_unique<mz_zip_archive>()}
         {
             reset();
         }
@@ -267,14 +270,14 @@ namespace miniz_cpp
         void load(std::istream& stream)
         {
             reset();
-            buffer_.assign(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
+            m_buffer.assign(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
             remove_comment();
             start_read();
         }
 
         void load(const std::string& filename)
         {
-            filename_ = filename;
+            m_filename = filename;
             std::ifstream stream(filename, std::ios::binary);
             load(stream);
         }
@@ -282,99 +285,99 @@ namespace miniz_cpp
         void load(const std::vector<unsigned char>& bytes)
         {
             reset();
-            buffer_.assign(bytes.begin(), bytes.end());
+            m_buffer.assign(bytes.begin(), bytes.end());
             remove_comment();
             start_read();
         }
 
         void save(const std::string& filename)
         {
-            filename_ = filename;
+            m_filename = filename;
             std::ofstream stream(filename, std::ios::binary);
             save(stream);
         }
 
         void save(std::ostream& stream)
         {
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING)
             {
-                mz_zip_writer_finalize_archive(archive_.get());
+                mz_zip_writer_finalize_archive(m_archive.get());
             }
 
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
             {
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_end(m_archive.get());
             }
 
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_INVALID)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_INVALID)
             {
                 start_read();
             }
 
             append_comment();
-            stream.write(static_cast<char*>(buffer_.data()), static_cast<long>(buffer_.size()));
+            stream.write(static_cast<char*>(m_buffer.data()), static_cast<long>(m_buffer.size()));
         }
 
         void save(std::vector<unsigned char>& bytes)
         {
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING)
             {
-                mz_zip_writer_finalize_archive(archive_.get());
+                mz_zip_writer_finalize_archive(m_archive.get());
             }
 
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
             {
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_end(m_archive.get());
             }
 
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_INVALID)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_INVALID)
             {
                 start_read();
             }
 
             append_comment();
-            bytes.assign(buffer_.begin(), buffer_.end());
+            bytes.assign(m_buffer.begin(), m_buffer.end());
         }
 
         void reset()
         {
-            switch (archive_->m_zip_mode)
+            switch (m_archive->m_zip_mode)
             {
             case MZ_ZIP_MODE_READING:
-                mz_zip_reader_end(archive_.get());
+                mz_zip_reader_end(m_archive.get());
                 break;
             case MZ_ZIP_MODE_WRITING:
-                mz_zip_writer_finalize_archive(archive_.get());
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_finalize_archive(m_archive.get());
+                mz_zip_writer_end(m_archive.get());
                 break;
             case MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED:
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_end(m_archive.get());
                 break;
             case MZ_ZIP_MODE_INVALID:
                 break;
             }
 
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_INVALID)
-            {
-                throw std::runtime_error("");
-            }
+            // if (m_archive->m_zip_mode != MZ_ZIP_MODE_INVALID)
+            // {
+            //     throw std::runtime_error("");
+            // }
 
-            buffer_.clear();
+            m_buffer.clear();
             comment.clear();
 
             start_write();
-            mz_zip_writer_finalize_archive(archive_.get());
-            mz_zip_writer_end(archive_.get());
+            mz_zip_writer_finalize_archive(m_archive.get());
+            mz_zip_writer_end(m_archive.get());
         }
 
         bool has_file(const std::string& name)
         {
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_READING)
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_READING)
             {
                 start_read();
             }
 
-            int index = mz_zip_reader_locate_file(archive_.get(), name.c_str(), nullptr, 0);
+            int index = mz_zip_reader_locate_file(m_archive.get(), name.c_str(), nullptr, 0);
 
             return index != -1;
         }
@@ -384,186 +387,261 @@ namespace miniz_cpp
             return has_file(name.filename);
         }
 
-        zip_info getinfo(const std::string& name)
+        bool has_file(const std::string_view& name)
         {
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_READING)
+            return has_file(std::string{name});
+        }
+
+        std::expected<zip_info, std::string> getinfo(const std::string& name)
+        {
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_READING)
             {
                 start_read();
             }
 
-            int index = mz_zip_reader_locate_file(archive_.get(), name.c_str(), nullptr, 0);
+            int index = mz_zip_reader_locate_file(m_archive.get(), name.c_str(), nullptr, 0);
 
             if (index == -1)
             {
-                throw std::runtime_error("not found");
+                return std::unexpected{mz_zip_get_error_string(m_archive->m_last_error)};
             }
 
             return getinfo(index);
         }
 
-        std::vector<zip_info> infolist()
+        std::expected<zip_info, std::string> getinfo(const std::string_view& name)
         {
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_READING)
+            return getinfo(std::string{name});
+        }
+
+        std::expected<std::vector<zip_info>, std::string> infolist()
+        {
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_READING)
             {
                 start_read();
             }
 
-            std::vector<zip_info> info;
+            std::vector<zip_info> zinfo;
 
-            for (size_t i = 0; i < mz_zip_reader_get_num_files(archive_.get()); i++)
+            const auto num_files = mz_zip_reader_get_num_files(m_archive.get());
+
+            zinfo.reserve(num_files);
+
+            for (size_t i = 0; i < num_files; i++)
             {
-                info.push_back(getinfo(static_cast<int>(i)));
+                auto info = getinfo(i);
+
+                if (!info)
+                {
+                    return std::unexpected{info.error()};
+                }
+
+                zinfo.emplace_back(*info);
             }
 
-            return info;
+            return zinfo;
         }
 
-        std::vector<std::string> namelist()
+        std::expected<std::vector<std::string>, std::string> namelist()
         {
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_READING)
+            {
+                start_read();
+            }
+
             std::vector<std::string> names;
 
-            for (auto& info : infolist())
+            const auto num_files = mz_zip_reader_get_num_files(m_archive.get());
+
+            names.reserve(num_files);
+
+            for (size_t i = 0; i < num_files; i++)
             {
-                names.push_back(info.filename);
+                mz_zip_archive_file_stat stat;
+
+                if (!mz_zip_reader_file_stat(m_archive.get(), static_cast<mz_uint>(i), &stat))
+                {
+                    return std::unexpected{mz_zip_get_error_string(m_archive->m_last_error)};
+                }
+
+                names.emplace_back(stat.m_filename);
             }
 
             return names;
         }
 
-        std::ostream& open(const std::string& name)
+        std::expected<std::reference_wrapper<std::ostream>, std::string> open(const std::string& name)
         {
-            return open(getinfo(name));
-        }
+            auto info = getinfo(name);
 
-        std::ostream& open(const zip_info& name)
-        {
-            auto        data = read(name);
-            std::string data_string(data.begin(), data.end());
-            open_stream_ << data_string;
-            return open_stream_;
-        }
-
-        void extract(const std::string& member, const std::string& path)
-        {
-            std::fstream stream(detail::join_path({path, member}), std::ios::binary | std::ios::out);
-            stream << open(member).rdbuf();
-        }
-
-        void extract(const zip_info& member, const std::string& path)
-        {
-            std::fstream stream(detail::join_path({path, member.filename}), std::ios::binary | std::ios::out);
-            stream << open(member).rdbuf();
-        }
-
-        void extractall(const std::string& path)
-        {
-            extractall(path, infolist());
-        }
-
-        void extractall(const std::string& path, const std::vector<std::string>& members)
-        {
-            for (auto& member : members)
+            if (!info)
             {
-                extract(member, path);
-            }
-        }
-
-        void extractall(const std::string& path, const std::vector<zip_info>& members)
-        {
-            for (auto& member : members)
-            {
-                extract(member, path);
-            }
-        }
-
-        void printdir()
-        {
-            printdir(std::cout);
-        }
-
-        void printdir(std::ostream& stream)
-        {
-            stream << "  Length " << "  " << "   " << "Date" << "   " << " " << "Time " << "   " << "Name" << std::endl;
-            stream << "---------  ---------- -----   ----" << std::endl;
-
-            size_t sum_length = 0;
-            size_t file_count = 0;
-
-            for (auto& member : infolist())
-            {
-                sum_length += member.file_size;
-                file_count++;
-
-                std::string length_string = std::to_string(member.file_size);
-                while (length_string.length() < 9)
-                {
-                    length_string = " " + length_string;
-                }
-                stream << length_string;
-
-                stream << "  ";
-                stream << (member.date_time.month < 10 ? "0" : "") << member.date_time.month;
-                stream << "/";
-                stream << (member.date_time.day < 10 ? "0" : "") << member.date_time.day;
-                stream << "/";
-                stream << member.date_time.year;
-                stream << " ";
-                stream << (member.date_time.hours < 10 ? "0" : "") << member.date_time.hours;
-                stream << ":";
-                stream << (member.date_time.minutes < 10 ? "0" : "") << member.date_time.minutes;
-                stream << "   ";
-                stream << member.filename;
-                stream << std::endl;
+                return std::unexpected{info.error()};
             }
 
-            stream << "---------                     -------" << std::endl;
-
-            std::string length_string = std::to_string(sum_length);
-            while (length_string.length() < 9)
-            {
-                length_string = " " + length_string;
-            }
-            stream << length_string << "                     " << file_count << " " << (file_count == 1 ? "file" : "files");
-            stream << std::endl;
+            return open(*info);
         }
 
-        std::string read(const zip_info& info)
+        std::expected<std::reference_wrapper<std::ostream>, std::string> open(const zip_info& name)
+        {
+            auto data = read(name);
+
+            if (!data)
+            {
+                return std::unexpected{data.error()};
+            }
+
+            m_open_stream << *data;
+
+            return m_open_stream;
+        }
+
+        // void extract(const std::string& member, const std::string& path)
+        // {
+        //     std::fstream stream(detail::join_path({path, member}), std::ios::binary | std::ios::out);
+        //     stream << open(member).rdbuf();
+        // }
+        //
+        // void extract(const zip_info& member, const std::string& path)
+        // {
+        //     std::fstream stream(detail::join_path({path, member.filename}), std::ios::binary | std::ios::out);
+        //     stream << open(member).rdbuf();
+        // }
+        //
+        // void extractall(const std::string& path)
+        // {
+        //     extractall(path, infolist());
+        // }
+        //
+        // void extractall(const std::string& path, const std::vector<std::string>& members)
+        // {
+        //     for (auto& member : members)
+        //     {
+        //         extract(member, path);
+        //     }
+        // }
+        //
+        // void extractall(const std::string& path, const std::vector<zip_info>& members)
+        // {
+        //     for (auto& member : members)
+        //     {
+        //         extract(member, path);
+        //     }
+        // }
+        //
+        // void printdir()
+        // {
+        //     printdir(std::cout);
+        // }
+        //
+        // void printdir(std::ostream& stream)
+        // {
+        //     stream << "  Length " << "  " << "   " << "Date" << "   " << " " << "Time " << "   " << "Name" << std::endl;
+        //     stream << "---------  ---------- -----   ----" << std::endl;
+        //
+        //     size_t sum_length = 0;
+        //     size_t file_count = 0;
+        //
+        //     for (auto& member : infolist())
+        //     {
+        //         sum_length += member.file_size;
+        //         file_count++;
+        //
+        //         std::string length_string = std::to_string(member.file_size);
+        //         while (length_string.length() < 9)
+        //         {
+        //             length_string = " " + length_string;
+        //         }
+        //         stream << length_string;
+        //
+        //         stream << "  ";
+        //         stream << (member.date_time.month<10 ? "0" : "") << member.date_time.month;
+        //         stream << "/";
+        //         stream << (member.date_time.day<10 ? "0" : "") << member.date_time.day;
+        //         stream << "/";
+        //         stream << member.date_time.year;
+        //         stream << " ";
+        //         stream << (member.date_time.hours<10 ? "0" : "") << member.date_time.hours;
+        //         stream << ":";
+        //         stream << (member.date_time.minutes<10 ? "0" : "") << member.date_time.minutes;
+        //         stream << "   ";
+        //         stream << member.filename;
+        //         stream << std::endl;
+        //     }
+        //
+        //     stream << "---------                     -------" << std::endl;
+        //
+        //     std::string length_string = std::to_string(sum_length);
+        //     while (length_string.length() < 9)
+        //     {
+        //         length_string = " " + length_string;
+        //     }
+        //     stream << length_string << "                     " << file_count << " " << (file_count == 1 ? "file" : "files");
+        //     stream << std::endl;
+        // }
+
+        std::expected<std::string, std::string> read(const zip_info& info)
         {
             size_t size;
-            char*  data = static_cast<char*>(mz_zip_reader_extract_file_to_heap(archive_.get(), info.filename.c_str(), &size, 0));
-            if (data == nullptr)
+            char*  data = static_cast<char*>(mz_zip_reader_extract_file_to_heap(m_archive.get(), info.filename.c_str(), &size, 0));
+
+            if (!data)
             {
-                throw std::runtime_error("file couldn't be read");
+                return std::unexpected{mz_zip_get_error_string(m_archive->m_last_error)};
             }
+
             std::string extracted(data, data + size);
             mz_free(data);
+
             return extracted;
         }
 
-        std::string read(const std::string& name)
+        std::expected<std::string, std::string> read(const std::string& name)
         {
-            return read(getinfo(name));
+            auto info = getinfo(name);
+
+            return info ? read(*info) : std::unexpected{info.error()};
         }
 
-        std::pair<bool, std::string> testzip()
+        std::expected<std::string, std::string> read(const std::string_view& name)
         {
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_INVALID)
+            auto info = getinfo(name);
+
+            return info ? read(*info) : std::unexpected{info.error()};
+        }
+
+        std::expected<void, std::string> testzip()
+        {
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_INVALID)
             {
-                throw std::runtime_error("not open");
+                return std::unexpected<std::string>{"zip file not open"};
             }
 
-            for (auto& file : infolist())
+            auto info = infolist();
+
+            if (!info)
+            {
+                return std::unexpected{info.error()};
+            }
+
+            for (auto& file : *info)
             {
                 auto content = read(file);
-                auto crc     = detail::crc32buf(content.c_str(), content.size());
+
+                if (!content)
+                {
+                    return std::unexpected{content.error()};
+                }
+
+                auto crc = detail::crc32buf(content->c_str(), content->size());
 
                 if (crc != file.crc)
                 {
-                    return {false, file.filename};
+                    return std::unexpected{std::format("Invalid CRC for {}", file.filename)};
                 }
             }
 
-            return {true, ""};
+            return {};
         }
 
         void write(const std::string& filename)
@@ -589,12 +667,12 @@ namespace miniz_cpp
 
         void writestr(const std::string& arcname, const std::string& bytes)
         {
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_WRITING)
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_WRITING)
             {
                 start_write();
             }
 
-            if (!mz_zip_writer_add_mem(archive_.get(), arcname.c_str(), bytes.data(), bytes.size(), MZ_BEST_COMPRESSION))
+            if (!mz_zip_writer_add_mem(m_archive.get(), arcname.c_str(), bytes.data(), bytes.size(), MZ_BEST_COMPRESSION))
             {
                 throw std::runtime_error("write error");
             }
@@ -607,14 +685,14 @@ namespace miniz_cpp
                 throw std::runtime_error("must specify a filename and valid date (year >= 1980");
             }
 
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_WRITING)
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_WRITING)
             {
                 start_write();
             }
 
             auto crc = detail::crc32buf(bytes.c_str(), bytes.size());
 
-            if (!mz_zip_writer_add_mem_ex(archive_.get(),
+            if (!mz_zip_writer_add_mem_ex(m_archive.get(),
                                           info.filename.c_str(),
                                           bytes.data(),
                                           bytes.size(),
@@ -630,7 +708,7 @@ namespace miniz_cpp
 
         std::string get_filename() const
         {
-            return filename_;
+            return m_filename;
         }
 
         std::string comment;
@@ -638,20 +716,22 @@ namespace miniz_cpp
     private:
         void start_read()
         {
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_READING)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_READING)
+            {
                 return;
-
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING)
-            {
-                mz_zip_writer_finalize_archive(archive_.get());
             }
 
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING)
             {
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_finalize_archive(m_archive.get());
             }
 
-            if (!mz_zip_reader_init_mem(archive_.get(), buffer_.data(), buffer_.size(), 0))
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED)
+            {
+                mz_zip_writer_end(m_archive.get());
+            }
+
+            if (!mz_zip_reader_init_mem(m_archive.get(), m_buffer.data(), m_buffer.size(), 0))
             {
                 throw std::runtime_error("bad zip");
             }
@@ -659,36 +739,36 @@ namespace miniz_cpp
 
         void start_write()
         {
-            if (archive_->m_zip_mode == MZ_ZIP_MODE_WRITING)
+            if (m_archive->m_zip_mode == MZ_ZIP_MODE_WRITING)
                 return;
 
-            switch (archive_->m_zip_mode)
+            switch (m_archive->m_zip_mode)
             {
             case MZ_ZIP_MODE_READING:
                 {
                     mz_zip_archive archive_copy;
                     std::memset(&archive_copy, 0, sizeof(mz_zip_archive));
-                    std::vector<char> buffer_copy(buffer_.begin(), buffer_.end());
+                    std::vector<char> buffer_copy(m_buffer.begin(), m_buffer.end());
 
                     if (!mz_zip_reader_init_mem(&archive_copy, buffer_copy.data(), buffer_copy.size(), 0))
                     {
                         throw std::runtime_error("bad zip");
                     }
 
-                    mz_zip_reader_end(archive_.get());
+                    mz_zip_reader_end(m_archive.get());
 
-                    archive_->m_pWrite     = &detail::write_callback;
-                    archive_->m_pIO_opaque = &buffer_;
-                    buffer_                = std::vector<char>();
+                    m_archive->m_pWrite     = &detail::write_callback;
+                    m_archive->m_pIO_opaque = &m_buffer;
+                    m_buffer                = std::vector<char>();
 
-                    if (!mz_zip_writer_init(archive_.get(), 0))
+                    if (!mz_zip_writer_init(m_archive.get(), 0))
                     {
                         throw std::runtime_error("bad zip");
                     }
 
                     for (unsigned int i = 0; i < static_cast<unsigned int>(archive_copy.m_total_files); i++)
                     {
-                        if (!mz_zip_writer_add_from_zip_reader(archive_.get(), &archive_copy, i))
+                        if (!mz_zip_writer_add_from_zip_reader(m_archive.get(), &archive_copy, i))
                         {
                             throw std::runtime_error("fail");
                         }
@@ -698,17 +778,17 @@ namespace miniz_cpp
                     return;
                 }
             case MZ_ZIP_MODE_WRITING_HAS_BEEN_FINALIZED:
-                mz_zip_writer_end(archive_.get());
+                mz_zip_writer_end(m_archive.get());
                 break;
             case MZ_ZIP_MODE_INVALID:
             case MZ_ZIP_MODE_WRITING:
                 break;
             }
 
-            archive_->m_pWrite     = &detail::write_callback;
-            archive_->m_pIO_opaque = &buffer_;
+            m_archive->m_pWrite     = &detail::write_callback;
+            m_archive->m_pIO_opaque = &m_buffer;
 
-            if (!mz_zip_writer_init(archive_.get(), 0))
+            if (!mz_zip_writer_init(m_archive.get(), 0))
             {
                 throw std::runtime_error("bad zip");
             }
@@ -718,24 +798,24 @@ namespace miniz_cpp
         {
             if (!comment.empty())
             {
-                auto comment_length         = std::min(static_cast<uint16_t>(comment.length()), std::numeric_limits<uint16_t>::max());
-                buffer_[buffer_.size() - 2] = static_cast<char>(comment_length);
-                buffer_[buffer_.size() - 1] = static_cast<char>(comment_length >> 8);
-                std::copy(comment.begin(), comment.end(), std::back_inserter(buffer_));
+                auto comment_length           = std::min(static_cast<uint16_t>(comment.length()), std::numeric_limits<uint16_t>::max());
+                m_buffer[m_buffer.size() - 2] = static_cast<char>(comment_length);
+                m_buffer[m_buffer.size() - 1] = static_cast<char>(comment_length >> 8);
+                std::copy(comment.begin(), comment.end(), std::back_inserter(m_buffer));
             }
         }
 
         void remove_comment()
         {
-            if (buffer_.empty())
+            if (m_buffer.empty())
                 return;
 
-            size_t position = buffer_.size() - 1;
+            size_t position = m_buffer.size() - 1;
 
             for (; position >= 3; position--)
             {
-                if (buffer_[position - 3] == 'P' && buffer_[position - 2] == 'K' && buffer_[position - 1] == '\x05' && buffer_[position] ==
-                    '\x06')
+                if (m_buffer[position - 3] == 'P' && m_buffer[position - 2] == 'K' && m_buffer[position - 1] == '\x05' && m_buffer[position]
+                    == '\x06')
                 {
                     position = position + 17;
                     break;
@@ -747,33 +827,37 @@ namespace miniz_cpp
                 throw std::runtime_error("didn't find end of central directory signature");
             }
 
-            uint16_t length = static_cast<uint16_t>(buffer_[position + 1]);
-            length          = static_cast<uint16_t>(length << 8) + static_cast<uint16_t>(buffer_[position]);
+            uint16_t length = static_cast<uint16_t>(m_buffer[position + 1]);
+            length          = static_cast<uint16_t>(length << 8) + static_cast<uint16_t>(m_buffer[position]);
             position        += 2;
 
             if (length != 0)
             {
-                comment = std::string(buffer_.data() + position, buffer_.data() + position + length);
-                buffer_.resize(buffer_.size() - length);
-                buffer_[buffer_.size() - 1] = 0;
-                buffer_[buffer_.size() - 2] = 0;
+                comment = std::string(m_buffer.data() + position, m_buffer.data() + position + length);
+                m_buffer.resize(m_buffer.size() - length);
+                m_buffer[m_buffer.size() - 1] = 0;
+                m_buffer[m_buffer.size() - 2] = 0;
             }
         }
 
-        zip_info getinfo(size_t index)
+        std::expected<zip_info, std::string> getinfo(size_t index)
         {
-            if (archive_->m_zip_mode != MZ_ZIP_MODE_READING)
+            if (m_archive->m_zip_mode != MZ_ZIP_MODE_READING)
             {
                 start_read();
             }
 
             mz_zip_archive_file_stat stat;
-            mz_zip_reader_file_stat(archive_.get(), static_cast<mz_uint>(index), &stat);
+
+            if (!mz_zip_reader_file_stat(m_archive.get(), static_cast<mz_uint>(index), &stat))
+            {
+                return std::unexpected{mz_zip_get_error_string(m_archive->m_last_error)};
+            }
 
             zip_info result;
 
-            result.filename          = std::string(stat.m_filename, stat.m_filename + std::strlen(stat.m_filename));
-            result.comment           = std::string(stat.m_comment, stat.m_comment + stat.m_comment_size);
+            result.filename          = stat.m_filename;
+            result.comment           = stat.m_comment;
             result.compress_size     = static_cast<size_t>(stat.m_comp_size);
             result.file_size         = static_cast<size_t>(stat.m_uncomp_size);
             result.header_offset     = static_cast<size_t>(stat.m_local_header_ofs);
@@ -796,9 +880,9 @@ namespace miniz_cpp
             return result;
         }
 
-        std::unique_ptr<mz_zip_archive> archive_;
-        std::vector<char>               buffer_;
-        std::stringstream               open_stream_;
-        std::string                     filename_;
+        std::unique_ptr<mz_zip_archive> m_archive;
+        std::vector<char>               m_buffer;
+        std::stringstream               m_open_stream;
+        std::string                     m_filename;
     };
 }
