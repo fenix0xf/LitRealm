@@ -16,7 +16,7 @@ namespace
 
 bool InpxLoader::Load(const std::string& inpx_path, LibraryIndex& lib, InpxCollectionInfo& info)
 {
-    miniz_cpp::zip_file zip(inpx_path);
+    mzip::zip_file zip(inpx_path);
 
     auto structure = zip.has_file("structure.info") ? zip.read("structure.info") : std::string{default_structure};
 

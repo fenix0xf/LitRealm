@@ -1,37 +1,40 @@
 #pragma once
 
+#include <cstdio>
+#include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
-
-#include <exception>
-#include <stacktrace>
-#include <system_error>
-
-#include <print>
-#include <format>
-
-#include <array>
-#include <atomic>
-#include <cctype>
-#include <memory>
-#include <string>
-#include <vector>
-#include <ranges>
-#include <chrono>
-#include <thread>
 #include <cstring>
+
+#include <span>
+#include <array>
+#include <print>
+#include <atomic>
+#include <chrono>
+#include <format>
+#include <limits>
+#include <memory>
+#include <ranges>
+#include <string>
+#include <thread>
+#include <vector>
+#include <fstream>
+#include <istream>
 #include <numbers>
+#include <ostream>
 #include <sstream>
 #include <utility>
-#include <fstream>
-#include <optional>
 #include <expected>
 #include <iostream>
+#include <optional>
 #include <algorithm>
-#include <functional>
+#include <exception>
 #include <filesystem>
+#include <functional>
+#include <stacktrace>
+#include <string_view>
 #include <type_traits>
+#include <system_error>
 #include <unordered_set>
 #include <source_location>
 
@@ -54,7 +57,7 @@
 #include "lib/taskflow/algorithm/sort.hpp"
 #include "lib/taskflow/algorithm/transform.hpp"
 
-#include "lib/ankerl/unordered_dense.hpp"
 #include "lib/miniz/zip_file.hpp"
+#include "lib/ankerl/unordered_dense.hpp"
 
 using namespace std::literals;

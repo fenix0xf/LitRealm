@@ -43,7 +43,11 @@ struct book_file
 struct book_date
 {
     explicit book_date() = default;
-    explicit book_date(std::string_view s) : m_date{detail::parse_iso_date_fast(s).value_or(std::chrono::sys_days::min())} {}
+
+    explicit book_date(std::string_view s)
+    {
+        set(s);
+    }
 
     void set(std::string_view s)
     {
@@ -63,13 +67,13 @@ struct book_item
 {
     explicit book_item() = default;
 
-    book_id                  unique_id{};
+    book_id                  unique_id;
     std::vector<book_author> authors;
     std::vector<std::string> genres;
     std::string              title;
     book_series              series;
     book_file                file;
-    bool                     is_deleted{};
+    bool                     is_deleted;
     book_date                date;
     std::string              lang;
     std::vector<std::string> keywords;
@@ -79,5 +83,5 @@ using book_map = ankerl::unordered_dense::map<book_id, book_item>;
 
 struct book_collection
 {
-     book_map items;
+    book_map items;
 };
