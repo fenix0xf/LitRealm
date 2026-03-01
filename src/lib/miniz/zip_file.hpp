@@ -39,19 +39,19 @@ namespace mzip
         zip_error() = delete;
 
         explicit zip_error(mz_zip_error error_code) :
-                                                    zip_error_code{error_code}
-                                                  , zip_error_string{mz_zip_get_error_string(error_code)} {}
+                                                    ecode{error_code}
+                                                  , estring{mz_zip_get_error_string(error_code)} {}
 
         explicit zip_error(const mz_zip_archive& zip_archive) :
-                                                              zip_error_code{zip_archive.m_last_error}
-                                                            , zip_error_string{mz_zip_get_error_string(zip_archive.m_last_error)} {}
+                                                              ecode{zip_archive.m_last_error}
+                                                            , estring{mz_zip_get_error_string(zip_archive.m_last_error)} {}
 
         explicit zip_error(const std::string_view& error, mz_zip_error error_code = MZ_ZIP_UNDEFINED_ERROR) :
-            zip_error_code{error_code}
-          , zip_error_string{error} {}
+            ecode{error_code}
+          , estring{error} {}
 
-        mz_zip_error zip_error_code;
-        std::string  zip_error_string;
+        mz_zip_error ecode;
+        std::string  estring;
     };
 
     struct zip_info
@@ -352,7 +352,8 @@ namespace mzip
             return entries;
         }
 
-        [[nodiscard]] std::expected<std::vector<std::string>, zip_error> namelist(const std::optional<std::string_view>& filter_ext = std::nullopt)
+        [[nodiscard]] std::expected<std::vector<std::string>, zip_error> namelist(
+            const std::optional<std::string_view>& filter_ext = std::nullopt)
         {
             auto ready = start_read();
             if (!ready)

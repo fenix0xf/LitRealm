@@ -11,6 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ### OS specific options and workarounds ###
 ###########################################
 set(WX_LIB_FAKE_TARGET wxWidgets_src_fake_target)
+
 if (WIN32 AND MSVC)
     #    Build wxWidgets using Visual Studio Build Tools 2026
     #
@@ -19,7 +20,7 @@ if (WIN32 AND MSVC)
     # 3. Unpack wxWidgets-3.2.9.7z to ${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9
     # 4. Run Visual Studio 2026 Developer Command Prompt:
     #    cmd.exe /k "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
-    # 5. Change current directory: cd ...\wxWidgets-3.2.9\build\msw
+    # 5. Change current directory: cd <path_to>\wxWidgets-3.2.9\build\msw
     # 6. Build debug libs: nmake -f makefile.vc BUILD=debug SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
     # 7. Build release libs: nmake -f makefile.vc BUILD=release SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
     set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
@@ -62,6 +63,28 @@ if (WIN32 AND MSVC)
     else ()
         message(STATUS "MSVC CRT has not been found. MSVC CRT sources will be unavailable.")
     endif ()
+
+    # Create .lldbinit with LLDB UTF-8 plugin
+    set(LLDBINIT_PATH "$ENV{USERPROFILE}/.lldbinit")
+    set(LLDB_PLUGIN_PATH "${CMAKE_SOURCE_DIR}/winspec/lldb_utf8_plugin.py")
+
+    file(TO_CMAKE_PATH "${LLDBINIT_PATH}" LLDBINIT_PATH)
+    file(TO_CMAKE_PATH "${LLDB_PLUGIN_PATH}" LLDB_PLUGIN_PATH)
+
+    set(LLDBINIT_LINE "command script import \"${LLDB_PLUGIN_PATH}\"")
+
+    if(EXISTS "${LLDBINIT_PATH}")
+        file(READ "${LLDBINIT_PATH}" LLDBINIT_CONTENT)
+    else()
+        set(LLDBINIT_CONTENT "")
+    endif()
+
+    if(NOT LLDBINIT_CONTENT MATCHES "lldb_utf8_plugin")
+        file(APPEND "${LLDBINIT_PATH}" "${LLDBINIT_LINE}\n")
+        message(STATUS "Add LLDB UTF-8 plugin to ${LLDBINIT_PATH}")
+    else()
+        message(STATUS "LLDB UTF-8 plugin is already present in ${LLDBINIT_PATH}")
+    endif()
 elseif (LINUX)
     # These steps are necessary only for wxWidgets sources navigation in IDE.
     #
@@ -107,7 +130,7 @@ file(GLOB_RECURSE SRC_FILES_RGLOB RELATIVE ${CMAKE_SOURCE_DIR}
 list(APPEND SRC_FILES ${SRC_FILES_RGLOB})
 
 if (WIN32)
-    list(APPEND SRC_FILES winres/manifest.rc)
+    list(APPEND SRC_FILES winspec/manifest.rc)
 endif ()
 
 
