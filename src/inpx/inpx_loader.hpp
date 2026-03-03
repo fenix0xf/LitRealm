@@ -55,6 +55,13 @@ class inpx_loader : public books_loader
         std::expected<book_collection, std::string>& m_result;
     };
 
+public://todo delete public:
+    static std::expected<void, std::string> inp_parse_line(book_collection& collection, const std::string_view& inp_line)
+    {
+
+        return {};
+    }
+
     static std::expected<void, std::string> inp_parse(book_collection& collection, const std::string& inp_data)
     {
         std::string s{inp_data};

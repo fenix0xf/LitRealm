@@ -16,6 +16,13 @@ namespace features_test
 
     void inpx_load_test()
     {
+        constexpr auto inpx_test_line =
+            "Стругацкий,Аркадий,Натанович:Стругацкий,Борис,Натанович:Бондаренко,Светлана,:sf:nonf_publicism:От «Отеля…» до «За миллиард лет…»17294922285231729491fb22009-11-15ru5"sv;
+
+        book_collection c;
+
+        inpx_loader::inp_parse_line(c, inpx_test_line);
+
         inpx_loader inpx_ldr{};
 
         books_loader& loader = inpx_ldr;
