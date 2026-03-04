@@ -17,6 +17,16 @@ using book_id = uint32_t;
 
 struct book_author
 {
+    explicit book_author(const std::string_view& sep_lfm_name, const char sep)
+    {
+        std::array<std::reference_wrapper<std::string>, 3> names{last_name, first_name, middle_name};
+
+        for (auto [n, p] : std::views::zip(names, sep_lfm_name | std::views::split(sep)))
+        {
+            n.get() = std::string_view{p};
+        }
+    }
+
     std::string last_name;
     std::string first_name;
     std::string middle_name;

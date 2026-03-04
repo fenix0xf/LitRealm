@@ -15,7 +15,7 @@ class inpx_loader : public books_loader
     static constexpr auto DEFAULT_COLLECTION_INFO = "Unknown collection info"sv;
     static constexpr auto DEFAULT_VERSION_INFO    = "Unknown version info"sv;
 
-    static constexpr auto INPX_FIELD_DELIMITER   = '\x04';
+    static constexpr auto INPX_FIELD_DELIMITER   = '\004';
     static constexpr auto INPX_ITEM_DELIMITER    = ':';
     static constexpr auto INPX_SUBITEM_DELIMITER = ',';
 
@@ -55,18 +55,41 @@ class inpx_loader : public books_loader
         std::expected<book_collection, std::string>& m_result;
     };
 
-public://todo delete public:
-    static std::expected<void, std::string> inp_parse_line(book_collection& collection, const std::string_view& inp_line)
+    static bool inp_parse_authors(std::vector<book_author>& authors, const std::string_view& inp_authors)
     {
+        for (auto p : inp_authors | std::views::split(INPX_ITEM_DELIMITER))
+        {
+            authors.emplace_back(std::string_view{p}, INPX_SUBITEM_DELIMITER);
+        }
+
+        return !authors.empty();
+    }
+
+public: //todo delete public:
+    static bool inp_parse_line(book_collection& collection, const std::string_view& inp_line)
+    {
+        //"Стругацкий,Аркадий,Натанович:Стругацкий,Борис,Натанович:Бондаренко,Светлана,:sf:nonf_publicism:От «Отеля…» до «За миллиард лет…»17294922285231729491fb22009-11-15ru5"sv;
+
+        book_item item;
+
+        auto split = inp_line | std::views::split(INPX_FIELD_DELIMITER);
+        auto it    = std::begin(split);
+
+        inp_parse_authors(item.authors, std::string_view{*it});
+        // item.genres
+
+
+        // auto [_, ok] = collection.items.try_emplace()
+
 
         return {};
     }
 
     static std::expected<void, std::string> inp_parse(book_collection& collection, const std::string& inp_data)
     {
-        std::string s{inp_data};
+        std::string      s{inp_data};
         std::string_view q{inp_data};
-        const char* w = inp_data.c_str();
+        const char*      w = inp_data.c_str();
         return {};
     }
 
