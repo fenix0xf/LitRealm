@@ -64,27 +64,24 @@ if (WIN32 AND MSVC)
         message(STATUS "MSVC CRT has not been found. MSVC CRT sources will be unavailable.")
     endif ()
 
-    # Create .lldbinit with LLDB UTF-8 plugin
-    set(LLDBINIT_PATH "$ENV{USERPROFILE}/.lldbinit")
-    set(LLDB_PLUGIN_PATH "${CMAKE_SOURCE_DIR}/winspec/lldb_utf8_plugin.py")
+    # Create .lldbinit to enable UTF-8 in LLDB for CLion on Windows
+    if (DEFINED ENV{CLION_IDE})
+        set(LLDBINIT_PATH "$ENV{USERPROFILE}/.lldbinit")
+        file(TO_CMAKE_PATH "${LLDBINIT_PATH}" LLDBINIT_PATH)
 
-    file(TO_CMAKE_PATH "${LLDBINIT_PATH}" LLDBINIT_PATH)
-    file(TO_CMAKE_PATH "${LLDB_PLUGIN_PATH}" LLDB_PLUGIN_PATH)
+        set(LLDBINIT_LINE "target stop-hook add -o \"jb_renderers_override_charset utf8\"")
 
-    set(LLDBINIT_LINE "command script import \"${LLDB_PLUGIN_PATH}\"")
+        if (EXISTS "${LLDBINIT_PATH}")
+            file(READ "${LLDBINIT_PATH}" LLDBINIT_CONTENT)
+        else ()
+            set(LLDBINIT_CONTENT "")
+        endif ()
 
-    if(EXISTS "${LLDBINIT_PATH}")
-        file(READ "${LLDBINIT_PATH}" LLDBINIT_CONTENT)
-    else()
-        set(LLDBINIT_CONTENT "")
-    endif()
-
-    if(NOT LLDBINIT_CONTENT MATCHES "lldb_utf8_plugin")
-        file(APPEND "${LLDBINIT_PATH}" "${LLDBINIT_LINE}\n")
-        message(STATUS "Add LLDB UTF-8 plugin to ${LLDBINIT_PATH}")
-    else()
-        message(STATUS "LLDB UTF-8 plugin is already present in ${LLDBINIT_PATH}")
-    endif()
+        if (NOT LLDBINIT_CONTENT MATCHES "jb_renderers_override_charset")
+            file(APPEND "${LLDBINIT_PATH}" "${LLDBINIT_LINE}\n")
+            message(STATUS "Enable UTF-8 in LLDB for CLion on Windows, ${LLDBINIT_PATH} has been updated.")
+        endif ()
+    endif ()
 elseif (LINUX)
     # These steps are necessary only for wxWidgets sources navigation in IDE.
     #
