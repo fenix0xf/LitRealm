@@ -17,6 +17,8 @@ using book_id = uint32_t;
 
 struct book_author
 {
+    book_author() = delete;
+
     explicit book_author(const std::string_view& sep_lfm_name, const char sep)
     {
         std::array<std::reference_wrapper<std::string>, 3> names{last_name, first_name, middle_name};
@@ -37,29 +39,49 @@ struct book_author
     }
 };
 
+#if __cpp_lib_to_chars >= 202306L
+
+#else
+
+#endif
+
 struct book_series
 {
+    book_series() = default;
+
+    explicit book_series(const std::string_view& bs_name, const std::string_view& bs_num_in_series) :
+        name{bs_name}
+    {
+        // no error checking
+        std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num_in_series);
+    }
+
     std::string name;
-    uint32_t    num_in_series;
+    uint32_t    num_in_series{};
 };
 
 struct book_file
 {
+    book_file() = default;
+
+    explicit book_file(const std::string_view& bf_name, const std::string_view& bf_ext, const std::string_view& bf_size) :
+        name{bf_name}
+      , ext{bf_ext}
+    {
+        // no error checking
+        std::from_chars(bf_size.data(), bf_size.data() + bf_size.size(), size);
+    }
+
     std::string name;
     std::string ext;
-    uint32_t    size;
+    uint32_t    size{};
 };
 
 struct book_date
 {
     explicit book_date() = default;
 
-    explicit book_date(std::string_view s)
-    {
-        set(s);
-    }
-
-    void set(std::string_view s)
+    explicit book_date(const std::string_view& s)
     {
         m_date = detail::parse_iso_date_fast(s).value_or(std::chrono::sys_days::min());
     }
@@ -70,22 +92,23 @@ struct book_date
     }
 
 private:
-    std::chrono::sys_days m_date;
+    std::chrono::sys_days m_date{std::chrono::sys_days::min()};
 };
 
 struct book_item
 {
     explicit book_item() = default;
 
-    book_id                  unique_id;
+    book_id                  unique_id{};
     std::vector<book_author> authors;
     std::vector<std::string> genres;
     std::string              title;
     book_series              series;
     book_file                file;
-    bool                     is_deleted;
+    bool                     is_deleted{};
     book_date                date;
     std::string              lang;
+    std::string              rate; //todo: change type to uint32_t?
     std::vector<std::string> keywords;
 };
 

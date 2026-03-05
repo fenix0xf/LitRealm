@@ -24,6 +24,7 @@
 #include <ostream>
 #include <sstream>
 #include <utility>
+#include <charconv>
 #include <expected>
 #include <iostream>
 #include <optional>
