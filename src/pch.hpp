@@ -18,6 +18,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <compare>
 #include <fstream>
 #include <istream>
 #include <numbers>

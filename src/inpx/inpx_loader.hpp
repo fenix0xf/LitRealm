@@ -227,24 +227,50 @@ class inpx_loader : public books_loader
         data.result = std::move(collection);
     }
 
-    static book_collection& find_max_collection(const std::vector<thread_worker_data>& workers)
+    static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
     {
-        size_t max_size{0};
+        size_t           max_size{0};
+        size_t           total_size{0};
+        book_collection* collection{};
 
-        for (auto worker : workers)
+        for (auto& worker : workers)
         {
             if (!worker.result)
             {
+                std::print("{}: load error \"{}\"", worker.worker_name, worker.result.error());
                 continue;
             }
 
             if (worker.result->items.size() > max_size)
             {
-                max_size = worker.result->items.size();
+                max_size   = worker.result->items.size();
+                collection = &*worker.result;
             }
 
-            //todo
+            total_size += worker.result->items.size();
         }
+
+        if (!collection)
+        {
+            return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
+        }
+
+        collection->items.reserve(total_size - max_size);
+
+        for (auto& worker : workers)
+        {
+            if (!worker.result || &*worker.result == collection)
+            {
+                continue;
+            }
+
+            for (auto& [id, item] : worker.result->items)
+            {
+                collection->items.try_emplace(std::move(id), std::move(item));
+            }
+        }
+
+        return std::move(*collection);
     }
 
 public:
@@ -252,11 +278,9 @@ public:
     {
         mzip::zip_file arc;
 
-        auto res = arc.load(path);
-
-        if (!res)
+        if (auto result = arc.load(path); !result)
         {
-            return std::unexpected{res.error().estring};
+            return std::unexpected{result.error().estring};
         }
 
         std::string structure_info{DEFAULT_STRUCTURE_INFO};
@@ -339,30 +363,6 @@ public:
             executor.run(taskflow).get();
         }
 
-        auto max_collection = std::ranges::max_element(workers | std::views::filter([](auto& w)
-                                                       {
-                                                           return w.result.has_value();
-                                                       }),
-                                                       [](auto& w0, auto& w1)
-                                                       {
-                                                           return w0.result->items.size() < w1.result->items.size();
-                                                       });
-
-
-        // book_collection& collection{max_collection};
-
-        for (auto& worker : workers)
-        {
-            if (!worker.result)
-            {
-                std::print("{}: load error \"{}\"", worker.worker_name, worker.result.error());
-                continue;
-            }
-
-
-            // collection.items.insert_or_assign //(std::move(worker.result->items));
-        }
-
-        return {};
+        return join_results(workers);
     }
 };
