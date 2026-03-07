@@ -4,10 +4,6 @@
 
 namespace detail
 {
-    inline constexpr std::array g_genres{
-        "sf_history"sv, "sf_action"sv, "sf_epic"sv, "sf_heroic"sv, "sf_detective"sv, "sf_cyberpunk"sv, "sf_space"sv, //TODO incomplete
-    };
-
     enum class parse_iso_date_error { invalid_format, invalid_date };
 
     std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
@@ -39,12 +35,6 @@ struct book_author
     }
 };
 
-#if __cpp_lib_to_chars >= 202306L
-
-#else
-
-#endif
-
 struct book_series
 {
     book_series() = default;
@@ -53,11 +43,11 @@ struct book_series
         name{bs_name}
     {
         // no error checking
-        std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num_in_series);
+        std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num);
     }
 
     std::string name;
-    uint32_t    num_in_series{};
+    uint32_t    num{};
 };
 
 struct book_file
