@@ -46,7 +46,7 @@ namespace mzip
                                                               ecode{zip_archive.m_last_error}
                                                             , estring{mz_zip_get_error_string(zip_archive.m_last_error)} {}
 
-        explicit zip_error(const std::string_view& error, mz_zip_error error_code = MZ_ZIP_UNDEFINED_ERROR) :
+        explicit zip_error(std::string_view error, mz_zip_error error_code = MZ_ZIP_UNDEFINED_ERROR) :
             ecode{error_code}
           , estring{error} {}
 

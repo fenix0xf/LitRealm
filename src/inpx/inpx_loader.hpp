@@ -29,7 +29,7 @@ class inpx_loader : public books_loader
 
     struct thread_worker_finalizer
     {
-        explicit thread_worker_finalizer(std::expected<book_collection, std::string>& result, const std::string_view& start_message) :
+        explicit thread_worker_finalizer(std::expected<book_collection, std::string>& result, std::string_view start_message) :
             m_result{result}
         {
             std::println("Start thread_worker TID: {}, {}", std::this_thread::get_id(), start_message);
@@ -56,7 +56,7 @@ class inpx_loader : public books_loader
         std::expected<book_collection, std::string>& m_result;
     };
 
-    static bool inp_parse_authors(std::vector<book_author>& authors, const std::string_view& inp_authors)
+    static bool inp_parse_authors(std::vector<book_author>& authors, std::string_view inp_authors)
     {
         for (auto p : inp_authors | std::views::split(INPX_ITEM_DELIMITER))
         {
@@ -69,7 +69,7 @@ class inpx_loader : public books_loader
         return !authors.empty();
     }
 
-    static bool inp_parse_items(std::vector<std::string>& items, const std::string_view& inp_items)
+    static bool inp_parse_items(std::vector<std::string>& items, std::string_view inp_items)
     {
         for (auto p : inp_items | std::views::split(INPX_ITEM_DELIMITER))
         {
@@ -82,7 +82,7 @@ class inpx_loader : public books_loader
         return !items.empty();
     }
 
-    static auto inp_split_lines(const std::string_view& inp_data)
+    static auto inp_split_lines(std::string_view inp_data)
     {
         return inp_data | std::views::split('\n') | std::views::transform([](auto&& line) -> std::string_view
         {
@@ -97,7 +97,7 @@ class inpx_loader : public books_loader
         });
     }
 
-    static std::expected<void, std::string> inp_parse_line(book_collection& collection, const std::string_view& inp_line)
+    static std::expected<void, std::string> inp_parse_line(book_collection& collection, std::string_view inp_line)
     {
         book_item item;
 
@@ -165,7 +165,7 @@ class inpx_loader : public books_loader
             // no error
         }
 
-        if (auto [_, ok] = collection.items.try_emplace(item.unique_id, std::move(item)); !ok)
+        if (auto [_, ok] = collection.data.try_emplace(item.unique_id, std::move(item)); !ok)
         {
             return std::unexpected{std::format("Non unique LIBID: \"{}\"", item.unique_id)};
         }
@@ -173,7 +173,7 @@ class inpx_loader : public books_loader
         return {}; // no error
     }
 
-    static std::expected<void, std::string> inp_parse(book_collection& collection, const std::string_view& inp_data)
+    static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
     {
         size_t success_lines{0};
         size_t failed_lines{0};
@@ -241,13 +241,13 @@ class inpx_loader : public books_loader
                 continue;
             }
 
-            if (worker.result->items.size() > max_size)
+            if (worker.result->data.size() > max_size)
             {
-                max_size   = worker.result->items.size();
+                max_size   = worker.result->data.size();
                 collection = &*worker.result;
             }
 
-            total_size += worker.result->items.size();
+            total_size += worker.result->data.size();
         }
 
         if (!collection)
@@ -255,7 +255,7 @@ class inpx_loader : public books_loader
             return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
         }
 
-        collection->items.reserve(total_size - max_size);
+        collection->data.reserve(total_size - max_size);
 
         for (auto& worker : workers)
         {
@@ -264,9 +264,9 @@ class inpx_loader : public books_loader
                 continue;
             }
 
-            for (auto& [id, item] : worker.result->items)
+            for (auto& [id, item] : worker.result->data)
             {
-                collection->items.try_emplace(std::move(id), std::move(item));
+                collection->data.try_emplace(std::move(id), std::move(item));
             }
         }
 

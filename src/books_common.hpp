@@ -15,7 +15,7 @@ struct book_author
 {
     book_author() = delete;
 
-    explicit book_author(const std::string_view& sep_lfm_name, const char sep)
+    explicit book_author(std::string_view sep_lfm_name, const char sep)
     {
         std::array<std::reference_wrapper<std::string>, 3> names{last_name, first_name, middle_name};
 
@@ -39,8 +39,8 @@ struct book_series
 {
     book_series() = default;
 
-    explicit book_series(const std::string_view& bs_name, const std::string_view& bs_num_in_series) :
-        name{bs_name}
+    explicit book_series(std::string_view bs_name, std::string_view bs_num_in_series) :
+                                                                                      name{bs_name}
     {
         // no error checking
         std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num);
@@ -54,7 +54,7 @@ struct book_file
 {
     book_file() = default;
 
-    explicit book_file(const std::string_view& bf_name, const std::string_view& bf_ext, const std::string_view& bf_size) :
+    explicit book_file(std::string_view bf_name, std::string_view bf_ext, std::string_view bf_size) :
         name{bf_name}
       , ext{bf_ext}
     {
@@ -71,7 +71,7 @@ struct book_date
 {
     explicit book_date() = default;
 
-    explicit book_date(const std::string_view& s)
+    explicit book_date(std::string_view s)
     {
         m_date = detail::parse_iso_date_fast(s).value_or(std::chrono::sys_days::min());
     }
@@ -102,9 +102,14 @@ struct book_item
     std::vector<std::string> keywords;
 };
 
-using book_map = ankerl::unordered_dense::map<book_id, book_item>;
 
 struct book_collection
 {
-    book_map items;
+    using trigram = uint32_t;
+
+    using book_map   = ankerl::unordered_dense::map<book_id, book_item>;
+    using book_index = ankerl::unordered_dense::map<trigram, int /*roaring::Roaring*/>;
+
+    book_map   data;
+    book_index index;
 };

@@ -28,7 +28,7 @@ namespace features_test
             return;
         }
 
-        std::println("Inpx collection has been loaded: {} books in DB", collection->items.size());
+        std::println("Inpx collection has been loaded: {} books in DB", collection->data.size());
     }
 }
 
