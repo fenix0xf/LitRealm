@@ -170,12 +170,19 @@ class inpx_loader : public books_loader
             return std::unexpected{std::format("Non unique LIBID: \"{}\"", item.unique_id)};
         }
 
+        {
+            // todo: create trigram and index
+            auto [it, ok] = collection.index.try_emplace(0, roaring::Roaring{0, 1, 2, 3});
+
+            it->second.add(100);
+        }
+
         return {}; // no error
     }
 
     static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
     {
-        size_t success_lines{0};
+        size_t success_lines{0}; // todo move to book_collection
         size_t failed_lines{0};
 
         for (auto line : inp_split_lines(inp_data))
@@ -255,7 +262,7 @@ class inpx_loader : public books_loader
             return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
         }
 
-        collection->data.reserve(total_size - max_size);
+        collection->data.reserve(total_size);
 
         for (auto& worker : workers)
         {

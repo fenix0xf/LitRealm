@@ -61,5 +61,7 @@
 
 #include "lib/miniz/zip_file.hpp"
 #include "lib/ankerl/unordered_dense.hpp"
+#include "lib/roaring/roaring.hh"
+#include "lib/utf8proc/utf8proc.h"
 
 using namespace std::literals;

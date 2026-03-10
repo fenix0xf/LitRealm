@@ -7,6 +7,8 @@ namespace detail
     enum class parse_iso_date_error { invalid_format, invalid_date };
 
     std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
+
+    std::expected<std::string, std::string> normalize_utf8_fast(std::string_view s) noexcept;
 }
 
 using book_id = uint32_t;
@@ -105,10 +107,10 @@ struct book_item
 
 struct book_collection
 {
-    using trigram = uint32_t;
+    using trigram = uint64_t;
 
     using book_map   = ankerl::unordered_dense::map<book_id, book_item>;
-    using book_index = ankerl::unordered_dense::map<trigram, int /*roaring::Roaring*/>;
+    using book_index = ankerl::unordered_dense::map<trigram, roaring::Roaring>;
 
     book_map   data;
     book_index index;

@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 4.1)
 
 project(LitRealm LANGUAGES C CXX)
 
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -130,6 +134,8 @@ if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
 endif ()
 
+# Remove utf8proc data file from build
+list(REMOVE_ITEM SRC_FILES src/lib/utf8proc/utf8proc_data.c)
 
 ####################
 ### Build target ###
@@ -142,7 +148,7 @@ add_executable(${TARGET_NAME} ${SRC_FILES})
 ### Common options ###
 ######################
 target_include_directories(${TARGET_NAME} PRIVATE src)
-target_compile_definitions(${TARGET_NAME} PRIVATE MZIP_USE_PCH=1)
+target_compile_definitions(${TARGET_NAME} PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
 target_link_libraries(${TARGET_NAME} PRIVATE wxWidgets::wxWidgets)
 target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
