@@ -5,371 +5,375 @@
 #include "books_common.hpp"
 #include "books_loader.hpp"
 
-class inpx_loader : public books_loader
+namespace litrealm
 {
-    static constexpr auto STRUCTURE_INFO  = "structure.info"sv;
-    static constexpr auto COLLECTION_INFO = "collection.info"sv;
-    static constexpr auto VERSION_INFO    = "version.info"sv;
-
-    static constexpr auto DEFAULT_STRUCTURE_INFO  = "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS"sv;
-    static constexpr auto DEFAULT_COLLECTION_INFO = "Unknown collection info"sv;
-    static constexpr auto DEFAULT_VERSION_INFO    = "Unknown version info"sv;
-
-    static constexpr auto INPX_FIELD_DELIMITER   = '\004';
-    static constexpr auto INPX_ITEM_DELIMITER    = ':';
-    static constexpr auto INPX_SUBITEM_DELIMITER = ',';
-
-    struct thread_worker_data
+    class inpx_loader final : public books_loader
     {
-        const std::string                           worker_name;
-        const std::filesystem::path                 inpx_path;
-        const std::span<std::string>                inp_namelist;
-        std::expected<book_collection, std::string> result;
-    };
+        static constexpr auto STRUCTURE_INFO  = "structure.info"sv;
+        static constexpr auto COLLECTION_INFO = "collection.info"sv;
+        static constexpr auto VERSION_INFO    = "version.info"sv;
 
-    struct thread_worker_finalizer
-    {
-        explicit thread_worker_finalizer(std::expected<book_collection, std::string>& result, std::string_view start_message) :
-            m_result{result}
-        {
-            std::println("Start thread_worker TID: {}, {}", std::this_thread::get_id(), start_message);
-        }
+        static constexpr auto DEFAULT_STRUCTURE_INFO =
+            "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS"sv;
+        static constexpr auto DEFAULT_COLLECTION_INFO = "Unknown collection info"sv;
+        static constexpr auto DEFAULT_VERSION_INFO    = "Unknown version info"sv;
 
-        ~thread_worker_finalizer()
+        static constexpr auto INPX_FIELD_DELIMITER   = '\004';
+        static constexpr auto INPX_ITEM_DELIMITER    = ':';
+        static constexpr auto INPX_SUBITEM_DELIMITER = ',';
+
+        struct thread_worker_data
         {
-            if (!m_result)
+            const std::string                           worker_name;
+            const std::filesystem::path                 inpx_path;
+            const std::span<std::string>                inp_namelist;
+            std::expected<book_collection, std::string> result;
+        };
+
+        struct thread_worker_finalizer
+        {
+            explicit thread_worker_finalizer(std::expected<book_collection, std::string>& result, std::string_view start_message) :
+                m_result{result}
             {
-                std::println("Stop thread_worker TID: {}, error: {}", std::this_thread::get_id(), m_result.error());
-            }
-            else
-            {
-                std::println("Stop thread_worker TID: {}", std::this_thread::get_id());
-            }
-        }
-
-        void set_error(const std::string& error) const
-        {
-            m_result = std::unexpected{error};
-        }
-
-    private:
-        std::expected<book_collection, std::string>& m_result;
-    };
-
-    static bool inp_parse_authors(std::vector<book_author>& authors, std::string_view inp_authors)
-    {
-        for (auto p : inp_authors | std::views::split(INPX_ITEM_DELIMITER))
-        {
-            if (!p.empty())
-            {
-                authors.emplace_back(std::string_view{p}, INPX_SUBITEM_DELIMITER);
-            }
-        }
-
-        return !authors.empty();
-    }
-
-    static bool inp_parse_items(std::vector<std::string>& items, std::string_view inp_items)
-    {
-        for (auto p : inp_items | std::views::split(INPX_ITEM_DELIMITER))
-        {
-            if (!p.empty())
-            {
-                items.emplace_back(std::string_view{p});
-            }
-        }
-
-        return !items.empty();
-    }
-
-    static auto inp_split_lines(std::string_view inp_data)
-    {
-        return inp_data | std::views::split('\n') | std::views::transform([](auto&& line) -> std::string_view
-        {
-            std::string_view sv(line);
-
-            if (!sv.empty() && sv.back() == '\r')
-            {
-                sv.remove_suffix(1);
+                std::println("Start thread_worker TID: {}, {}", std::this_thread::get_id(), start_message);
             }
 
-            return sv;
-        });
-    }
-
-    static std::expected<void, std::string> inp_parse_line(book_collection& collection, std::string_view inp_line)
-    {
-        book_item item;
-
-        auto split = inp_line | std::views::split(INPX_FIELD_DELIMITER);
-        auto it    = std::begin(split);
-
-        // AUTHOR;
-        if (auto authors = std::string_view{*it}; !inp_parse_authors(item.authors, authors))
-        {
-            return std::unexpected{std::format("Parse error, AUTHOR: \"{}\"", authors)};
-        }
-
-        // GENRE;
-        if (auto genres = std::string_view{*++it}; !inp_parse_items(item.genres, genres))
-        {
-            // no error
-        }
-
-        // TITLE;
-        item.title = std::string_view{*++it};
-
-        if (item.title.empty())
-        {
-            return std::unexpected{std::format("Parse error, TITLE: \"{}\"", item.title)};
-        }
-
-        // SERIES; SERNO;
-        {
-            const std::string_view name{*++it};
-            const std::string_view num_in_series{*++it};
-            item.series = book_series{name, num_in_series};
-        }
-
-        // FILE; SIZE; LIBID; DEL; EXT;
-        {
-            const std::string_view name{*++it}; // FILE; filename w/o extension
-            const std::string_view size{*++it};
-
-            const std::string_view id{*++it};
-
-            if (std::from_chars(id.data(), id.data() + id.size(), item.unique_id).ec != std::errc{})
+            ~thread_worker_finalizer()
             {
-                return std::unexpected{std::format("Parse error, LIBID: \"{}\"", id)};
+                if (!m_result)
+                {
+                    std::println("Stop thread_worker TID: {}, error: {}", std::this_thread::get_id(), m_result.error());
+                }
+                else
+                {
+                    std::println("Stop thread_worker TID: {}", std::this_thread::get_id());
+                }
             }
 
-            const std::string_view is_deleted{*++it}; // DEL; zero or empty - the book is present, 1 - the book is deleted.
-            const std::string_view ext{*++it};        // EXT; extension without the front dot.
-
-            item.file       = book_file{name, ext, size};
-            item.is_deleted = is_deleted.size() == 1 && is_deleted[0] == '1';
-        }
-
-        // DATE;
-        item.date = book_date{std::string_view{*++it}};
-
-        // LANG;
-        item.lang = std::string_view{*++it};
-
-        // LIBRATE;
-        item.rate = std::string_view{*++it};
-
-        // KEYWORDS;
-        if (auto keywords = std::string_view{*++it}; !inp_parse_items(item.keywords, keywords))
-        {
-            // no error
-        }
-
-        if (auto [_, ok] = collection.data.try_emplace(item.unique_id, std::move(item)); !ok)
-        {
-            return std::unexpected{std::format("Non unique LIBID: \"{}\"", item.unique_id)};
-        }
-
-        {
-            // todo: create trigram and index
-            auto [it, ok] = collection.index.try_emplace(0, roaring::Roaring{0, 1, 2, 3});
-
-            it->second.add(100);
-        }
-
-        return {}; // no error
-    }
-
-    static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
-    {
-        size_t success_lines{0}; // todo move to book_collection
-        size_t failed_lines{0};
-
-        for (auto line : inp_split_lines(inp_data))
-        {
-            if (const auto result = inp_parse_line(collection, line)) [[likely]]
+            void set_error(const std::string& error) const
             {
-                success_lines++;
+                m_result = std::unexpected{error};
             }
-            else
+
+        private:
+            std::expected<book_collection, std::string>& m_result;
+        };
+
+        static bool inp_parse_authors(std::vector<book_author>& authors, std::string_view inp_authors)
+        {
+            for (auto p : inp_authors | std::views::split(INPX_ITEM_DELIMITER))
             {
-                failed_lines++;
+                if (!p.empty())
+                {
+                    authors.emplace_back(std::string_view{p}, INPX_SUBITEM_DELIMITER);
+                }
             }
+
+            return !authors.empty();
         }
 
-        return {}; // no error
-    }
-
-    static void thread_worker(thread_worker_data& data)
-    {
-        thread_worker_finalizer finalizer{data.result, std::format("inp_namelist: {}", data.inp_namelist)};
-
-        mzip::zip_file arc;
-
-        if (auto result = arc.load(data.inpx_path); !result)
+        static bool inp_parse_items(std::vector<std::string>& items, std::string_view inp_items)
         {
-            finalizer.set_error(std::format("{}: inpx load error \"{}\"", data.inpx_path.string(), result.error().estring));
-            return;
-        }
-
-        book_collection collection;
-
-        for (const auto& inp_name : data.inp_namelist)
-        {
-            auto inp_data = arc.read(inp_name);
-
-            if (!inp_data)
+            for (auto p : inp_items | std::views::split(INPX_ITEM_DELIMITER))
             {
-                finalizer.set_error(std::format("{}: inpx read error \"{}\"", inp_name, inp_data.error().estring));
+                if (!p.empty())
+                {
+                    items.emplace_back(std::string_view{p});
+                }
+            }
+
+            return !items.empty();
+        }
+
+        static auto inp_split_lines(std::string_view inp_data)
+        {
+            return inp_data | std::views::split('\n') | std::views::transform([](auto&& line) -> std::string_view
+            {
+                std::string_view sv(line);
+
+                if (!sv.empty() && sv.back() == '\r')
+                {
+                    sv.remove_suffix(1);
+                }
+
+                return sv;
+            });
+        }
+
+        static std::expected<void, std::string> inp_parse_line(book_collection& collection, std::string_view inp_line)
+        {
+            book_item item;
+
+            auto split = inp_line | std::views::split(INPX_FIELD_DELIMITER);
+            auto it    = std::begin(split);
+
+            // AUTHOR;
+            if (auto authors = std::string_view{*it}; !inp_parse_authors(item.authors, authors))
+            {
+                return std::unexpected{std::format("Parse error, AUTHOR: \"{}\"", authors)};
+            }
+
+            // GENRE;
+            if (auto genres = std::string_view{*++it}; !inp_parse_items(item.genres, genres))
+            {
+                // no error
+            }
+
+            // TITLE;
+            item.title = std::string_view{*++it};
+
+            if (item.title.empty())
+            {
+                return std::unexpected{std::format("Parse error, TITLE: \"{}\"", item.title)};
+            }
+
+            // SERIES; SERNO;
+            {
+                const std::string_view name{*++it};
+                const std::string_view num_in_series{*++it};
+                item.series = book_series{name, num_in_series};
+            }
+
+            // FILE; SIZE; LIBID; DEL; EXT;
+            {
+                const std::string_view name{*++it}; // FILE; filename w/o extension
+                const std::string_view size{*++it};
+
+                const std::string_view id{*++it};
+
+                if (std::from_chars(id.data(), id.data() + id.size(), item.unique_id).ec != std::errc{})
+                {
+                    return std::unexpected{std::format("Parse error, LIBID: \"{}\"", id)};
+                }
+
+                const std::string_view is_deleted{*++it}; // DEL; zero or empty - the book is present, 1 - the book is deleted.
+                const std::string_view ext{*++it};        // EXT; extension without the front dot.
+
+                item.file       = book_file{name, ext, size};
+                item.is_deleted = is_deleted.size() == 1 && is_deleted[0] == '1';
+            }
+
+            // DATE;
+            item.date = book_date{std::string_view{*++it}};
+
+            // LANG;
+            item.lang = std::string_view{*++it};
+
+            // LIBRATE;
+            item.rate = std::string_view{*++it};
+
+            // KEYWORDS;
+            if (auto keywords = std::string_view{*++it}; !inp_parse_items(item.keywords, keywords))
+            {
+                // no error
+            }
+
+            if (auto [_, ok] = collection.data.try_emplace(item.unique_id, std::move(item)); !ok)
+            {
+                return std::unexpected{std::format("Non unique LIBID: \"{}\"", item.unique_id)};
+            }
+
+            {
+                // todo: create trigram and index
+                auto [it, ok] = collection.index.try_emplace(0, roaring::Roaring{0, 1, 2, 3});
+
+                it->second.add(100);
+            }
+
+            return {}; // no error
+        }
+
+        static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
+        {
+            size_t success_lines{0}; // todo move to book_collection
+            size_t failed_lines{0};
+
+            for (auto line : inp_split_lines(inp_data))
+            {
+                if (const auto result = inp_parse_line(collection, line)) [[likely]]
+                {
+                    success_lines++;
+                }
+                else
+                {
+                    failed_lines++;
+                }
+            }
+
+            return {}; // no error
+        }
+
+        static void thread_worker(thread_worker_data& data)
+        {
+            thread_worker_finalizer finalizer{data.result, std::format("inp_namelist: {}", data.inp_namelist)};
+
+            mzip::zip_file arc;
+
+            if (auto result = arc.load(data.inpx_path); !result)
+            {
+                finalizer.set_error(std::format("{}: inpx load error \"{}\"", data.inpx_path.string(), result.error().estring));
                 return;
             }
 
-            if (auto result = inp_parse(collection, *inp_data); !result)
+            book_collection collection;
+
+            for (const auto& inp_name : data.inp_namelist)
             {
-                finalizer.set_error(std::format("{}: inp parse error \"{}\"", inp_name, result.error()));
-                return; // todo: partial inpx load in an error case
-            }
-        }
+                auto inp_data = arc.read(inp_name);
 
-        data.result = std::move(collection);
-    }
+                if (!inp_data)
+                {
+                    finalizer.set_error(std::format("{}: inpx read error \"{}\"", inp_name, inp_data.error().estring));
+                    return;
+                }
 
-    static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
-    {
-        size_t           max_size{0};
-        size_t           total_size{0};
-        book_collection* collection{};
-
-        for (auto& worker : workers)
-        {
-            if (!worker.result)
-            {
-                std::print("{}: load error \"{}\"", worker.worker_name, worker.result.error());
-                continue;
+                if (auto result = inp_parse(collection, *inp_data); !result)
+                {
+                    finalizer.set_error(std::format("{}: inp parse error \"{}\"", inp_name, result.error()));
+                    return; // todo: partial inpx load in an error case
+                }
             }
 
-            if (worker.result->data.size() > max_size)
+            data.result = std::move(collection);
+        }
+
+        static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
+        {
+            size_t           max_size{0};
+            size_t           total_size{0};
+            book_collection* collection{};
+
+            for (auto& worker : workers)
             {
-                max_size   = worker.result->data.size();
-                collection = &*worker.result;
+                if (!worker.result)
+                {
+                    std::print("{}: load error \"{}\"", worker.worker_name, worker.result.error());
+                    continue;
+                }
+
+                if (worker.result->data.size() > max_size)
+                {
+                    max_size   = worker.result->data.size();
+                    collection = &*worker.result;
+                }
+
+                total_size += worker.result->data.size();
             }
 
-            total_size += worker.result->data.size();
-        }
-
-        if (!collection)
-        {
-            return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
-        }
-
-        collection->data.reserve(total_size);
-
-        for (auto& worker : workers)
-        {
-            if (!worker.result || &*worker.result == collection)
+            if (!collection)
             {
-                continue;
+                return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
             }
 
-            for (auto& [id, item] : worker.result->data)
+            collection->data.reserve(total_size);
+
+            for (auto& worker : workers)
             {
-                collection->data.try_emplace(std::move(id), std::move(item));
+                if (!worker.result || &*worker.result == collection)
+                {
+                    continue;
+                }
+
+                for (auto& [id, item] : worker.result->data)
+                {
+                    collection->data.try_emplace(std::move(id), std::move(item));
+                }
             }
+
+            return std::move(*collection);
         }
 
-        return std::move(*collection);
-    }
-
-public:
-    std::expected<book_collection, std::string> load(const std::filesystem::path& path) override
-    {
-        mzip::zip_file arc;
-
-        if (auto result = arc.load(path); !result)
+    public:
+        std::expected<book_collection, std::string> load(const std::filesystem::path& path) override
         {
-            return std::unexpected{result.error().estring};
-        }
+            mzip::zip_file arc;
 
-        std::string structure_info{DEFAULT_STRUCTURE_INFO};
-        std::string collection_info{DEFAULT_COLLECTION_INFO};
-        std::string version_info{DEFAULT_VERSION_INFO};
-
-        if (auto structure = arc.read(STRUCTURE_INFO))
-        {
-            structure_info = *structure;
-            std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error().estring);
-        }
-
-        if (auto collection = arc.read(COLLECTION_INFO))
-        {
-            collection_info = *collection;
-        }
-        else
-        {
-            std::println("Can not read {}: {}", COLLECTION_INFO, collection.error().estring);
-        }
-
-        if (auto version = arc.read(VERSION_INFO))
-        {
-            version_info = *version;
-        }
-        else
-        {
-            std::println("Can not read {}: {}", VERSION_INFO, version.error().estring);
-        }
-
-        auto inp_namelist = arc.namelist(".inp"sv);
-
-        if (!inp_namelist)
-        {
-            return std::unexpected{inp_namelist.error().estring};
-        }
-
-        if (inp_namelist->empty())
-        {
-            return std::unexpected{"Can not find inp files in inpx archive"};
-        }
-
-        const size_t                    thread_count = std::thread::hardware_concurrency();
-        const std::span                 inp_files{*inp_namelist};
-        std::vector<thread_worker_data> workers;
-
-        workers.reserve(thread_count);
-
-        const size_t chunk     = inp_namelist->size() / thread_count;
-        const size_t remainder = inp_namelist->size() % thread_count;
-
-        for (size_t offset = 0, i = 0; i < thread_count; i++)
-        {
-            if (const size_t size = chunk + (i < remainder ? 1 : 0))
+            if (auto result = arc.load(path); !result)
             {
-                workers.emplace_back(std::format("Thread {}, files {}", i, size), path, inp_files.subspan(offset, size));
-                offset += size;
+                return std::unexpected{result.error().estring};
+            }
+
+            std::string structure_info{DEFAULT_STRUCTURE_INFO};
+            std::string collection_info{DEFAULT_COLLECTION_INFO};
+            std::string version_info{DEFAULT_VERSION_INFO};
+
+            if (auto structure = arc.read(STRUCTURE_INFO))
+            {
+                structure_info = *structure;
+                std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error().estring);
+            }
+
+            if (auto collection = arc.read(COLLECTION_INFO))
+            {
+                collection_info = *collection;
             }
             else
             {
-                break;
+                std::println("Can not read {}: {}", COLLECTION_INFO, collection.error().estring);
             }
-        }
 
-        if (workers.empty())
-        {
-            return std::unexpected{"No data for thread worker"};
-        }
+            if (auto version = arc.read(VERSION_INFO))
+            {
+                version_info = *version;
+            }
+            else
+            {
+                std::println("Can not read {}: {}", VERSION_INFO, version.error().estring);
+            }
 
-        if (workers.size() == 1)
-        {
-            thread_worker(workers[0]);
-        }
-        else
-        {
-            tf::Executor executor{thread_count};
-            tf::Taskflow taskflow;
+            auto inp_namelist = arc.namelist(".inp"sv);
 
-            taskflow.for_each(std::begin(workers), std::end(workers), thread_worker);
-            executor.run(taskflow).get();
-        }
+            if (!inp_namelist)
+            {
+                return std::unexpected{inp_namelist.error().estring};
+            }
 
-        return join_results(workers);
-    }
-};
+            if (inp_namelist->empty())
+            {
+                return std::unexpected{"Can not find inp files in inpx archive"};
+            }
+
+            const size_t                    thread_count = std::thread::hardware_concurrency();
+            const std::span                 inp_files{*inp_namelist};
+            std::vector<thread_worker_data> workers;
+
+            workers.reserve(thread_count);
+
+            const size_t chunk     = inp_namelist->size() / thread_count;
+            const size_t remainder = inp_namelist->size() % thread_count;
+
+            for (size_t offset = 0, i = 0; i < thread_count; i++)
+            {
+                if (const size_t size = chunk + (i < remainder ? 1 : 0))
+                {
+                    workers.emplace_back(std::format("Thread {}, files {}", i, size), path, inp_files.subspan(offset, size));
+                    offset += size;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            if (workers.empty())
+            {
+                return std::unexpected{"No data for thread worker"};
+            }
+
+            if (workers.size() == 1)
+            {
+                thread_worker(workers[0]);
+            }
+            else
+            {
+                tf::Executor executor{thread_count};
+                tf::Taskflow taskflow;
+
+                taskflow.for_each(std::begin(workers), std::end(workers), thread_worker);
+                executor.run(taskflow).get();
+            }
+
+            return join_results(workers);
+        }
+    };
+}

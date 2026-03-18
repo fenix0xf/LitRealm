@@ -134,7 +134,7 @@ if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
 endif ()
 
-# Remove utf8proc data file from build
+# Remove utf8proc data file from direct build
 list(REMOVE_ITEM SRC_FILES src/lib/utf8proc/utf8proc_data.c)
 
 ####################
@@ -159,6 +159,7 @@ target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMA
 if (MSVC)
     # Windows specific options
     set_property(TARGET ${TARGET_NAME} PROPERTY WIN32_EXECUTABLE ON)
+    target_compile_definitions(${TARGET_NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_link_options(${TARGET_NAME} PRIVATE "/MANIFEST:NO") # We use our own manifest file
 else ()
     # Linux specific options

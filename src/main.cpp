@@ -16,8 +16,8 @@ namespace features_test
 
     void inpx_load_test()
     {
-        inpx_loader inpx_ldr{};
-        books_loader& loader = inpx_ldr;
+        litrealm::inpx_loader   inpx_ldr{};
+        litrealm::books_loader& loader = inpx_ldr;
 
         // keep the book collection to estimate RAM consumption
         static auto collection = loader.load(g_test_inpx_file);
@@ -39,8 +39,8 @@ namespace detail
 #ifdef _WIN32
         if (!IsDebuggerPresent())
         {
-            // Also disable console output for FAR Manager
-            if (getenv("FARHOME") || !AttachConsole(ATTACH_PARENT_PROCESS))
+            // Disable console output in case the parent process has no output tty, or it's the FAR Manager
+            if (!AttachConsole(ATTACH_PARENT_PROCESS) || std::getenv("FARHOME"))
             {
                 freopen("NUL", "w", stdout);
                 freopen("NUL", "w", stderr);
@@ -59,7 +59,6 @@ namespace detail
 #endif
 
         setvbuf(stdout, nullptr, _IONBF, 0);
-        std::ios::sync_with_stdio(true);
     }
 }
 

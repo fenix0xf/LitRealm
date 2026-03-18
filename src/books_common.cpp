@@ -2,7 +2,7 @@
 
 #include "books_common.hpp"
 
-namespace detail
+namespace litrealm::detail
 {
     std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept
     {
