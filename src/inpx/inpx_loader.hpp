@@ -160,7 +160,14 @@ namespace litrealm
             item.lang = std::string_view{*++it};
 
             // LIBRATE;
-            item.rate = std::string_view{*++it};
+            {
+                const std::string_view rate{*++it};
+                uint32_t               u32rate;
+
+                item.rate = std::from_chars(rate.data(), rate.data() + rate.size(), u32rate).ec == std::errc{}
+                                ? static_cast<int32_t>(u32rate)
+                                : -1;
+            }
 
             // KEYWORDS;
             if (auto keywords = std::string_view{*++it}; !inp_parse_items(item.keywords, keywords))
@@ -168,16 +175,9 @@ namespace litrealm
                 // no error
             }
 
-            if (auto [_, ok] = collection.data.try_emplace(item.unique_id, std::move(item)); !ok)
+            if (const auto result = collection.emplace(item); !result)
             {
-                return std::unexpected{std::format("Non unique LIBID: \"{}\"", item.unique_id)};
-            }
-
-            {
-                // todo: create trigram and index
-                auto [it, ok] = collection.index.try_emplace(0, roaring::Roaring{0, 1, 2, 3});
-
-                it->second.add(100);
+                return std::unexpected{std::move(result.error())};
             }
 
             return {}; // no error
@@ -190,7 +190,9 @@ namespace litrealm
 
             for (auto line : inp_split_lines(inp_data))
             {
-                if (const auto result = inp_parse_line(collection, line)) [[likely]]
+                const auto result = inp_parse_line(collection, line);
+
+                if (result) [[likely]]
                 {
                     success_lines++;
                 }

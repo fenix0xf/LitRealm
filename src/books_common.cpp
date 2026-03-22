@@ -43,15 +43,4 @@ namespace litrealm::detail
 
         return sys_days{ymd};
     }
-
-    std::expected<std::string, std::string> normalize_utf8_fast(std::string_view s) noexcept
-    {
-        //todo: to implement
-        if (s.empty()) [[unlikely]]
-        {
-            return {};
-        }
-
-        return {};
-    }
 }

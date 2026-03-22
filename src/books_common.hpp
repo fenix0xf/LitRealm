@@ -1,6 +1,46 @@
 #pragma once
 
 #include "pch.hpp"
+#include "ui/LitRealmFrame.hpp"
+
+namespace litrealm
+{
+    struct u8trigram
+    {
+        // UTF8 codepoints
+        union
+        {
+            uint64_t u64;
+
+            struct
+            {
+                uint64_t codepoint0 : 21; // bits [20..0]
+                uint64_t codepoint1 : 21; // bits [41..21]
+                uint64_t codepoint2 : 21; // bits [62..42]
+                uint64_t unused     : 1;  // bits [63..63]
+            };
+        };
+
+        explicit u8trigram(char32_t cp0, char32_t cp1, char32_t cp2) :
+                                                                     codepoint0{cp0}
+                                                                   , codepoint1{cp1}
+                                                                   , codepoint2{cp2}
+                                                                   , unused{} {}
+    };
+
+    static_assert(sizeof(u8trigram) == sizeof(uint64_t));
+}
+
+template <>
+struct ankerl::unordered_dense::hash<litrealm::u8trigram>
+{
+    using is_avalanching = void;
+
+    uint64_t operator()(const litrealm::u8trigram& tg) const noexcept
+    {
+        return ankerl::unordered_dense::detail::wyhash::hash(tg.u64);
+    }
+};
 
 namespace litrealm
 {
@@ -9,8 +49,6 @@ namespace litrealm
         enum class parse_iso_date_error { invalid_format, invalid_date };
 
         std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
-
-        std::expected<std::string, std::string> normalize_utf8_fast(std::string_view s) noexcept;
     }
 
     struct book_author
@@ -45,11 +83,11 @@ namespace litrealm
                                                                                           name{bs_name}
         {
             // no error checking
-            std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num);
+            std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num_in_series);
         }
 
         std::string name;
-        uint32_t    num{};
+        uint32_t    num_in_series{};
     };
 
     struct book_file
@@ -87,7 +125,7 @@ namespace litrealm
         std::chrono::sys_days m_date{std::chrono::sys_days::min()};
     };
 
-    struct book_item
+    struct book_item final
     {
         using book_id = uint32_t;
 
@@ -102,24 +140,87 @@ namespace litrealm
         bool                     is_deleted{};
         book_date                date;
         std::string              lang;
-        std::string              rate; //todo: change type to uint32_t?
+        int32_t                  rate; // [0..5], (-1) - invalid
         std::vector<std::string> keywords;
+
+        bool get_search_text(std::string& out) const
+        {
+            out.clear();
+
+            for (auto author : authors)
+            {
+                out.append(author.full_name());
+                out.append(" ");
+            }
+
+            for (auto genre : genres)
+            {
+                out.append(genre);
+                out.append(" ");
+            }
+
+            out.append(title);
+            out.append(" ");
+
+            out.append(series.name);
+            out.append(" ");
+
+            for (auto keyword : keywords)
+            {
+                out.append(keyword);
+                out.append(" ");
+            }
+
+            return !out.empty();
+        }
     };
 
+    struct book_index
+    {
+        ankerl::unordered_dense::map<u8trigram, roaring::Roaring> m_trigram_rindex;
+        std::string                                               m_buffer;
+        static constexpr size_t                                   init_buffer_size = 2048;
+
+        explicit book_index()
+        {
+            m_buffer.reserve(init_buffer_size);
+        }
+
+        bool add(const book_item& book)
+        {
+            if (!book.get_search_text(m_buffer)) [[unlikely]]
+            {
+                return false;
+            }
+
+            //todo utf8proc lib normalization and get trigrams, roaring::Roaring is set of book_id's
+
+            return true;
+        }
+    };
 
     struct book_collection
     {
-        // 3 UTF8 codepoints
-        // bits [62..42] = codepoint_0  (21 bit)
-        // bits [41..21] = codepoint_1  (21 bit)
-        // bits [20.. 0] = codepoint_2  (21 bit)
-        // todo: should be moved to a separate class/bitfield
-        using trigram = uint64_t;
-
-        using book_map   = ankerl::unordered_dense::map<book_item::book_id, book_item>;
-        using book_index = ankerl::unordered_dense::map<trigram, roaring::Roaring>;
+        using book_map = ankerl::unordered_dense::map<book_item::book_id, book_item>;
 
         book_map   data;
         book_index index;
+
+        std::expected<void, std::string> emplace(book_item& book)
+        {
+            auto unique_id = book.unique_id;
+
+            if (!index.add(book))
+            {
+                return std::unexpected{std::format("Can't create search index for book id: \"{}\"", unique_id)};
+            }
+
+            if (auto [_, ok] = data.try_emplace(unique_id, std::move(book)); !ok)
+            {
+                return std::unexpected{std::format("Non unique book id: \"{}\"", unique_id)};
+            }
+
+            return {};
+        }
     };
 }
