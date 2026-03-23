@@ -216,21 +216,21 @@ namespace litrealm
         book_item::book_id                                        m_book_id{};
         std::array<char32_t, 3>                                   m_cpw{space, space, space};
 
-        void codepoint_window_reset()
+        void trigram_reset()
         {
             m_cpw[0] = space;
             m_cpw[1] = space;
             m_cpw[2] = space;
         }
 
-        void codepoint_window_push_back(char32_t cp)
+        void trigram_push_back(char32_t u8codepoint)
         {
             m_cpw[0] = m_cpw[1];
             m_cpw[1] = m_cpw[2];
-            m_cpw[2] = cp;
+            m_cpw[2] = u8codepoint;
         }
 
-        bool codepoint_window_is_valid() const
+        bool trigram_is_valid() const
         {
             return m_cpw[0] != space && m_cpw[1] != space && m_cpw[2] != space;
         }
@@ -256,7 +256,7 @@ namespace litrealm
 
             m_book_id = book.unique_id;
 
-            codepoint_window_reset();
+            trigram_reset();
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(m_buffer.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(m_buffer.size());
@@ -281,9 +281,9 @@ namespace litrealm
                 {
                     auto cp = static_cast<char32_t>(dst[i]);
 
-                    codepoint_window_push_back(cp);
+                    trigram_push_back(cp);
 
-                    if (!codepoint_window_is_valid()) [[unlikely]]
+                    if (!trigram_is_valid()) [[unlikely]]
                     {
                         continue;
                     }
@@ -304,7 +304,7 @@ namespace litrealm
                 return std::vector<std::reference_wrapper<book_item>>{};
             }
 
-            codepoint_window_reset();
+            trigram_reset();
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(u8text.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
@@ -329,9 +329,9 @@ namespace litrealm
                 {
                     auto cp = static_cast<char32_t>(dst[i]);
 
-                    codepoint_window_push_back(cp);
+                    trigram_push_back(cp);
 
-                    if (!codepoint_window_is_valid()) [[likely]]
+                    if (!trigram_is_valid()) [[likely]]
                     {
                         continue;
                     }
@@ -345,7 +345,7 @@ namespace litrealm
                         acc &= m_trigram_rindex[u8trigram{m_cpw}];
                     }
 
-                    codepoint_window_reset();
+                    trigram_reset();
                 }
             }
 
