@@ -29,6 +29,11 @@ namespace features_test
         }
 
         std::println("Inpx collection has been loaded: {} books in DB", collection->data.size());
+
+        // test trigram rindex search
+        auto result = collection->index.search("Стругацкий");
+
+        std::println("Search result: {} books, books: {}", result.size(), result);
     }
 }
 

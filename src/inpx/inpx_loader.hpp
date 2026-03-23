@@ -185,20 +185,13 @@ namespace litrealm
 
         static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
         {
-            size_t success_lines{0}; // todo move to book_collection
-            size_t failed_lines{0};
-
             for (auto line : inp_split_lines(inp_data))
             {
                 const auto result = inp_parse_line(collection, line);
 
-                if (result) [[likely]]
+                if (!result) [[unlikely]]
                 {
-                    success_lines++;
-                }
-                else
-                {
-                    failed_lines++;
+                    collection.failed_items.emplace_back(line);
                 }
             }
 
@@ -232,7 +225,7 @@ namespace litrealm
                 if (auto result = inp_parse(collection, *inp_data); !result)
                 {
                     finalizer.set_error(std::format("{}: inp parse error \"{}\"", inp_name, result.error()));
-                    return; // todo: partial inpx load in an error case
+                    return; // todo: implement partial inpx loading in an error case
                 }
             }
 
@@ -241,15 +234,15 @@ namespace litrealm
 
         static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
         {
-            size_t           max_size{0};
-            size_t           total_size{0};
+            size_t           max_size{};
+            size_t           total_size{};
             book_collection* collection{};
 
             for (auto& worker : workers)
             {
                 if (!worker.result)
                 {
-                    std::print("{}: load error \"{}\"", worker.worker_name, worker.result.error());
+                    std::println("{}: load error \"{}\"", worker.worker_name, worker.result.error());
                     continue;
                 }
 
@@ -280,9 +273,14 @@ namespace litrealm
                 {
                     collection->data.try_emplace(std::move(id), std::move(item));
                 }
+
+                for (auto& [tg, roaring] : worker.result->index.tmap())
+                {
+                    collection->index.tmap()[tg] |= std::move(roaring);
+                }
             }
 
-            return std::move(*collection);
+            return std::expected<book_collection, std::string>{std::move(*collection)};
         }
 
     public:
