@@ -213,24 +213,23 @@ namespace litrealm
         std::reference_wrapper<book_map>                          m_book_map;
         ankerl::unordered_dense::map<u8trigram, roaring::Roaring> m_trigram_rindex{};
         std::string                                               m_buffer{};
-        book_item::book_id                                        m_book_id{};
-        std::array<char32_t, 3>                                   m_cpw{space, space, space};
+        std::array<char32_t, 3>                                   m_cpw{space, space, space}; // code point window
 
-        void trigram_reset()
+        void cpw_reset()
         {
             m_cpw[0] = space;
             m_cpw[1] = space;
             m_cpw[2] = space;
         }
 
-        void trigram_push_back(char32_t u8codepoint)
+        void cpw_push_back(char32_t u8codepoint)
         {
             m_cpw[0] = m_cpw[1];
             m_cpw[1] = m_cpw[2];
             m_cpw[2] = u8codepoint;
         }
 
-        bool trigram_is_valid() const
+        [[nodiscard]] bool cpw_is_valid() const
         {
             return m_cpw[0] != space && m_cpw[1] != space && m_cpw[2] != space;
         }
@@ -254,9 +253,7 @@ namespace litrealm
                 return false;
             }
 
-            m_book_id = book.unique_id;
-
-            trigram_reset();
+            cpw_reset();
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(m_buffer.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(m_buffer.size());
@@ -281,14 +278,14 @@ namespace litrealm
                 {
                     auto cp = static_cast<char32_t>(dst[i]);
 
-                    trigram_push_back(cp);
+                    cpw_push_back(cp);
 
-                    if (!trigram_is_valid()) [[unlikely]]
+                    if (!cpw_is_valid()) [[unlikely]]
                     {
                         continue;
                     }
 
-                    m_trigram_rindex[u8trigram{m_cpw}].add(m_book_id);
+                    m_trigram_rindex[u8trigram{m_cpw}].add(book.unique_id);
                 }
             }
 
@@ -304,7 +301,7 @@ namespace litrealm
                 return std::vector<std::reference_wrapper<book_item>>{};
             }
 
-            trigram_reset();
+            cpw_reset();
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(u8text.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
@@ -329,9 +326,9 @@ namespace litrealm
                 {
                     auto cp = static_cast<char32_t>(dst[i]);
 
-                    trigram_push_back(cp);
+                    cpw_push_back(cp);
 
-                    if (!trigram_is_valid()) [[likely]]
+                    if (!cpw_is_valid()) [[likely]]
                     {
                         continue;
                     }
@@ -345,7 +342,7 @@ namespace litrealm
                         acc &= m_trigram_rindex[u8trigram{m_cpw}];
                     }
 
-                    trigram_reset();
+                    cpw_reset();
                 }
             }
 
@@ -355,7 +352,7 @@ namespace litrealm
             {
                 if (auto it = m_book_map.get().find(book_id); it != m_book_map.get().end()) [[unlikely]]
                 {
-                    result.push_back(it->second);
+                    result.emplace_back(it->second);
                 }
             }
 

@@ -271,12 +271,14 @@ namespace litrealm
 
                 for (auto& [id, item] : worker.result->data)
                 {
-                    collection->data.try_emplace(std::move(id), std::move(item));
+                    collection->data.try_emplace(id, std::move(item));
                 }
 
-                for (auto& [tg, roaring] : worker.result->index.tmap())
+                auto& tmap = collection->index.tmap();
+
+                for (auto& [trigram, roaring] : worker.result->index.tmap())
                 {
-                    collection->index.tmap()[tg] |= std::move(roaring);
+                    tmap[trigram] |= roaring;
                 }
             }
 
