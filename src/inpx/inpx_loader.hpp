@@ -175,27 +175,28 @@ namespace litrealm
                 // no error
             }
 
-            if (const auto result = collection.emplace(item); !result)
+            if (const auto result = collection.emplace(std::move(item)); !result)
             {
-                return std::unexpected{std::move(result.error())};
+                return std::unexpected{result.error()};
             }
 
             return {}; // no error
         }
 
-        static std::expected<void, std::string> inp_parse(book_collection& collection, std::string_view inp_data)
+        static void inp_parse(book_collection& collection, std::string_view inp_data, const std::string& inp_name)
         {
             for (auto line : inp_split_lines(inp_data))
             {
-                const auto result = inp_parse_line(collection, line);
-
-                if (!result) [[unlikely]]
+                if (line.empty()) [[unlikely]]
                 {
-                    collection.failed_items.emplace_back(line);
+                    continue;
+                }
+
+                if (const auto result = inp_parse_line(collection, line); !result) [[unlikely]]
+                {
+                    collection.failed_items.emplace_back(std::format("{}; {} line: {}", result.error(), inp_name, line));
                 }
             }
-
-            return {}; // no error
         }
 
         static void thread_worker(thread_worker_data& data)
@@ -210,7 +211,7 @@ namespace litrealm
                 return;
             }
 
-            book_collection collection;
+            book_collection collection{};
 
             for (const auto& inp_name : data.inp_namelist)
             {
@@ -222,11 +223,7 @@ namespace litrealm
                     return;
                 }
 
-                if (auto result = inp_parse(collection, *inp_data); !result)
-                {
-                    finalizer.set_error(std::format("{}: inp parse error \"{}\"", inp_name, result.error()));
-                    return; // todo: implement partial inpx loading in an error case
-                }
+                inp_parse(collection, *inp_data, inp_name);
             }
 
             data.result = std::move(collection);
@@ -269,17 +266,7 @@ namespace litrealm
                     continue;
                 }
 
-                for (auto& [id, item] : worker.result->data)
-                {
-                    collection->data.try_emplace(id, std::move(item));
-                }
-
-                auto& tmap = collection->index.tmap();
-
-                for (auto& [trigram, roaring] : worker.result->index.tmap())
-                {
-                    tmap[trigram] |= roaring;
-                }
+                collection->append(*worker.result);
             }
 
             return std::expected<book_collection, std::string>{std::move(*collection)};
@@ -359,7 +346,7 @@ namespace litrealm
 
             if (workers.empty())
             {
-                return std::unexpected{"No data for thread worker"};
+                return std::unexpected{"No data for thread workers"};
             }
 
             if (workers.size() == 1)

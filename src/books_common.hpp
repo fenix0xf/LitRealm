@@ -22,11 +22,13 @@ namespace litrealm
         };
 
     public:
-        explicit u8trigram(const std::array<char32_t, 3>& data) :
-                                                                m_codepoint0{data[0]}
-                                                              , m_codepoint1{data[1]}
-                                                              , m_codepoint2{data[2]}
-                                                              , m_unused{} {}
+        static constexpr size_t size = 3;
+
+        explicit u8trigram(const std::array<char32_t, size>& data) :
+                                                                   m_codepoint0{data[0]}
+                                                                 , m_codepoint1{data[1]}
+                                                                 , m_codepoint2{data[2]}
+                                                                 , m_unused{} {}
 
         [[nodiscard]] uint64_t u64() const
         {
@@ -169,17 +171,17 @@ namespace litrealm
         int32_t                  rate; // [0..5], (-1) - invalid
         std::vector<std::string> keywords;
 
-        bool get_rindex_text(std::string& out) const
+        bool rindex_text(std::string& out) const
         {
             out.clear();
 
-            for (auto author : authors)
+            for (const auto& author : authors)
             {
                 out.append(author.full_name());
                 out.append(" ");
             }
 
-            for (auto genre : genres)
+            for (const auto& genre : genres)
             {
                 out.append(genre);
                 out.append(" ");
@@ -191,13 +193,41 @@ namespace litrealm
             out.append(series.name);
             out.append(" ");
 
-            for (auto keyword : keywords)
+            for (const auto& keyword : keywords)
             {
                 out.append(keyword);
                 out.append(" ");
             }
 
             return !out.empty();
+        }
+
+        [[nodiscard]] size_t weight() const
+        {
+            size_t weight{};
+
+            for (const auto& author : authors)
+            {
+                weight += author.last_name.size() + author.first_name.size() + author.middle_name.size();
+            }
+
+            for (const auto& genre : genres)
+            {
+                weight += genre.size();
+            }
+
+            weight += title.size();
+            weight += series.name.size();
+            weight += file.name.size() + file.ext.size() + file.size ? 1 : 0;
+            weight += lang.size();
+            weight += rate >= 0 ? 1 : 0;
+
+            for (const auto& keyword : keywords)
+            {
+                weight += keyword.size();
+            }
+
+            return weight;
         }
     };
 
@@ -210,7 +240,6 @@ namespace litrealm
         static constexpr auto     utf8proc_opt     = static_cast<utf8proc_option_t>(UTF8PROC_STABLE | UTF8PROC_COMPOSE | UTF8PROC_COMPAT |
             UTF8PROC_CASEFOLD | UTF8PROC_IGNORE);
 
-        std::reference_wrapper<book_map>                          m_book_map;
         ankerl::unordered_dense::map<u8trigram, roaring::Roaring> m_trigram_rindex{};
         std::string                                               m_buffer{};
         std::array<char32_t, 3>                                   m_cpw{space, space, space}; // code point window
@@ -235,20 +264,14 @@ namespace litrealm
         }
 
     public:
-        explicit book_index(book_map& map) :
-                                           m_book_map{map}
+        explicit book_index()
         {
             m_buffer.reserve(init_buffer_size);
         }
 
-        void set_book_map(book_map& map)
-        {
-            m_book_map = map;
-        }
-
         bool add(const book_item& book)
         {
-            if (!book.get_rindex_text(m_buffer)) [[unlikely]]
+            if (!book.rindex_text(m_buffer)) [[unlikely]]
             {
                 return false;
             }
@@ -292,20 +315,22 @@ namespace litrealm
             return true;
         }
 
-        std::vector<std::reference_wrapper<book_item>> search(const std::string_view u8text)
-        {
-            roaring::Roaring acc{};
+        using book_ids = std::vector<book_item::book_id>;
 
-            if (u8text.size() < 3)
+        book_ids search(const std::string_view u8text)
+        {
+            if (u8text.size() < u8trigram::size)
             {
-                return std::vector<std::reference_wrapper<book_item>>{};
+                return book_ids{};
             }
 
-            cpw_reset();
+            roaring::Roaring acc{};
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(u8text.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
             auto       cpos        = utf8proc_ssize_t{};
+
+            cpw_reset();
 
             while (cpos < u8data_size)
             {
@@ -328,7 +353,7 @@ namespace litrealm
 
                     cpw_push_back(cp);
 
-                    if (!cpw_is_valid()) [[likely]]
+                    if (!cpw_is_valid()) [[unlikely]]
                     {
                         continue;
                     }
@@ -346,69 +371,21 @@ namespace litrealm
                 }
             }
 
-            std::vector<std::reference_wrapper<book_item>> result{};
+            static_assert(std::is_same_v<book_ids::value_type, uint32_t>);
 
-            for (auto book_id : acc)
-            {
-                if (auto it = m_book_map.get().find(book_id); it != m_book_map.get().end()) [[unlikely]]
-                {
-                    result.emplace_back(it->second);
-                }
-            }
+            book_ids result{};
+            result.resize(acc.cardinality());
+            acc.toUint32Array(result.data());
 
             return result;
         }
 
-        ankerl::unordered_dense::map<u8trigram, roaring::Roaring>& tmap()
+        void append(const book_index& index)
         {
-            return m_trigram_rindex;
-        }
-    };
-
-    struct book_collection
-    {
-        book_map                 data;
-        book_index               index;
-        std::vector<std::string> failed_items;
-
-        explicit book_collection() :
-                                   index{data} {}
-
-        explicit book_collection(book_collection&& other) noexcept :
-                                                                   data{std::move(other.data)}
-                                                                 , index{std::move(other.index)}
-                                                                 , failed_items{std::move(other.failed_items)}
-        {
-            index.set_book_map(data);
-        }
-
-        book_collection& operator=(book_collection&& rhs) noexcept
-        {
-            data         = std::move(rhs.data);
-            index        = std::move(rhs.index);
-            failed_items = std::move(rhs.failed_items);
-            index.set_book_map(data);
-            return *this;
-        }
-
-        book_collection(const book_collection&)            = delete;
-        book_collection& operator=(const book_collection&) = delete;
-
-        std::expected<void, std::string> emplace(book_item& book)
-        {
-            const auto unique_id = book.unique_id;
-
-            if (!index.add(book))
+            for (const auto& [trigram, roaring] : index.m_trigram_rindex)
             {
-                return std::unexpected{std::format("Can't create search index for book id: \"{}\"", unique_id)};
+                m_trigram_rindex[trigram] |= roaring;
             }
-
-            if (auto [_, ok] = data.try_emplace(unique_id, std::move(book)); !ok)
-            {
-                return std::unexpected{std::format("Non unique book id: \"{}\"", unique_id)};
-            }
-
-            return {};
         }
     };
 }
@@ -469,3 +446,69 @@ struct std::formatter<std::reference_wrapper<litrealm::book_item>> : std::format
         return std::formatter<litrealm::book_item>::format(ref.get(), ctx);
     }
 };
+
+namespace litrealm
+{
+    struct book_collection
+    {
+        using books = std::vector<std::reference_wrapper<book_item>>;
+
+        book_map                 data;
+        book_index               index;
+        std::vector<std::string> failed_items;
+
+        book_collection()                             = default;
+        book_collection(book_collection&&)            = default;
+        book_collection& operator=(book_collection&&) = default;
+
+        book_collection(const book_collection&)            = delete;
+        book_collection& operator=(const book_collection&) = delete;
+
+        std::expected<void, std::string> emplace(book_item&& book)
+        {
+            const auto unique_id = book.unique_id;
+
+            // use book by const reference
+            if (!index.add(book))
+            {
+                return std::unexpected{std::format("Can't create search index for book id: \"{}\"", unique_id)};
+            }
+
+            // move book into book_map
+            if (auto [_, ok] = data.try_emplace(unique_id, std::move(book)); !ok)
+            {
+                return std::unexpected{std::format("Non unique book id: \"{}\"; {}", unique_id, book)};
+            }
+
+            return {};
+        }
+
+        void append(book_collection& collection)
+        {
+            for (auto& [id, item] : collection.data)
+            {
+                data.try_emplace(id, std::move(item));
+            }
+
+            index.append(collection.index);
+            failed_items.append_range(collection.failed_items);
+        }
+
+        books search(const std::string_view u8text)
+        {
+            const auto& ids = index.search(u8text);
+
+            books result{};
+
+            for (auto book_id : ids)
+            {
+                if (auto it = data.find(book_id); it != data.end()) [[likely]]
+                {
+                    result.emplace_back(it->second);
+                }
+            }
+
+            return result;
+        }
+    };
+}

@@ -31,7 +31,7 @@ namespace features_test
         std::println("Inpx collection has been loaded: {} books in DB", collection->data.size());
 
         // test trigram rindex search
-        auto result = collection->index.search("Стругацкий");
+        auto result = collection->search("Стругацкий");
 
         std::println("Search result: {} books, books: {}", result.size(), result);
     }
@@ -117,9 +117,13 @@ public:
             auto frame = new ui::LitRealmFrame{};
             frame->Show();
         }
+        catch (const std::exception& e)
+        {
+            std::println("Unhandled exception: {}\nStacktrace: {}", e.what(), std::stacktrace::current());
+        }
         catch (...)
         {
-            std::println("stacktrace: {}", std::stacktrace::current());
+            std::println("Unhandled unknown exception\nStacktrace: {}", std::stacktrace::current());
         }
 
         return true;
