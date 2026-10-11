@@ -638,8 +638,6 @@ namespace mzip
                 time_ptr       = &time_value;
             }
 
-            const auto crc = mz_crc32(0, reinterpret_cast<const unsigned char*>(bytes.data()), bytes.size());
-
             if (!mz_zip_writer_add_mem_ex_v2(&m_archive,
                                              arcname_storage.c_str(),
                                              bytes.data(),
@@ -647,8 +645,8 @@ namespace mzip
                                              comment.data(),
                                              static_cast<mz_uint16>(comment.size()),
                                              MZ_BEST_COMPRESSION,
-                                             static_cast<mz_uint64>(bytes.size()),
-                                             static_cast<mz_uint32>(crc),
+                                             0,
+                                             0,
                                              time_ptr,
                                              nullptr,
                                              0,
