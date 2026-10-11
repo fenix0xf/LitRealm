@@ -191,3 +191,33 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E 
                    "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets"
                    COMMENT "Copy assets to build directory"
 )
+
+
+##############################
+### Tests (litrealm_tests) ###
+##############################
+enable_testing()
+
+file(GLOB TEST_SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} tests/*.cpp)
+
+add_executable(litrealm_tests
+    ${TEST_SRC_FILES}
+    src/books_common.cpp
+    src/lib/miniz/miniz.c
+    src/lib/roaring/roaring.c
+    src/lib/utf8proc/utf8proc.c
+)
+
+target_include_directories(litrealm_tests PRIVATE src tests)
+target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
+target_link_libraries(litrealm_tests PRIVATE wxWidgets::wxWidgets)
+target_precompile_headers(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
+
+if (MSVC)
+    target_compile_definitions(litrealm_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
+else ()
+    target_link_libraries(litrealm_tests PRIVATE stdc++exp) # for std::stacktrace on GCC
+endif ()
+
+add_test(NAME litrealm_tests COMMAND litrealm_tests)
+set_tests_properties(litrealm_tests PROPERTIES TIMEOUT 1800)

@@ -1,0 +1,364 @@
+#include "pch.hpp"
+
+#include "test_framework.hpp"
+#include "test_support.hpp"
+
+#include "inpx/inpx_loader.hpp"
+
+namespace
+{
+    tests::test_adder inpx_basic{"inpx.basic", []
+    {
+        const auto path = tests::write_temp_inpx("basic.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1001", "Книга")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "exactly one book");
+            tests::expect(collection->failed_items.empty(), "no failed items");
+
+            const auto it = collection->data.find(1001);
+
+            tests::expect(it != collection->data.end(), "book 1001 present");
+
+            if (it != collection->data.end())
+            {
+                const auto& book = it->second;
+
+                tests::expect(book.title == "Книга", "title");
+                tests::expect(book.authors.size() == 1, "one author");
+
+                if (book.authors.size() == 1)
+                {
+                    tests::expect(book.authors[0].last_name == "Иванов", "last name");
+                    tests::expect(book.authors[0].first_name == "Иван", "first name");
+                    tests::expect(book.authors[0].middle_name == "Иванович", "middle name");
+                }
+
+                tests::expect(book.genres.size() == 1 && book.genres[0] == "sf", "genre");
+                tests::expect(book.keywords.size() == 2, "two keywords");
+                tests::expect(book.file.name == "f1" && book.file.ext == "fb2" && book.file.size == 123, "file fields");
+                tests::expect(book.series.name == "Серия" && book.series.num_in_series == 1, "series fields");
+                tests::expect(book.lang == "ru", "lang");
+                tests::expect(book.rate == 3, "rate");
+                tests::expect(!book.is_deleted, "not deleted");
+                tests::expect(book.date.get() == std::chrono::year_month_day{std::chrono::year{2008}, std::chrono::month{7}, std::chrono::day{5}},
+                              "date");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_trailing_field{"inpx.trailing_field", []
+    {
+        auto fields = tests::make_default_fields("1002", "Пятнадцать");
+        fields.push_back(""); // 15th column, empty
+
+        const auto path = tests::write_temp_inpx("trailing.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "one book despite trailing column");
+            tests::expect(collection->failed_items.empty(), "no failed items");
+
+            const auto it = collection->data.find(1002);
+
+            tests::expect(it != collection->data.end(), "book 1002 present");
+
+            if (it != collection->data.end())
+            {
+                tests::expect(it->second.title == "Пятнадцать", "title read from the fixed column");
+                tests::expect(it->second.keywords.size() == 2, "keywords read from column 13");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_crlf{"inpx.crlf", []
+    {
+        const auto path = tests::write_temp_inpx("crlf.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1003", "CRLF")) + "\r\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "one book");
+            tests::expect(collection->data.contains(1003), "book 1003 present");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_empty_title{"inpx.empty_title", []
+    {
+        std::string inp;
+        inp += tests::make_inp_line(tests::make_default_fields("1004", "Good")) + "\n";
+        inp += tests::make_inp_line(tests::make_default_fields("1014", "")) + "\n";
+
+        const auto path = tests::write_temp_inpx("empty_title.inpx",
+        {
+            {"a.inp", inp},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "only the valid book stored");
+            tests::expect(collection->data.contains(1004), "valid book present");
+            tests::expect(!collection->data.contains(1014), "empty-title book not stored");
+            tests::expect(collection->failed_items.size() == 1, "empty title reported as failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_invalid_libid{"inpx.invalid_libid", []
+    {
+        std::string inp;
+        inp += tests::make_inp_line(tests::make_default_fields("1005", "Good")) + "\n";
+        inp += tests::make_inp_line(tests::make_default_fields("not-a-number", "Bad id")) + "\n";
+
+        const auto path = tests::write_temp_inpx("invalid_libid.inpx",
+        {
+            {"a.inp", inp},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "only the valid book stored");
+            tests::expect(collection->data.contains(1005), "valid book present");
+            tests::expect(collection->failed_items.size() == 1, "invalid LIBID reported as failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_all_invalid{"inpx.all_invalid", []
+    {
+        const auto path = tests::write_temp_inpx("all_invalid.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1015", "")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "a collection with no valid books still loads");
+        tests::expect(collection->data.empty(), "no books stored");
+
+        if (collection)
+        {
+            tests::expect(collection->failed_items.size() == 1, "the invalid line is reported as a failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_structure_info{"inpx.structure_info", []
+    {
+        const std::string standard_structure =
+            "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS";
+
+        const auto path = tests::write_temp_inpx("structure_info.inpx",
+        {
+            {"structure.info", standard_structure},
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1016", "Structure")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "archive with structure.info must load (no crash)");
+
+        if (collection)
+        {
+            tests::expect(collection->data.contains(1016), "book parsed with declared structure");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_structure_custom{"inpx.structure_custom", []
+    {
+        // Declared schema differs from the default: TITLE is the first column, AUTHOR the second.
+        const std::string custom_structure =
+            "TITLE;AUTHOR;GENRE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS";
+
+        const std::vector<std::string> fields{
+            "Книга по схеме",        // TITLE
+            "Петров,Пётр,Петрович:", // AUTHOR
+            "sf:",                   // GENRE
+            "Серия",                 // SERIES
+            "1",                     // SERNO
+            "f1",                    // FILE
+            "123",                   // SIZE
+            "2001",                  // LIBID
+            "0",                     // DEL
+            "fb2",                   // EXT
+            "2008-07-05",            // DATE
+            "ru",                    // LANG
+            "3",                     // LIBRATE
+            "kw"                     // KEYWORDS
+        };
+
+        const auto path = tests::write_temp_inpx("structure_custom.inpx",
+        {
+            {"structure.info", custom_structure},
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(2001);
+
+            tests::expect(it != collection->data.end(), "book 2001 present");
+
+            if (it != collection->data.end())
+            {
+                tests::expect(it->second.title == "Книга по схеме", "TITLE read from column 0 per declared structure");
+                tests::expect(it->second.authors.size() == 1 && it->second.authors[0].last_name == "Петров",
+                              "AUTHOR read from column 1 per declared structure");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_duplicate_within_file{"inpx.duplicate_within_file", []
+    {
+        std::string inp;
+        inp += tests::make_inp_line(tests::make_default_fields("1005", "First")) + "\n";
+        inp += tests::make_inp_line(tests::make_default_fields("1005", "Second")) + "\n";
+
+        const auto path = tests::write_temp_inpx("duplicate_within.inpx",
+        {
+            {"a.inp", inp},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "duplicate LIBID collapses to one book");
+            tests::expect(collection->failed_items.size() == 1, "duplicate LIBID within file reported as failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_duplicate_across_files{"inpx.duplicate_across_files", []
+    {
+        const auto path = tests::write_temp_inpx("duplicate_across.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1006", "First")) + "\n"},
+            {"b.inp", tests::make_inp_line(tests::make_default_fields("1006", "Second")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 1, "duplicate LIBID across .inp collapses to one book");
+            tests::expect(collection->failed_items.size() == 1, "cross-file duplicate is reported as a failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_truncated_optional{"inpx.truncated_optional", []
+    {
+        auto fields = tests::make_default_fields("1007", "Short");
+        fields.pop_back(); // drop the trailing KEYWORDS column
+
+        const auto path = tests::write_temp_inpx("truncated_optional.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->failed_items.empty(), "missing optional trailing column is not an error");
+            tests::expect(collection->data.contains(1007), "book is stored");
+
+            if (const auto it = collection->data.find(1007); it != collection->data.end())
+            {
+                tests::expect(it->second.title == "Short", "title");
+                tests::expect(it->second.keywords.empty(), "missing keywords are empty");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_truncated_required{"inpx.truncated_required", []
+    {
+        // AUTHOR; GENRE; TITLE only: LIBID (required) is missing.
+        const std::vector<std::string> fields{"Иванов,Иван,Иванович:", "sf:", "No libid"};
+
+        const auto path = tests::write_temp_inpx("truncated_required.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must not crash on a short line");
+
+        if (collection)
+        {
+            tests::expect(collection->data.empty(), "line without LIBID is not stored");
+            tests::expect(collection->failed_items.size() == 1, "line without LIBID is reported as a failed item");
+        }
+
+        std::filesystem::remove(path);
+    }};
+}

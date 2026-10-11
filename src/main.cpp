@@ -2,41 +2,6 @@
 
 #include "ui/LitRealmFrame.hpp"
 
-#include "books_common.hpp"
-#include "books_loader.hpp"
-#include "inpx/inpx_loader.hpp"
-
-namespace features_test
-{
-#ifdef _WIN32
-    constexpr auto g_test_inpx_file = R"(C:\books\library\library.inpx)"sv;
-#elifdef __linux__
-    constexpr auto g_test_inpx_file = "/home/user/books/library/library.inpx"sv;
-#endif
-
-    void inpx_load_test()
-    {
-        litrealm::inpx_loader   inpx_ldr{};
-        litrealm::books_loader& loader = inpx_ldr;
-
-        // keep the book collection to estimate RAM consumption
-        static auto collection = loader.load(g_test_inpx_file);
-
-        if (!collection)
-        {
-            std::println("Can not load inpx collection: {}", collection.error());
-            return;
-        }
-
-        std::println("Inpx collection has been loaded: {} books in DB", collection->data.size());
-
-        // test trigram rindex search
-        auto result = collection->search("Стругацкий");
-
-        std::println("Search result: {} books, books: {}", result.size(), result);
-    }
-}
-
 namespace detail
 {
     void attach_console()
@@ -108,9 +73,6 @@ public:
         try
         {
             detail::attach_console();
-
-            // for test only
-            features_test::inpx_load_test();
 
             wxInitAllImageHandlers();
             wxApp::OnInit();
