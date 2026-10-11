@@ -231,9 +231,8 @@ namespace litrealm
 
         static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
         {
-            size_t           max_size{};
-            size_t           total_size{};
             book_collection* collection{};
+            size_t           max_size{};
 
             for (auto& worker : workers)
             {
@@ -243,21 +242,17 @@ namespace litrealm
                     continue;
                 }
 
-                if (worker.result->data.size() > max_size)
+                if (!collection || worker.result->data.size() > max_size)
                 {
-                    max_size   = worker.result->data.size();
                     collection = &*worker.result;
+                    max_size   = worker.result->data.size();
                 }
-
-                total_size += worker.result->data.size();
             }
 
             if (!collection)
             {
-                return std::unexpected{std::format("Can not find max book collection, max_size{}, total_size {}", max_size, total_size)};
+                return std::unexpected{std::string{"All thread workers failed to load"}};
             }
-
-            collection->data.reserve(total_size);
 
             for (auto& worker : workers)
             {
