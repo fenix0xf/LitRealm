@@ -18,15 +18,86 @@ namespace litrealm
         static constexpr auto DEFAULT_COLLECTION_INFO = "Unknown collection info"sv;
         static constexpr auto DEFAULT_VERSION_INFO    = "Unknown version info"sv;
 
-        static constexpr auto INPX_FIELD_DELIMITER   = '\004';
-        static constexpr auto INPX_ITEM_DELIMITER    = ':';
-        static constexpr auto INPX_SUBITEM_DELIMITER = ',';
+        static constexpr auto INPX_FIELD_DELIMITER     = '\004';
+        static constexpr auto INPX_ITEM_DELIMITER      = ':';
+        static constexpr auto INPX_SUBITEM_DELIMITER   = ',';
+        static constexpr auto INPX_STRUCTURE_DELIMITER = ';';
+
+        enum class inpx_field
+        {
+            ignore,
+            author,
+            genre,
+            title,
+            series,
+            serno,
+            file,
+            size,
+            libid,
+            del,
+            ext,
+            date,
+            lang,
+            librate,
+            keywords,
+        };
+
+        static inpx_field parse_field(std::string_view token)
+        {
+            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.front())))
+            {
+                token.remove_prefix(1);
+            }
+
+            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.back())))
+            {
+                token.remove_suffix(1);
+            }
+
+            std::string upper;
+            upper.reserve(token.size());
+
+            for (unsigned char c : token)
+            {
+                upper.push_back(static_cast<char>(std::toupper(c)));
+            }
+
+            if (upper == "AUTHOR") return inpx_field::author;
+            if (upper == "GENRE") return inpx_field::genre;
+            if (upper == "TITLE") return inpx_field::title;
+            if (upper == "SERIES") return inpx_field::series;
+            if (upper == "SERNO") return inpx_field::serno;
+            if (upper == "FILE") return inpx_field::file;
+            if (upper == "SIZE") return inpx_field::size;
+            if (upper == "LIBID") return inpx_field::libid;
+            if (upper == "DEL") return inpx_field::del;
+            if (upper == "EXT") return inpx_field::ext;
+            if (upper == "DATE") return inpx_field::date;
+            if (upper == "LANG") return inpx_field::lang;
+            if (upper == "LIBRATE") return inpx_field::librate;
+            if (upper == "KEYWORDS") return inpx_field::keywords;
+
+            return inpx_field::ignore;
+        }
+
+        static std::vector<inpx_field> parse_structure(std::string_view structure)
+        {
+            std::vector<inpx_field> fields;
+
+            for (auto token : structure | std::views::split(INPX_STRUCTURE_DELIMITER))
+            {
+                fields.push_back(parse_field(std::string_view{token}));
+            }
+
+            return fields;
+        }
 
         struct thread_worker_data
         {
-            const std::string                           worker_name;
-            const std::filesystem::path                 inpx_path;
-            const std::span<std::string>                inp_namelist;
+            const std::string                  worker_name;
+            const std::filesystem::path        inpx_path;
+            const std::span<std::string>       inp_namelist;
+            const std::span<const inpx_field>  structure;
             std::expected<book_collection, std::string> result;
         };
 
@@ -100,82 +171,107 @@ namespace litrealm
             });
         }
 
-        static std::expected<void, std::string> inp_parse_line(book_collection& collection, std::string_view inp_line)
+        static std::expected<void, std::string> inp_parse_line(book_collection&                    collection,
+                                                              const std::span<const inpx_field> fields,
+                                                              std::string_view                  inp_line)
         {
-            std::vector<std::string_view> columns;
+            book_item item;
+
+            std::string_view series_name{};
+            std::string_view series_num{};
+            std::string_view file_name{};
+            std::string_view file_ext{};
+            std::string_view file_size{};
+
+            bool libid_seen{};
+            bool libid_valid{};
+
+            size_t column_index{};
 
             for (auto column : inp_line | std::views::split(INPX_FIELD_DELIMITER))
             {
-                columns.emplace_back(std::string_view{column});
+                if (column_index >= fields.size())
+                {
+                    break; // extra columns beyond the declared structure are ignored
+                }
+
+                const std::string_view value{column};
+
+                switch (fields[column_index])
+                {
+                case inpx_field::author:
+                    inp_parse_authors(item.authors, value);
+                    break;
+                case inpx_field::genre:
+                    inp_parse_items(item.genres, value);
+                    break;
+                case inpx_field::title:
+                    item.title = std::string{value};
+                    break;
+                case inpx_field::series:
+                    series_name = value;
+                    break;
+                case inpx_field::serno:
+                    series_num = value;
+                    break;
+                case inpx_field::file:
+                    file_name = value;
+                    break;
+                case inpx_field::size:
+                    file_size = value;
+                    break;
+                case inpx_field::libid:
+                    libid_seen  = true;
+                    libid_valid = std::from_chars(value.data(), value.data() + value.size(), item.unique_id).ec == std::errc{};
+                    break;
+                case inpx_field::del:
+                    item.is_deleted = value.size() == 1 && value[0] == '1';
+                    break;
+                case inpx_field::ext:
+                    file_ext = value;
+                    break;
+                case inpx_field::date:
+                    item.date = book_date{value};
+                    break;
+                case inpx_field::lang:
+                    item.lang = std::string{value};
+                    break;
+                case inpx_field::librate:
+                {
+                    uint32_t rate{};
+
+                    item.rate = std::from_chars(value.data(), value.data() + value.size(), rate).ec == std::errc{}
+                                    ? static_cast<int32_t>(rate)
+                                    : -1;
+                    break;
+                }
+                case inpx_field::keywords:
+                    inp_parse_items(item.keywords, value);
+                    break;
+                case inpx_field::ignore:
+                    break;
+                }
+
+                column_index++;
             }
 
-            constexpr size_t required_columns = 14;
-
-            if (columns.size() < required_columns)
+            if (item.authors.empty())
             {
-                return std::unexpected{std::format("Parse error, expected {} columns, got {}", required_columns, columns.size())};
+                return std::unexpected{"Parse error, AUTHOR: empty or missing"};
             }
-
-            book_item item;
-
-            // AUTHOR;
-            if (auto authors = columns[0]; !inp_parse_authors(item.authors, authors))
-            {
-                return std::unexpected{std::format("Parse error, AUTHOR: \"{}\"", authors)};
-            }
-
-            // GENRE;
-            if (auto genres = columns[1]; !inp_parse_items(item.genres, genres))
-            {
-                // no error
-            }
-
-            // TITLE;
-            item.title = columns[2];
 
             if (item.title.empty())
             {
-                return std::unexpected{std::format("Parse error, TITLE: \"{}\"", item.title)};
+                return std::unexpected{"Parse error, TITLE: empty or missing"};
             }
 
-            // SERIES; SERNO;
-            item.series = book_series{columns[3], columns[4]};
-
-            // FILE; SIZE; LIBID; DEL; EXT;
+            if (!libid_seen || !libid_valid)
             {
-                const std::string_view id = columns[7]; // LIBID
-
-                if (std::from_chars(id.data(), id.data() + id.size(), item.unique_id).ec != std::errc{})
-                {
-                    return std::unexpected{std::format("Parse error, LIBID: \"{}\"", id)};
-                }
-
-                // FILE; filename w/o extension. DEL; zero or empty - the book is present, 1 - deleted. EXT; extension.
-                item.file       = book_file{columns[5], columns[9], columns[6]};
-                item.is_deleted = columns[8].size() == 1 && columns[8][0] == '1';
+                return std::unexpected{"Parse error, LIBID: empty or invalid"};
             }
 
-            // DATE;
-            item.date = book_date{columns[10]};
-
-            // LANG;
-            item.lang = columns[11];
-
-            // LIBRATE;
-            {
-                const std::string_view rate = columns[12];
-                uint32_t               u32rate;
-
-                item.rate = std::from_chars(rate.data(), rate.data() + rate.size(), u32rate).ec == std::errc{}
-                                ? static_cast<int32_t>(u32rate)
-                                : -1;
-            }
-
-            // KEYWORDS;
-            if (auto keywords = columns[13]; !inp_parse_items(item.keywords, keywords))
-            {
-                // no error
-            }
+            item.series = book_series{series_name, series_num};
+            item.file   = book_file{file_name, file_ext, file_size};
 
             if (const auto result = collection.emplace(std::move(item)); !result)
             {
@@ -185,7 +281,10 @@ namespace litrealm
             return {}; // no error
         }
 
-        static void inp_parse(book_collection& collection, std::string_view inp_data, const std::string& inp_name)
+        static void inp_parse(book_collection&                    collection,
+                              const std::span<const inpx_field> fields,
+                              std::string_view                  inp_data,
+                              const std::string&                inp_name)
         {
             for (auto line : inp_split_lines(inp_data))
             {
@@ -194,7 +293,7 @@ namespace litrealm
                     continue;
                 }
 
-                if (const auto result = inp_parse_line(collection, line); !result) [[unlikely]]
+                if (const auto result = inp_parse_line(collection, fields, line); !result) [[unlikely]]
                 {
                     collection.failed_items.emplace_back(std::format("{}; {} line: {}", result.error(), inp_name, line));
                 }
@@ -225,7 +324,7 @@ namespace litrealm
                     return;
                 }
 
-                inp_parse(collection, *inp_data, inp_name);
+                inp_parse(collection, data.structure, *inp_data, inp_name);
             }
 
             data.result = std::move(collection);
@@ -316,8 +415,13 @@ namespace litrealm
             if (auto structure = arc.read(STRUCTURE_INFO))
             {
                 structure_info = *structure;
+            }
+            else
+            {
                 std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error().estring);
             }
+
+            const std::vector<inpx_field> structure_fields = parse_structure(structure_info);
 
             if (auto collection = arc.read(COLLECTION_INFO))
             {
@@ -362,7 +466,10 @@ namespace litrealm
             {
                 if (const size_t size = chunk + (i < remainder ? 1 : 0))
                 {
-                    workers.emplace_back(std::format("Thread {}, files {}", i, size), path, inp_files.subspan(offset, size));
+                    workers.emplace_back(std::format("Thread {}, files {}", i, size),
+                                         path,
+                                         inp_files.subspan(offset, size),
+                                         std::span<const inpx_field>{structure_fields});
                     offset += size;
                 }
                 else

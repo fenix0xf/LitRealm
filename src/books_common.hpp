@@ -168,7 +168,7 @@ namespace litrealm
         bool                     is_deleted{};
         book_date                date;
         std::string              lang;
-        int32_t                  rate; // [0..5], (-1) - invalid
+        int32_t                  rate{-1}; // [0..5], (-1) - invalid
         std::vector<std::string> keywords;
 
         bool rindex_text(std::string& out) const
