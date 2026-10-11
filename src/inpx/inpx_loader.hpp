@@ -102,25 +102,36 @@ namespace litrealm
 
         static std::expected<void, std::string> inp_parse_line(book_collection& collection, std::string_view inp_line)
         {
+            std::vector<std::string_view> columns;
+
+            for (auto column : inp_line | std::views::split(INPX_FIELD_DELIMITER))
+            {
+                columns.emplace_back(std::string_view{column});
+            }
+
+            constexpr size_t required_columns = 14;
+
+            if (columns.size() < required_columns)
+            {
+                return std::unexpected{std::format("Parse error, expected {} columns, got {}", required_columns, columns.size())};
+            }
+
             book_item item;
 
-            auto split = inp_line | std::views::split(INPX_FIELD_DELIMITER);
-            auto it    = std::begin(split);
-
             // AUTHOR;
-            if (auto authors = std::string_view{*it}; !inp_parse_authors(item.authors, authors))
+            if (auto authors = columns[0]; !inp_parse_authors(item.authors, authors))
             {
                 return std::unexpected{std::format("Parse error, AUTHOR: \"{}\"", authors)};
             }
 
             // GENRE;
-            if (auto genres = std::string_view{*++it}; !inp_parse_items(item.genres, genres))
+            if (auto genres = columns[1]; !inp_parse_items(item.genres, genres))
             {
                 // no error
             }
 
             // TITLE;
-            item.title = std::string_view{*++it};
+            item.title = columns[2];
 
             if (item.title.empty())
             {
@@ -128,40 +139,31 @@ namespace litrealm
             }
 
             // SERIES; SERNO;
-            {
-                const std::string_view name{*++it};
-                const std::string_view num_in_series{*++it};
-                item.series = book_series{name, num_in_series};
-            }
+            item.series = book_series{columns[3], columns[4]};
 
             // FILE; SIZE; LIBID; DEL; EXT;
             {
-                const std::string_view name{*++it}; // FILE; filename w/o extension
-                const std::string_view size{*++it};
-
-                const std::string_view id{*++it};
+                const std::string_view id = columns[7]; // LIBID
 
                 if (std::from_chars(id.data(), id.data() + id.size(), item.unique_id).ec != std::errc{})
                 {
                     return std::unexpected{std::format("Parse error, LIBID: \"{}\"", id)};
                 }
 
-                const std::string_view is_deleted{*++it}; // DEL; zero or empty - the book is present, 1 - the book is deleted.
-                const std::string_view ext{*++it};        // EXT; extension without the front dot.
-
-                item.file       = book_file{name, ext, size};
-                item.is_deleted = is_deleted.size() == 1 && is_deleted[0] == '1';
+                // FILE; filename w/o extension. DEL; zero or empty - the book is present, 1 - deleted. EXT; extension.
+                item.file       = book_file{columns[5], columns[9], columns[6]};
+                item.is_deleted = columns[8].size() == 1 && columns[8][0] == '1';
             }
 
             // DATE;
-            item.date = book_date{std::string_view{*++it}};
+            item.date = book_date{columns[10]};
 
             // LANG;
-            item.lang = std::string_view{*++it};
+            item.lang = columns[11];
 
             // LIBRATE;
             {
-                const std::string_view rate{*++it};
+                const std::string_view rate = columns[12];
                 uint32_t               u32rate;
 
                 item.rate = std::from_chars(rate.data(), rate.data() + rate.size(), u32rate).ec == std::errc{}
@@ -170,7 +172,7 @@ namespace litrealm
             }
 
             // KEYWORDS;
-            if (auto keywords = std::string_view{*++it}; !inp_parse_items(item.keywords, keywords))
+            if (auto keywords = columns[13]; !inp_parse_items(item.keywords, keywords))
             {
                 // no error
             }
