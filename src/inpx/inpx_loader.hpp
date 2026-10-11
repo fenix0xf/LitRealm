@@ -322,7 +322,7 @@ namespace litrealm
                 return std::unexpected{"Can not find inp files in inpx archive"};
             }
 
-            const size_t                    thread_count = std::thread::hardware_concurrency();
+            const size_t                    thread_count = std::max<size_t>(1, std::thread::hardware_concurrency());
             const std::span                 inp_files{*inp_namelist};
             std::vector<thread_worker_data> workers;
 
