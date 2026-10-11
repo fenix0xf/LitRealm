@@ -2,9 +2,6 @@
 apply: always
 ---
 
----
-alwaysApply: true
----
 Always respond in Russian.
 Use GNU C++23 standard.
 Never use macros unless it's absolutely necessary.
