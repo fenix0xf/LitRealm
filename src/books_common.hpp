@@ -387,6 +387,21 @@ namespace litrealm
                 m_trigram_rindex[trigram] |= roaring;
             }
         }
+
+        void remove_ids(const std::span<const book_item::book_id> ids)
+        {
+            roaring::Roaring excluded;
+
+            for (auto id : ids)
+            {
+                excluded.add(id);
+            }
+
+            for (auto& [trigram, roaring] : m_trigram_rindex)
+            {
+                roaring -= excluded;
+            }
+        }
     };
 }
 
@@ -468,30 +483,22 @@ namespace litrealm
         {
             const auto unique_id = book.unique_id;
 
-            // use book by const reference
-            if (!index.add(book))
+            // move the book into the map first, so the search index only ever references stored books
+            auto [it, inserted] = data.try_emplace(unique_id, std::move(book));
+
+            if (!inserted) [[unlikely]]
             {
+                return std::unexpected{std::format("Non unique book id: \"{}\"; {}", unique_id, it->second)};
+            }
+
+            // use book by const reference
+            if (!index.add(it->second)) [[unlikely]]
+            {
+                data.erase(it);
                 return std::unexpected{std::format("Can't create search index for book id: \"{}\"", unique_id)};
             }
 
-            // move book into book_map
-            if (auto [_, ok] = data.try_emplace(unique_id, std::move(book)); !ok)
-            {
-                return std::unexpected{std::format("Non unique book id: \"{}\"; {}", unique_id, book)};
-            }
-
             return {};
-        }
-
-        void append(book_collection& collection)
-        {
-            for (auto& [id, item] : collection.data)
-            {
-                data.try_emplace(id, std::move(item));
-            }
-
-            index.append(collection.index);
-            failed_items.append_range(collection.failed_items);
         }
 
         books search(const std::string_view u8text)

@@ -254,6 +254,8 @@ namespace litrealm
                 return std::unexpected{std::string{"All thread workers failed to load"}};
             }
 
+            std::vector<book_item::book_id> duplicates;
+
             for (auto& worker : workers)
             {
                 if (!worker.result || &*worker.result == collection)
@@ -261,7 +263,35 @@ namespace litrealm
                     continue;
                 }
 
-                collection->append(*worker.result);
+                for (auto& [id, item] : worker.result->data)
+                {
+                    if (auto [_, inserted] = collection->data.try_emplace(id, std::move(item)); !inserted)
+                    {
+                        duplicates.push_back(id);
+                        collection->failed_items.emplace_back(std::format("Non unique book id: \"{}\"; {}", id, item));
+                    }
+                }
+
+                collection->index.append(worker.result->index);
+                collection->failed_items.append_range(worker.result->failed_items);
+            }
+
+            if (!duplicates.empty())
+            {
+                // The duplicated ids were indexed by several workers; drop their postings, then re-index
+                // the single stored book so the search index matches the merged data exactly.
+                std::ranges::sort(duplicates);
+                duplicates.erase(std::unique(duplicates.begin(), duplicates.end()), duplicates.end());
+
+                collection->index.remove_ids(duplicates);
+
+                for (auto id : duplicates)
+                {
+                    if (auto it = collection->data.find(id); it != collection->data.end())
+                    {
+                        collection->index.add(it->second);
+                    }
+                }
             }
 
             return std::expected<book_collection, std::string>{std::move(*collection)};
