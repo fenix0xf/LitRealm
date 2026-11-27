@@ -55,20 +55,72 @@ namespace
 
         const std::string_view query            = "Стругацкий";
         const std::string      normalized_query = litrealm::book_index::normalize(query);
-        const auto             found            = collection->search(query);
 
-        size_t      expected = 0;
+        size_t      expected_active  = 0;
+        size_t      expected_deleted = 0;
         std::string buffer;
 
         for (const auto& entry : collection->data)
         {
-            if (entry.second.rindex_text(buffer) && litrealm::book_index::normalize(buffer).find(normalized_query) != std::string::npos)
+            if (!entry.second.rindex_text(buffer) || litrealm::book_index::normalize(buffer).find(normalized_query) == std::string::npos)
             {
-                ++expected;
+                continue;
+            }
+
+            if (entry.second.is_deleted)
+            {
+                ++expected_deleted;
+            }
+            else
+            {
+                ++expected_active;
             }
         }
 
-        tests::note(std::format("normalized substring matches: {}, search results: {}", expected, found.size()));
-        tests::expect(found.size() == expected, "search returns exactly the matching books (no false positives/negatives)");
+        const auto found_default = collection->search(query);
+        const auto found_active  = collection->search(query, {.filter = litrealm::books_filter::active});
+        const auto found_all     = collection->search(query, {.filter = litrealm::books_filter::all});
+        const auto found_deleted = collection->search(query, {.filter = litrealm::books_filter::deleted});
+
+        tests::note(std::format("normalized matches: active {}, deleted {}, all {}",
+                                expected_active,
+                                expected_deleted,
+                                expected_active + expected_deleted));
+        tests::note(std::format("search results: default {}, active {}, all {}, deleted {}",
+                                found_default.size(),
+                                found_active.size(),
+                                found_all.size(),
+                                found_deleted.size()));
+
+        tests::expect(found_default.size() == expected_active, "default search returns exactly the active matching books");
+        tests::expect(found_active.size() == expected_active, "active search returns exactly the matching books");
+        tests::expect(found_all.size() == expected_active + expected_deleted, "all search returns exactly the matching books");
+        tests::expect(found_deleted.size() == expected_deleted, "deleted search returns exactly the deleted matching books");
+
+        const std::string_view multi_query      = "Пушкин Онегин";
+        const auto             multi            = collection->search(multi_query, {.filter = litrealm::books_filter::all});
+        const std::string      multi_normalized = litrealm::book_index::normalize(multi_query);
+        const auto             multi_tokens     = litrealm::detail::split_whitespace(multi_normalized);
+
+        size_t expected_multi = 0;
+
+        for (const auto& entry : collection->data)
+        {
+            if (!entry.second.rindex_text(buffer))
+            {
+                continue;
+            }
+
+            const std::string normalized_text = litrealm::book_index::normalize(buffer);
+
+            if (std::ranges::all_of(multi_tokens, [&](auto token) { return normalized_text.find(token) != std::string::npos; }))
+            {
+                ++expected_multi;
+            }
+        }
+
+        tests::note(std::format("multi-token matches: expected {}, search {}", expected_multi, multi.size()));
+        tests::expect(!multi.empty(), "multi-token query must find books");
+        tests::expect(multi.size() == expected_multi, "multi-token search returns exactly the matching books");
     }};
 }

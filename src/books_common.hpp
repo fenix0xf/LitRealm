@@ -76,6 +76,33 @@ namespace litrealm
         enum class parse_iso_date_error { invalid_format, invalid_date };
 
         std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
+
+        inline std::vector<std::string_view> split_whitespace(std::string_view text)
+        {
+            std::vector<std::string_view> tokens;
+
+            for (size_t pos = 0; pos < text.size();)
+            {
+                while (pos < text.size() && std::isspace(static_cast<unsigned char>(text[pos])))
+                {
+                    ++pos;
+                }
+
+                const size_t start = pos;
+
+                while (pos < text.size() && !std::isspace(static_cast<unsigned char>(text[pos])))
+                {
+                    ++pos;
+                }
+
+                if (start < pos)
+                {
+                    tokens.emplace_back(text.substr(start, pos - start));
+                }
+            }
+
+            return tokens;
+        }
     }
 
     struct book_author
@@ -298,6 +325,30 @@ namespace litrealm
             return out;
         }
 
+        [[nodiscard]] static size_t codepoint_count(const std::string_view u8text) noexcept
+        {
+            size_t count{};
+
+            auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(u8text.data());
+            const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
+
+            for (utf8proc_ssize_t cpos = 0; cpos < u8data_size;)
+            {
+                utf8proc_int32_t ucp{-1};
+                const auto       step = utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
+
+                if (step <= 0) [[unlikely]]
+                {
+                    break;
+                }
+
+                cpos += step;
+                ++count;
+            }
+
+            return count;
+        }
+
         bool add(const book_item& book)
         {
             if (!book.rindex_text(m_buffer)) [[unlikely]]
@@ -489,11 +540,34 @@ struct std::formatter<std::reference_wrapper<litrealm::book_item>> : std::format
     }
 };
 
+template <>
+struct std::formatter<std::reference_wrapper<const litrealm::book_item>> : std::formatter<litrealm::book_item>
+{
+    template <typename FormatContext>
+    auto format(const std::reference_wrapper<const litrealm::book_item>& ref, FormatContext& ctx) const
+    {
+        return std::formatter<litrealm::book_item>::format(ref.get(), ctx);
+    }
+};
+
 namespace litrealm
 {
+    enum class books_filter
+    {
+        active,
+        all,
+        deleted,
+    };
+
+    struct search_options
+    {
+        books_filter             filter{books_filter::active};
+        const std::atomic<bool>* cancel{};
+    };
+
     struct book_collection
     {
-        using books = std::vector<std::reference_wrapper<book_item>>;
+        using books = std::vector<std::reference_wrapper<const book_item>>;
 
         std::filesystem::path              inpx_path;
         std::vector<std::filesystem::path> source_archives; // .zip paths relative to inpx_path.parent_path()
@@ -533,31 +607,89 @@ namespace litrealm
             return {};
         }
 
-        books search(const std::string_view u8text)
+        books search(const std::string_view u8text, const search_options options = {}) const
         {
-            const std::string normalized_query = book_index::normalize(u8text);
-
-            if (normalized_query.empty())
+            if (options.cancel && options.cancel->load())
             {
                 return books{};
             }
 
-            const auto& ids = index.search(u8text);
+            const std::string normalized_query = book_index::normalize(u8text);
+            const auto        tokens           = detail::split_whitespace(normalized_query);
+
+            if (tokens.empty())
+            {
+                return books{};
+            }
+
+            for (auto token : tokens)
+            {
+                if (book_index::codepoint_count(token) < u8trigram::size)
+                {
+                    return books{};
+                }
+            }
+
+            book_index::book_ids ids = index.search(tokens.front());
+
+            for (size_t i = 1; i < tokens.size() && !ids.empty(); ++i)
+            {
+                const auto           next = index.search(tokens[i]);
+                book_index::book_ids intersection;
+                intersection.resize(std::min(ids.size(), next.size()));
+
+                const auto end = std::set_intersection(ids.begin(), ids.end(), next.begin(), next.end(), intersection.begin());
+                intersection.resize(static_cast<size_t>(end - intersection.begin()));
+                ids.swap(intersection);
+            }
 
             books       result{};
             std::string buffer{};
+            size_t      checked{};
 
             for (auto book_id : ids)
             {
-                if (auto it = data.find(book_id); it != data.end()) [[likely]]
+                if (((++checked & 0xFFu) == 0) && options.cancel && options.cancel->load())
                 {
-                    // The trigram index is only a prefilter; confirm the exact substring on normalized text.
-                    it->second.rindex_text(buffer);
+                    return books{};
+                }
 
-                    if (book_index::normalize(buffer).find(normalized_query) != std::string::npos)
+                const auto it = data.find(book_id);
+
+                if (it == data.end()) [[unlikely]]
+                {
+                    continue;
+                }
+
+                const auto& book = it->second;
+
+                if (options.filter == books_filter::active && book.is_deleted)
+                {
+                    continue;
+                }
+
+                if (options.filter == books_filter::deleted && !book.is_deleted)
+                {
+                    continue;
+                }
+
+                // The trigram index is only a prefilter; confirm every token on normalized text.
+                book.rindex_text(buffer);
+                const std::string normalized_text = book_index::normalize(buffer);
+                bool              matches         = true;
+
+                for (auto token : tokens)
+                {
+                    if (normalized_text.find(token) == std::string::npos)
                     {
-                        result.emplace_back(it->second);
+                        matches = false;
+                        break;
                     }
+                }
+
+                if (matches)
+                {
+                    result.emplace_back(book);
                 }
             }
 
