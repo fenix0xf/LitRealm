@@ -1,7 +1,6 @@
 #pragma once
 
 #include "pch.hpp"
-#include "ui/LitRealmFrame.hpp"
 
 namespace litrealm
 {
@@ -160,6 +159,7 @@ namespace litrealm
         explicit book_item() = default;
 
         book_id                  unique_id{};
+        uint32_t                 source{}; // index in book_collection::source_archives
         std::vector<book_author> authors;
         std::vector<std::string> genres;
         std::string              title;
@@ -494,6 +494,11 @@ namespace litrealm
     struct book_collection
     {
         using books = std::vector<std::reference_wrapper<book_item>>;
+
+        std::filesystem::path              inpx_path;
+        std::vector<std::filesystem::path> source_archives; // .zip paths relative to inpx_path.parent_path()
+        std::string                        collection_name;
+        std::string                        version;
 
         book_map                 data;
         book_index               index;

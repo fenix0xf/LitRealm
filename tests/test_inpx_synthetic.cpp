@@ -57,6 +57,55 @@ namespace
         std::filesystem::remove(path);
     }};
 
+    tests::test_adder inpx_sources{"inpx.sources", []
+    {
+        const auto path = tests::write_temp_inpx("sources.inpx",
+        {
+            {"collection.info", "\xEF\xBB\xBF" "Test collection\nsecond line\n"},
+            {"version.info", "20261101\r\n"},
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("3001", "First")) + "\n"},
+            {"b.inp", tests::make_inp_line(tests::make_default_fields("3002", "Second")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.size() == 2, "two books");
+            tests::expect(collection->inpx_path == path, "inpx path is stored");
+            tests::expect(collection->collection_name == "Test collection", "collection name from the first line");
+            tests::expect(collection->version == "20261101", "version is trimmed");
+            tests::expect(collection->source_archives.size() == 2, "one archive per inp");
+
+            if (collection->source_archives.size() == 2)
+            {
+                tests::expect(collection->source_archives[0] == std::filesystem::path{"a.zip"}, "first archive name");
+                tests::expect(collection->source_archives[1] == std::filesystem::path{"b.zip"}, "second archive name");
+            }
+
+            const auto first  = collection->data.find(3001);
+            const auto second = collection->data.find(3002);
+
+            tests::expect(first != collection->data.end(), "book 3001 present");
+            tests::expect(second != collection->data.end(), "book 3002 present");
+
+            if (first != collection->data.end())
+            {
+                tests::expect(first->second.source == 0, "book from a.inp has source 0");
+            }
+
+            if (second != collection->data.end())
+            {
+                tests::expect(second->second.source == 1, "book from b.inp has source 1");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
+
     tests::test_adder inpx_trailing_field{"inpx.trailing_field", []
     {
         auto fields = tests::make_default_fields("1002", "Пятнадцать");

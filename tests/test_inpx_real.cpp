@@ -32,9 +32,26 @@ namespace
 
         tests::note(std::format("books in DB: {}", books));
         tests::note(std::format("failed items: {}", collection->failed_items.size()));
+        tests::note(std::format("source archives: {}", collection->source_archives.size()));
 
         tests::expect(books >= 700000, "book count sanity check (>= 700000)");
         tests::expect(collection->failed_items.size() >= 6, "at least 6 failed items (empty titles)");
+        tests::expect(collection->inpx_path == path, "inpx path is stored");
+        tests::expect(!collection->collection_name.empty(), "collection name is stored");
+        tests::expect(!collection->version.empty(), "collection version is stored");
+        tests::expect(!collection->source_archives.empty(), "source archives are stored");
+
+        size_t invalid_sources = 0;
+
+        for (const auto& [id, book] : collection->data)
+        {
+            if (book.source >= collection->source_archives.size())
+            {
+                ++invalid_sources;
+            }
+        }
+
+        tests::expect(invalid_sources == 0, "every book has a valid source archive index");
 
         const std::string_view query            = "Стругацкий";
         const std::string      normalized_query = litrealm::book_index::normalize(query);
