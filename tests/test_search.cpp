@@ -91,8 +91,36 @@ namespace
         tests::expect(collection.search("abc").size() == 1, "three-character token is accepted");
 
         tests::expect(collection.search("ab").empty(), "two-character query returns empty");
-        tests::expect(collection.search("ab cd").empty(), "a short token rejects the whole query");
+        tests::expect(collection.search("ab cd").empty(), "a query with only short tokens returns empty");
+        tests::expect(collection.search("abc ab").size() == 1, "short tokens are ignored when a usable token exists");
         tests::expect(collection.search("").empty(), "empty query returns empty");
+    }};
+
+
+    tests::test_adder search_diacritics{"search.diacritics", []
+    {
+        litrealm::book_collection collection;
+
+        add_book(collection, make_book(40, "Лукьяненко,Сергей,", "Звёзды — холодные игрушки"));
+        add_book(collection, make_book(41, "Бронте,Шарлотта,", "Brontë"));
+
+        const auto normalized = litrealm::book_index::normalize("Звёзды — холодные игрушки");
+        const auto tokens     = litrealm::book_index::search_tokens(normalized);
+
+        tests::expect(tokens.size() == 3, "punctuation and whitespace split the query into words");
+        tests::expect(tokens[0] == "звезды" && tokens[1] == "холодные" && tokens[2] == "игрушки", "normalized tokens");
+
+        tests::expect(litrealm::book_index::normalize("Звёзды") == "звезды", "yo folds to ye");
+        tests::expect(litrealm::book_index::normalize("Й") == "и", "short i folds to i");
+        tests::expect(litrealm::book_index::normalize("Brontë") == "bronte", "latin diacritics are stripped");
+
+        for (auto query : {"звезды холодные игрушки", "Звёзды — холодные игрушки", "Лукьяненко С.", "звезды-холодные"})
+        {
+            const auto found = collection.search(query, {.filter = litrealm::books_filter::all});
+            tests::expect(contains(found, 40), std::format("query \"{}\" finds the book", query));
+        }
+
+        tests::expect(contains(collection.search("Bronte"), 41), "accent-insensitive search finds Bronte");
     }};
 
     tests::test_adder search_cancel{"search.cancel", []

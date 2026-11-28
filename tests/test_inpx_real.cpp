@@ -156,7 +156,7 @@ namespace
         const std::string_view multi_query      = "Пушкин Онегин";
         const auto             multi            = collection->search(multi_query, {.filter = litrealm::books_filter::all});
         const std::string      multi_normalized = litrealm::book_index::normalize(multi_query);
-        const auto             multi_tokens     = litrealm::detail::split_whitespace(multi_normalized);
+        const auto             multi_tokens     = litrealm::book_index::search_tokens(multi_normalized);
 
         size_t expected_multi = 0;
 
@@ -178,6 +178,21 @@ namespace
         tests::note(std::format("multi-token matches: expected {}, search {}", expected_multi, multi.size()));
         tests::expect(!multi.empty(), "multi-token query must find books");
         tests::expect(multi.size() == expected_multi, "multi-token search returns exactly the matching books");
+
+        const auto target_it = collection->data.find(170246);
+        tests::expect(target_it != collection->data.end(), "book 170246 is available for the search regression");
+
+        if (target_it != collection->data.end())
+        {
+            for (auto query : {"звезды холодные игрушки", "Звёзды — холодные игрушки", "Лукьяненко С.", "звезды-холодные"})
+            {
+                const auto found = collection->search(query, {.filter = litrealm::books_filter::all});
+                const bool has   = std::ranges::any_of(found, [](const auto& book) { return book.get().unique_id == 170246; });
+
+                tests::note(std::format("search regression \"{}\": {} results, target={}", query, found.size(), has));
+                tests::expect(has, std::format("query \"{}\" must find book 170246", query));
+            }
+        }
 
         const auto export_it = collection->data.find(24);
 

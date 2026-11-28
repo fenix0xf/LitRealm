@@ -76,33 +76,6 @@ namespace litrealm
         enum class parse_iso_date_error { invalid_format, invalid_date };
 
         std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
-
-        inline std::vector<std::string_view> split_whitespace(std::string_view text)
-        {
-            std::vector<std::string_view> tokens;
-
-            for (size_t pos = 0; pos < text.size();)
-            {
-                while (pos < text.size() && std::isspace(static_cast<unsigned char>(text[pos])))
-                {
-                    ++pos;
-                }
-
-                const size_t start = pos;
-
-                while (pos < text.size() && !std::isspace(static_cast<unsigned char>(text[pos])))
-                {
-                    ++pos;
-                }
-
-                if (start < pos)
-                {
-                    tokens.emplace_back(text.substr(start, pos - start));
-                }
-            }
-
-            return tokens;
-        }
     }
 
     struct book_author
@@ -269,8 +242,10 @@ namespace litrealm
     {
         static constexpr size_t   init_buffer_size = 16 * 1024; // measured on real data
         static constexpr char32_t space            = ' ';
-        static constexpr auto     utf8proc_opt     = static_cast<utf8proc_option_t>(UTF8PROC_STABLE | UTF8PROC_COMPOSE | UTF8PROC_COMPAT |
-            UTF8PROC_CASEFOLD | UTF8PROC_IGNORE);
+        // Diacritic-insensitive search normalization: "ё" -> "е", "й" -> "и",
+        // "Brontë" -> "bronte". Marks are stripped instead of recomposed.
+        static constexpr auto utf8proc_opt = static_cast<utf8proc_option_t>(
+            UTF8PROC_STABLE | UTF8PROC_DECOMPOSE | UTF8PROC_COMPAT | UTF8PROC_CASEFOLD | UTF8PROC_STRIPMARK | UTF8PROC_IGNORE);
 
         ankerl::unordered_dense::map<u8trigram, roaring::Roaring> m_trigram_rindex{};
         std::string                                               m_buffer{};
@@ -352,6 +327,55 @@ namespace litrealm
             }
 
             return count;
+        }
+
+        // Splits normalized text into runs of Unicode letters and digits.
+        // Punctuation, whitespace and combining marks are separators.
+        [[nodiscard]] static std::vector<std::string_view> search_tokens(const std::string_view normalized_text)
+        {
+            std::vector<std::string_view> tokens;
+            size_t                        token_start = std::string_view::npos;
+
+            for (size_t pos = 0; pos < normalized_text.size();)
+            {
+                utf8proc_int32_t codepoint{-1};
+                const auto       step = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t*>(normalized_text.data() + pos),
+                                                   static_cast<utf8proc_ssize_t>(normalized_text.size() - pos),
+                                                   &codepoint);
+
+                if (step <= 0) [[unlikely]]
+                {
+                    break;
+                }
+
+                const auto category = utf8proc_category(codepoint);
+                const bool is_word  = category == UTF8PROC_CATEGORY_LU || category == UTF8PROC_CATEGORY_LL
+                                   || category == UTF8PROC_CATEGORY_LT || category == UTF8PROC_CATEGORY_LM
+                                   || category == UTF8PROC_CATEGORY_LO || category == UTF8PROC_CATEGORY_ND
+                                   || category == UTF8PROC_CATEGORY_NL || category == UTF8PROC_CATEGORY_NO;
+
+                if (is_word)
+                {
+                    if (token_start == std::string_view::npos)
+                    {
+                        token_start = pos;
+                    }
+                }
+                else if (token_start != std::string_view::npos)
+                {
+                    tokens.emplace_back(normalized_text.substr(token_start, pos - token_start));
+                    token_start = std::string_view::npos;
+                }
+
+                pos += static_cast<size_t>(step);
+            }
+
+            if (token_start != std::string_view::npos)
+            {
+                tokens.emplace_back(normalized_text.substr(token_start));
+            }
+
+            return tokens;
         }
 
         bool add(const book_item& book)
@@ -620,19 +644,23 @@ namespace litrealm
             }
 
             const std::string normalized_query = book_index::normalize(u8text);
-            const auto        tokens           = detail::split_whitespace(normalized_query);
+            const auto        all_tokens       = book_index::search_tokens(normalized_query);
+
+            std::vector<std::string_view> tokens;
+            tokens.reserve(all_tokens.size());
+
+            for (auto token : all_tokens)
+            {
+                // Ignore punctuation-only fragments and short words (initials).
+                if (book_index::codepoint_count(token) >= u8trigram::size)
+                {
+                    tokens.push_back(token);
+                }
+            }
 
             if (tokens.empty())
             {
                 return books{};
-            }
-
-            for (auto token : tokens)
-            {
-                if (book_index::codepoint_count(token) < u8trigram::size)
-                {
-                    return books{};
-                }
             }
 
             book_index::book_ids ids = index.search(tokens.front());

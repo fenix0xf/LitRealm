@@ -539,25 +539,42 @@ namespace ui
             return;
         }
 
-        const std::string query = m_searchCtrl->GetValue().ToStdString(wxConvUTF8);
+        const std::string query      = m_searchCtrl->GetValue().ToStdString(wxConvUTF8);
         const std::string normalized = litrealm::book_index::normalize(query);
-        const auto        tokens     = litrealm::detail::split_whitespace(normalized);
 
-        if (tokens.empty())
+        if (normalized.empty())
         {
             m_current_query.clear();
             apply_filter();
             return;
         }
 
-        for (auto token : tokens)
+        const auto all_tokens = litrealm::book_index::search_tokens(normalized);
+
+        size_t usable_tokens = 0;
+
+        for (auto token : all_tokens)
         {
-            if (litrealm::book_index::codepoint_count(token) < litrealm::u8trigram::size)
+            if (litrealm::book_index::codepoint_count(token) >= litrealm::u8trigram::size)
+            {
+                ++usable_tokens;
+            }
+        }
+
+        if (usable_tokens == 0)
+        {
+            if (query.find_first_not_of(" \t\r\n") == std::string::npos)
+            {
+                m_current_query.clear();
+                apply_filter();
+            }
+            else
             {
                 m_current_query = query;
                 show_short_query_hint();
-                return;
             }
+
+            return;
         }
 
         m_current_query = query;
