@@ -1,0 +1,516 @@
+#include "pch.hpp"
+
+#include "books_export.hpp"
+
+#include "inpx/zip_reader.hpp"
+
+namespace litrealm
+{
+    namespace
+    {
+        constexpr size_t max_filename_codepoints = 120;
+        constexpr size_t max_filename_bytes      = 200;
+
+        constexpr std::array<filename_variable, 9> variables{{
+            {"{author}", "First author: last, first, and middle name"},
+            {"{authors}", "All authors separated by a comma"},
+            {"{title}", "Book title"},
+            {"{series}", "Series name"},
+            {"{serno}", "Number in the series"},
+            {"{libid}", "Library book id (recommended for unique file names)"},
+            {"{year}", "Publication year"},
+            {"{lang}", "Language code"},
+            {"{genre}", "First genre code"},
+        }};
+
+        bool is_known_variable(std::string_view name)
+        {
+            return std::ranges::any_of(variables, [name](const auto& variable) { return variable.name == name; });
+        }
+
+        std::string first_author(const book_item& book)
+        {
+            return book.authors.empty() ? std::string{"Unknown author"} : book.authors.front().full_name();
+        }
+
+        std::string all_authors(const book_item& book)
+        {
+            if (book.authors.empty())
+            {
+                return "Unknown author";
+            }
+
+            std::string result;
+
+            for (const auto& author : book.authors)
+            {
+                if (!result.empty())
+                {
+                    result.append(", ");
+                }
+
+                result.append(author.full_name());
+            }
+
+            return result;
+        }
+
+        std::string variable_value(const book_item& book, std::string_view name)
+        {
+            if (name == "{author}")
+            {
+                return first_author(book);
+            }
+
+            if (name == "{authors}")
+            {
+                return all_authors(book);
+            }
+
+            if (name == "{title}")
+            {
+                return book.title;
+            }
+
+            if (name == "{series}")
+            {
+                return book.series.name;
+            }
+
+            if (name == "{serno}")
+            {
+                return book.series.name.empty() ? std::string{} : std::to_string(book.series.num_in_series);
+            }
+
+            if (name == "{libid}")
+            {
+                return std::to_string(book.unique_id);
+            }
+
+            if (name == "{year}")
+            {
+                if (!book.date.is_valid())
+                {
+                    return {};
+                }
+
+                return std::format("{}", static_cast<int>(book.date.get().year()));
+            }
+
+            if (name == "{lang}")
+            {
+                return book.lang;
+            }
+
+            if (name == "{genre}")
+            {
+                return book.genres.empty() ? std::string{} : book.genres.front();
+            }
+
+            return {};
+        }
+
+        std::expected<std::string, std::string> expand_template(const book_item& book, std::string_view filename_template)
+        {
+            std::string result;
+            result.reserve(filename_template.size() + 64);
+
+            for (size_t pos = 0; pos < filename_template.size(); ++pos)
+            {
+                if (filename_template[pos] != '{')
+                {
+                    result.push_back(filename_template[pos]);
+                    continue;
+                }
+
+                const auto end = filename_template.find('}', pos + 1);
+
+                if (end == std::string_view::npos)
+                {
+                    return std::unexpected{std::string{"filename template has an unclosed variable"}};
+                }
+
+                const auto name = filename_template.substr(pos, end - pos + 1);
+                result.append(variable_value(book, name));
+                pos = end;
+            }
+
+            return result;
+        }
+
+        bool is_forbidden_filename_char(const unsigned char c)
+        {
+            return c < 0x20 || c == 0x7F || c == '<' || c == '>' || c == ':' || c == '"' || c == '/' || c == '\\' || c == '|' || c == '?'
+                || c == '*';
+        }
+
+        bool is_reserved_windows_name(std::string_view stem)
+        {
+            const auto dot  = stem.find('.');
+            const auto base = dot == std::string_view::npos ? stem : stem.substr(0, dot);
+
+            std::string upper;
+            upper.reserve(base.size());
+
+            for (unsigned char c : base)
+            {
+                upper.push_back(static_cast<char>(std::toupper(c)));
+            }
+
+            if (upper == "CON" || upper == "PRN" || upper == "AUX" || upper == "NUL")
+            {
+                return true;
+            }
+
+            if (upper.size() == 4 && (upper.starts_with("COM") || upper.starts_with("LPT")) && upper[3] >= '1' && upper[3] <= '9')
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        std::string trim_filename(std::string value)
+        {
+            const auto first = value.find_first_not_of(" .");
+
+            if (first == std::string::npos)
+            {
+                return {};
+            }
+
+            value.erase(0, first);
+
+            while (!value.empty() && (value.back() == ' ' || value.back() == '.'))
+            {
+                value.pop_back();
+            }
+
+            return value;
+        }
+
+        std::string sanitize_stem(std::string stem)
+        {
+            for (char& c : stem)
+            {
+                if (is_forbidden_filename_char(static_cast<unsigned char>(c)))
+                {
+                    c = '_';
+                }
+            }
+
+            stem = trim_filename(std::move(stem));
+
+            if (stem.empty())
+            {
+                return {};
+            }
+
+            if (is_reserved_windows_name(stem))
+            {
+                stem.insert(stem.begin(), '_');
+            }
+
+            return stem;
+        }
+
+        std::string normalize_extension(std::string_view extension)
+        {
+            while (!extension.empty() && extension.front() == '.')
+            {
+                extension.remove_prefix(1);
+            }
+
+            if (extension.empty())
+            {
+                return "fb2";
+            }
+
+            std::string result{extension};
+
+            for (unsigned char c : result)
+            {
+                if (!std::isalnum(c) && c != '.' && c != '-' && c != '_')
+                {
+                    return "fb2";
+                }
+            }
+
+            return result;
+        }
+
+        size_t utf8_prefix_bytes(std::string_view text, size_t max_codepoints)
+        {
+            auto       u8data = reinterpret_cast<const utf8proc_uint8_t*>(text.data());
+            const auto size   = static_cast<utf8proc_ssize_t>(text.size());
+            size_t     count{};
+            size_t     pos{};
+
+            while (pos < text.size() && count < max_codepoints)
+            {
+                utf8proc_int32_t codepoint{-1};
+                const auto       step = utf8proc_iterate(u8data + pos, size - static_cast<utf8proc_ssize_t>(pos), &codepoint);
+
+                if (step <= 0)
+                {
+                    break;
+                }
+
+                pos += static_cast<size_t>(step);
+                ++count;
+            }
+
+            return pos;
+        }
+
+        void pop_back_utf8(std::string& text)
+        {
+            while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80)
+            {
+                text.pop_back();
+            }
+
+            if (!text.empty())
+            {
+                text.pop_back();
+            }
+        }
+
+        std::string finalize_stem(std::string stem, size_t extension_codepoints, size_t extension_bytes)
+        {
+            if (stem.empty())
+            {
+                stem = "book";
+            }
+
+            const size_t max_codepoints_for_stem =
+                max_filename_codepoints > extension_codepoints + 1 ? max_filename_codepoints - extension_codepoints - 1 : 1;
+
+            stem.resize(utf8_prefix_bytes(stem, max_codepoints_for_stem));
+            stem = trim_filename(std::move(stem));
+
+            while (!stem.empty() && stem.size() + extension_bytes + 1 > max_filename_bytes)
+            {
+                pop_back_utf8(stem);
+                stem = trim_filename(std::move(stem));
+            }
+
+            if (stem.empty())
+            {
+                stem = "book";
+            }
+
+            if (is_reserved_windows_name(stem))
+            {
+                stem.insert(stem.begin(), '_');
+            }
+
+            return stem;
+        }
+    }
+
+    std::span<const filename_variable> filename_variables()
+    {
+        return variables;
+    }
+
+    std::expected<void, std::string> validate_filename_template(std::string_view filename_template)
+    {
+        if (filename_template.empty())
+        {
+            return std::unexpected{std::string{"filename template is empty"}};
+        }
+
+        for (size_t pos = 0; pos < filename_template.size(); ++pos)
+        {
+            if (filename_template[pos] == '}')
+            {
+                return std::unexpected{std::string{"filename template has an unexpected '}'"}};
+            }
+
+            if (filename_template[pos] != '{')
+            {
+                continue;
+            }
+
+            const auto end = filename_template.find('}', pos + 1);
+
+            if (end == std::string_view::npos)
+            {
+                return std::unexpected{std::string{"filename template has an unclosed variable"}};
+            }
+
+            const auto name = filename_template.substr(pos, end - pos + 1);
+
+            if (!is_known_variable(name))
+            {
+                return std::unexpected{std::format("unknown filename variable: {}", name)};
+            }
+
+            pos = end;
+        }
+
+        return {};
+    }
+
+    std::expected<std::string, std::string> make_export_filename(const book_item& book, std::string_view filename_template)
+    {
+        if (filename_template.empty())
+        {
+            filename_template = default_filename_template;
+        }
+
+        if (const auto valid = validate_filename_template(filename_template); !valid)
+        {
+            return std::unexpected{valid.error()};
+        }
+
+        const auto extension = normalize_extension(book.file.ext);
+        auto       expanded  = expand_template(book, filename_template);
+
+        if (!expanded)
+        {
+            return std::unexpected{expanded.error()};
+        }
+
+        auto stem = sanitize_stem(std::move(*expanded));
+
+        if (stem.empty() && filename_template != default_filename_template)
+        {
+            auto fallback = expand_template(book, default_filename_template);
+
+            if (!fallback)
+            {
+                return std::unexpected{fallback.error()};
+            }
+
+            stem = sanitize_stem(std::move(*fallback));
+        }
+
+        stem = finalize_stem(std::move(stem), book_index::codepoint_count(extension), extension.size());
+
+        return std::format("{}.{}", stem, extension);
+    }
+
+    std::expected<std::filesystem::path, std::string> export_book(const book_collection&       collection,
+                                                                  const book_item&             book,
+                                                                  const std::filesystem::path& output_dir,
+                                                                  std::string_view             filename_template)
+    {
+        if (filename_template.empty())
+        {
+            filename_template = default_filename_template;
+        }
+
+        const auto filename = make_export_filename(book, filename_template);
+
+        if (!filename)
+        {
+            return std::unexpected{filename.error()};
+        }
+
+        std::error_code ec;
+
+        if (!std::filesystem::exists(output_dir, ec) || !std::filesystem::is_directory(output_dir, ec))
+        {
+            return std::unexpected{std::format("output directory does not exist: \"{}\"", output_dir.string())};
+        }
+
+        if (book.source >= collection.source_archives.size())
+        {
+            return std::unexpected{std::format("book {} has no source archive", book.unique_id)};
+        }
+
+        const auto archive_path = collection.inpx_path.parent_path() / collection.source_archives[book.source];
+
+        if (!std::filesystem::exists(archive_path, ec))
+        {
+            return std::unexpected{std::format("source archive does not exist: \"{}\"", archive_path.string())};
+        }
+
+        std::string member = book.file.name;
+        std::string extension = book.file.ext;
+
+        while (!extension.empty() && extension.front() == '.')
+        {
+            extension.erase(0, 1);
+        }
+
+        if (!extension.empty())
+        {
+            if (!member.empty() && member.back() != '.')
+            {
+                member.push_back('.');
+            }
+
+            member.append(extension);
+        }
+
+        if (member.empty())
+        {
+            return std::unexpected{std::format("book {} has no file name", book.unique_id)};
+        }
+
+        zip_reader reader;
+
+        if (const auto opened = reader.open(archive_path); !opened)
+        {
+            return std::unexpected{opened.error()};
+        }
+
+        auto data = reader.read_member(member);
+
+        if (!data)
+        {
+            return std::unexpected{std::format("{}: {}", archive_path.string(), data.error())};
+        }
+
+        if (data->size() > static_cast<size_t>(std::numeric_limits<std::streamsize>::max()))
+        {
+            return std::unexpected{std::format("book {} is too large to write", book.unique_id)};
+        }
+
+        const auto target = output_dir / *filename;
+        auto       temp   = target;
+        temp += ".part";
+
+        std::ofstream out{temp, std::ios::binary | std::ios::trunc};
+
+        if (!out)
+        {
+            return std::unexpected{std::format("can not create file: \"{}\"", temp.string())};
+        }
+
+        if (!data->empty())
+        {
+            out.write(reinterpret_cast<const char*>(data->data()), static_cast<std::streamsize>(data->size()));
+        }
+
+        out.close();
+
+        if (!out)
+        {
+            std::filesystem::remove(temp, ec);
+            return std::unexpected{std::format("can not write file: \"{}\"", temp.string())};
+        }
+
+        std::filesystem::rename(temp, target, ec);
+
+        if (ec)
+        {
+            std::error_code ignored;
+            std::filesystem::remove(target, ignored);
+            ec.clear();
+            std::filesystem::rename(temp, target, ec);
+        }
+
+        if (ec)
+        {
+            const auto error = ec.message();
+            std::filesystem::remove(temp, ec);
+            return std::unexpected{std::format("can not replace file \"{}\": {}", target.string(), error)};
+        }
+
+        return target;
+    }
+}

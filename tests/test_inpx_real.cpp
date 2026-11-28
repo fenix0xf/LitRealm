@@ -4,6 +4,7 @@
 #include "test_support.hpp"
 
 #include "inpx/inpx_loader.hpp"
+#include "books_export.hpp"
 
 namespace
 {
@@ -122,5 +123,46 @@ namespace
         tests::note(std::format("multi-token matches: expected {}, search {}", expected_multi, multi.size()));
         tests::expect(!multi.empty(), "multi-token query must find books");
         tests::expect(multi.size() == expected_multi, "multi-token search returns exactly the matching books");
+
+        const auto export_it = collection->data.find(24);
+
+        tests::expect(export_it != collection->data.end(), "book 24 is available for the real export test");
+
+        if (export_it != collection->data.end())
+        {
+            const auto output_dir = std::filesystem::temp_directory_path() / "litrealm_tests" / "real_export";
+
+            std::filesystem::remove_all(output_dir);
+            std::filesystem::create_directories(output_dir);
+
+            const auto export_started = std::chrono::steady_clock::now();
+            const auto exported       = litrealm::export_book(*collection, export_it->second, output_dir);
+            const auto export_ms =
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - export_started).count();
+
+            tests::note(std::format("real export took {:.1f} ms", export_ms));
+            tests::expect(exported.has_value(), "real book export must succeed");
+
+            if (exported)
+            {
+                tests::note("real book exported from its source archive");
+
+                std::error_code ec;
+                const auto      size = std::filesystem::file_size(*exported, ec);
+
+                tests::expect(!ec, "exported file must be readable");
+                tests::expect(size == export_it->second.file.size, "exported size matches the INPX size");
+
+                std::ifstream stream{*exported, std::ios::binary};
+                std::array<char, 512> head{};
+                stream.read(head.data(), static_cast<std::streamsize>(head.size()));
+
+                const std::string_view head_view{head.data(), static_cast<size_t>(stream.gcount())};
+
+                tests::expect(head_view.find("FictionBook") != std::string_view::npos, "exported file looks like FB2");
+            }
+
+            std::filesystem::remove_all(output_dir);
+        }
     }};
 }

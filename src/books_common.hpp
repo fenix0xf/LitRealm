@@ -175,6 +175,11 @@ namespace litrealm
             return std::chrono::year_month_day{m_date};
         }
 
+        [[nodiscard]] bool is_valid() const
+        {
+            return m_date != std::chrono::sys_days::min();
+        }
+
     private:
         std::chrono::sys_days m_date{std::chrono::sys_days::min()};
     };

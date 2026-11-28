@@ -203,6 +203,7 @@ file(GLOB TEST_SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} tests/*.cpp)
 add_executable(litrealm_tests
     ${TEST_SRC_FILES}
     src/books_common.cpp
+    src/books_export.cpp
     src/lib/miniz/miniz.c
     src/lib/roaring/roaring.c
     src/lib/utf8proc/utf8proc.c

@@ -1,0 +1,282 @@
+#include "pch.hpp"
+
+#include <iterator>
+
+#include "test_framework.hpp"
+#include "test_support.hpp"
+
+#include "books_export.hpp"
+#include "inpx/inpx_loader.hpp"
+
+namespace
+{
+    std::filesystem::path make_output_dir(std::string_view name)
+    {
+        std::error_code ec;
+        const auto      dir = std::filesystem::temp_directory_path() / "litrealm_tests" / name;
+
+        std::filesystem::remove_all(dir, ec);
+        std::filesystem::create_directories(dir, ec);
+        tests::expect(!ec, std::format("create output dir: {}", ec.message()));
+
+        return dir;
+    }
+
+    std::filesystem::path create_archive(const std::filesystem::path& inpx_path,
+                                         std::string_view             inp_name,
+                                         std::string_view             member,
+                                         std::string_view             content)
+    {
+        auto zip_path = inpx_path.parent_path() / std::filesystem::path{inp_name}.replace_extension(".zip");
+
+        mzip::zip_file zip;
+        const auto     written = zip.writestr(member, content);
+        tests::expect(written.has_value(), std::format("write archive member: {}", written ? "" : written.error().estring));
+
+        const auto saved = zip.save(zip_path);
+        tests::expect(saved.has_value(), std::format("save archive: {}", saved ? "" : saved.error().estring));
+
+        return zip_path;
+    }
+
+    std::string read_file(const std::filesystem::path& path)
+    {
+        std::ifstream stream{path, std::ios::binary};
+        return std::string{std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{}};
+    }
+
+    tests::test_adder export_default_name{"export.default_name", []
+    {
+        const auto inpx_path = tests::write_temp_inpx("export_default.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("4001", "Книга")) + "\n"},
+        });
+
+        const auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2", "<FictionBook>hello</FictionBook>");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(4001);
+            tests::expect(it != collection->data.end(), "book 4001 present");
+
+            if (it != collection->data.end())
+            {
+                const auto output_dir = make_output_dir("export_default");
+                const auto name       = litrealm::make_export_filename(it->second);
+
+                tests::expect(name.has_value(), "default file name must be generated");
+                tests::expect(name && *name == "Иванов Иван Иванович-Книга-4001.fb2", "default file name");
+
+                const auto exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                tests::expect(exported.has_value(), "export must succeed");
+
+                if (exported)
+                {
+                    tests::expect(exported->filename() == std::filesystem::path{*name}, "exported file name");
+                    tests::expect(read_file(*exported) == "<FictionBook>hello</FictionBook>", "exported content");
+
+                    const auto again = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(again.has_value(), "repeated export must overwrite the same file");
+
+                    if (again)
+                    {
+                        tests::expect(again->filename() == exported->filename(), "repeated export keeps the same name");
+                    }
+                }
+
+                std::filesystem::remove_all(output_dir);
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
+    tests::test_adder export_template_variables{"export.template_variables", []
+    {
+        litrealm::book_item book;
+
+        book.unique_id = 4002;
+        book.authors.emplace_back("Иванов,Иван,Иванович", ',');
+        book.genres.emplace_back("sf");
+        book.title              = "Книга";
+        book.series.name        = "Серия";
+        book.series.num_in_series = 1;
+        book.file.name          = "f1";
+        book.file.ext           = "fb2";
+        book.date               = litrealm::book_date{"2008-07-05"};
+        book.lang               = "ru";
+
+        const auto name = litrealm::make_export_filename(
+            book,
+            "{authors}-{series}-{serno}-{year}-{lang}-{genre}-{libid}");
+
+        tests::expect(name.has_value(), "template with all variables must generate a name");
+        tests::expect(name && *name == "Иванов Иван Иванович-Серия-1-2008-ru-sf-4002.fb2", "all variables expand");
+
+        const auto default_name = litrealm::make_export_filename(book, "");
+
+        tests::expect(default_name.has_value(), "empty template falls back to the default");
+        tests::expect(default_name && *default_name == "Иванов Иван Иванович-Книга-4002.fb2", "empty template uses default");
+
+        const auto empty_series = litrealm::make_export_filename(book, "{series_name}");
+
+        tests::expect(!empty_series.has_value(), "unknown variable is rejected");
+
+        const auto unclosed = litrealm::validate_filename_template("{author");
+
+        tests::expect(!unclosed.has_value(), "unclosed variable is rejected");
+
+        const auto unexpected = litrealm::validate_filename_template("author}");
+
+        tests::expect(!unexpected.has_value(), "unexpected closing brace is rejected");
+
+        const auto empty = litrealm::validate_filename_template("");
+
+        tests::expect(!empty.has_value(), "empty template is rejected by validation");
+
+        const auto valid = litrealm::validate_filename_template(litrealm::default_filename_template);
+
+        tests::expect(valid.has_value(), "default template is valid");
+        tests::expect(litrealm::filename_variables().size() == 9, "nine template variables are exposed");
+
+        book.series.name.clear();
+        book.series.num_in_series = 0;
+
+        const auto fallback = litrealm::make_export_filename(book, "{series}");
+
+        tests::expect(fallback.has_value(), "empty variable result falls back to the default template");
+        tests::expect(fallback && *fallback == "Иванов Иван Иванович-Книга-4002.fb2", "fallback name");
+    }};
+
+    tests::test_adder export_sanitize{"export.sanitize", []
+    {
+        litrealm::book_item book;
+
+        book.unique_id = 4003;
+        book.authors.emplace_back("Иванов,Иван,Иванович", ',');
+        book.title = "a/b:c*?\"<>|";
+        book.file.ext = "fb2";
+
+        const auto sanitized = litrealm::make_export_filename(book, "{title}");
+
+        tests::expect(sanitized.has_value(), "forbidden characters must not fail the name");
+        tests::expect(sanitized && sanitized->find_first_of("<>:\"/\\|?*") == std::string::npos, "forbidden characters are removed");
+
+        book.title = "CON";
+
+        const auto reserved = litrealm::make_export_filename(book, "{title}");
+
+        tests::expect(reserved.has_value() && *reserved == "_CON.fb2", "reserved Windows name is prefixed");
+
+        book.title = "book.";
+
+        const auto trailing = litrealm::make_export_filename(book, "{title}");
+
+        tests::expect(trailing.has_value() && *trailing == "book.fb2", "trailing dot is removed");
+    }};
+
+    tests::test_adder export_fb2_zip{"export.fb2_zip", []
+    {
+        auto fields      = tests::make_default_fields("4004", "Zipped");
+        fields[9]        = "fb2.zip"; // EXT
+
+        const auto inpx_path = tests::write_temp_inpx("export_fb2zip.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        const auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2.zip", "PK\x03\x04" "content");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(4004);
+            tests::expect(it != collection->data.end(), "book 4004 present");
+
+            if (it != collection->data.end())
+            {
+                const auto output_dir = make_output_dir("export_fb2zip");
+                const auto name       = litrealm::make_export_filename(it->second);
+
+                tests::expect(name.has_value(), "fb2.zip name must be generated");
+                tests::expect(name && name->ends_with(".fb2.zip"), "fb2.zip extension is preserved");
+
+                const auto exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                tests::expect(exported.has_value(), "fb2.zip export must succeed");
+                tests::expect(exported && read_file(*exported) == "PK\x03\x04" "content", "fb2.zip content");
+
+                std::filesystem::remove_all(output_dir);
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
+    tests::test_adder export_errors{"export.errors", []
+    {
+        const auto inpx_path = tests::write_temp_inpx("export_errors.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("4005", "Errors")) + "\n"},
+        });
+
+        auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2", "<FictionBook/>");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(4005);
+            tests::expect(it != collection->data.end(), "book 4005 present");
+
+            if (it != collection->data.end())
+            {
+                const auto output_dir = make_output_dir("export_errors");
+
+                std::filesystem::remove(zip_path);
+
+                const auto missing_archive = litrealm::export_book(*collection, it->second, output_dir);
+
+                tests::expect(!missing_archive.has_value(), "missing archive is reported");
+
+                zip_path = create_archive(inpx_path, "a.inp", "other.fb2", "x");
+
+                const auto missing_member = litrealm::export_book(*collection, it->second, output_dir);
+
+                tests::expect(!missing_member.has_value(), "missing archive member is reported");
+
+                std::filesystem::remove_all(output_dir);
+
+                const auto missing_output = litrealm::export_book(*collection, it->second, output_dir);
+
+                tests::expect(!missing_output.has_value(), "missing output directory is reported");
+
+                const auto invalid_template =
+                    litrealm::export_book(*collection, it->second, make_output_dir("export_errors_template"), "{bogus}");
+
+                tests::expect(!invalid_template.has_value(), "invalid template is reported");
+
+                std::filesystem::remove_all(std::filesystem::temp_directory_path() / "litrealm_tests" / "export_errors_template");
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+}
