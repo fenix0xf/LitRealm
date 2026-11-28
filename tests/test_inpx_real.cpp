@@ -4,10 +4,65 @@
 #include "test_support.hpp"
 
 #include "inpx/inpx_loader.hpp"
+#include "books_cover.hpp"
 #include "books_export.hpp"
 
 namespace
 {
+    bool looks_like_image(const std::vector<std::byte>& data)
+    {
+        static constexpr std::array<unsigned char, 8> png{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+
+        if (data.size() >= png.size() && std::memcmp(data.data(), png.data(), png.size()) == 0)
+        {
+            return true;
+        }
+
+        if (data.size() >= 3 && static_cast<unsigned char>(data[0]) == 0xFF && static_cast<unsigned char>(data[1]) == 0xD8
+            && static_cast<unsigned char>(data[2]) == 0xFF)
+        {
+            return true;
+        }
+
+        if (data.size() >= 6)
+        {
+            const std::string_view head{reinterpret_cast<const char*>(data.data()), 6};
+
+            if (head.starts_with("GIF87a") || head.starts_with("GIF89a"))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void check_real_cover(const litrealm::book_collection& collection, uint32_t id, std::string_view label)
+    {
+        const auto it = collection.data.find(id);
+
+        if (it == collection.data.end())
+        {
+            tests::note(std::format("cover test book {} not found, skipping", id));
+            return;
+        }
+
+        const auto started = std::chrono::steady_clock::now();
+        const auto cover   = litrealm::extract_cover(collection, it->second);
+        const auto elapsed =
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+
+        tests::note(std::format("{} cover took {:.1f} ms", label, elapsed));
+        tests::expect(cover.has_value(), std::format("{} cover extraction must succeed", label));
+
+        if (cover)
+        {
+            tests::note(std::format("{} cover bytes: {}", label, cover->size()));
+            tests::expect(!cover->empty(), std::format("{} cover must not be empty", label));
+            tests::expect(looks_like_image(*cover), std::format("{} cover must look like an image", label));
+        }
+    }
+
     tests::test_adder inpx_real{"inpx.real", []
     {
         const std::filesystem::path path{std::string{tests::real_inpx_path}};
@@ -164,5 +219,8 @@ namespace
 
             std::filesystem::remove_all(output_dir);
         }
+
+        check_real_cover(*collection, 458367, "cp1251");
+        check_real_cover(*collection, 457094, "utf8");
     }};
 }

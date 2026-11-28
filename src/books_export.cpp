@@ -2,6 +2,7 @@
 
 #include "books_export.hpp"
 
+#include "inpx/book_source.hpp"
 #include "inpx/zip_reader.hpp"
 
 namespace litrealm
@@ -416,53 +417,37 @@ namespace litrealm
             return std::unexpected{std::format("output directory does not exist: \"{}\"", output_dir.string())};
         }
 
-        if (book.source >= collection.source_archives.size())
+        const auto archive_path = book_archive_path(collection, book);
+
+        if (!archive_path)
         {
-            return std::unexpected{std::format("book {} has no source archive", book.unique_id)};
+            return std::unexpected{archive_path.error()};
         }
 
-        const auto archive_path = collection.inpx_path.parent_path() / collection.source_archives[book.source];
-
-        if (!std::filesystem::exists(archive_path, ec))
+        if (!std::filesystem::exists(*archive_path, ec))
         {
-            return std::unexpected{std::format("source archive does not exist: \"{}\"", archive_path.string())};
+            return std::unexpected{std::format("source archive does not exist: \"{}\"", archive_path->string())};
         }
 
-        std::string member = book.file.name;
-        std::string extension = book.file.ext;
+        const auto member = book_member_name(book);
 
-        while (!extension.empty() && extension.front() == '.')
+        if (!member)
         {
-            extension.erase(0, 1);
-        }
-
-        if (!extension.empty())
-        {
-            if (!member.empty() && member.back() != '.')
-            {
-                member.push_back('.');
-            }
-
-            member.append(extension);
-        }
-
-        if (member.empty())
-        {
-            return std::unexpected{std::format("book {} has no file name", book.unique_id)};
+            return std::unexpected{member.error()};
         }
 
         zip_reader reader;
 
-        if (const auto opened = reader.open(archive_path); !opened)
+        if (const auto opened = reader.open(*archive_path); !opened)
         {
             return std::unexpected{opened.error()};
         }
 
-        auto data = reader.read_member(member);
+        auto data = reader.read_member(*member);
 
         if (!data)
         {
-            return std::unexpected{std::format("{}: {}", archive_path.string(), data.error())};
+            return std::unexpected{std::format("{}: {}", archive_path->string(), data.error())};
         }
 
         if (data->size() > static_cast<size_t>(std::numeric_limits<std::streamsize>::max()))

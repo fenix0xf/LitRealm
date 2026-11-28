@@ -1,0 +1,184 @@
+#include "pch.hpp"
+
+#include "test_framework.hpp"
+#include "test_support.hpp"
+
+#include "books_cover.hpp"
+#include "inpx/inpx_loader.hpp"
+
+#include <wx/strconv.h>
+
+namespace
+{
+    constexpr std::string_view png_base64 =
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+
+    std::string make_fb2(std::string_view encoding, bool coverpage, bool image, std::string_view image_id = "cover.png")
+    {
+        std::string xml = std::format(R"(<?xml version="1.0" encoding="{}"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><book-title>Test</book-title>)",
+                                      encoding);
+
+        if (coverpage)
+        {
+            xml.append(std::format(R"(<coverpage><image l:href="#{}"/></coverpage>)", image_id));
+        }
+
+        xml.append("</title-info></description><body><section><p>Текст книги</p></section></body>");
+
+        if (image)
+        {
+            xml.append(std::format(R"(<binary id="{}" content-type="image/png">{}</binary>)", image_id, png_base64));
+        }
+
+        xml.append("</FictionBook>");
+
+        return xml;
+    }
+
+    std::expected<litrealm::book_collection, std::string> load_fb2_book(std::string_view name,
+                                                                        std::string_view book_id,
+                                                                        std::string_view fb2)
+    {
+        const std::string inp_name = std::format("{}.inp", name);
+
+        const auto inpx_path = tests::write_temp_inpx(std::string{name},
+        {
+            {inp_name, tests::make_inp_line(tests::make_default_fields(book_id, "Cover book")) + "\n"},
+        });
+
+        auto zip_path = inpx_path.parent_path() / std::filesystem::path{inp_name}.replace_extension(".zip");
+
+        mzip::zip_file zip;
+        const auto     written = zip.writestr("f1.fb2", fb2);
+        tests::expect(written.has_value(), std::format("write FB2: {}", written ? "" : written.error().estring));
+
+        const auto saved = zip.save(zip_path);
+        tests::expect(saved.has_value(), std::format("save archive: {}", saved ? "" : saved.error().estring));
+
+        litrealm::inpx_loader loader;
+        return loader.load(inpx_path);
+    }
+
+    bool is_png(const std::vector<std::byte>& data)
+    {
+        static constexpr std::array<unsigned char, 8> signature{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+
+        return data.size() >= signature.size() && std::memcmp(data.data(), signature.data(), signature.size()) == 0;
+    }
+
+    tests::test_adder cover_utf8{"cover.utf8", []
+    {
+        auto collection = load_fb2_book("cover_utf8.inpx", "5001", make_fb2("utf-8", true, true));
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5001);
+            tests::expect(it != collection->data.end(), "book 5001 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "UTF-8 cover extraction must succeed");
+                tests::expect(cover && is_png(*cover), "UTF-8 cover is decoded as PNG");
+            }
+        }
+    }};
+
+    tests::test_adder cover_cp1251{"cover.cp1251", []
+    {
+        const std::string utf8_fb2 = make_fb2("windows-1251", true, true);
+        const wxString    text     = wxString::FromUTF8(utf8_fb2.data(), utf8_fb2.size());
+        const wxCSConv    conv{wxT("windows-1251")};
+        const auto        encoded = text.mb_str(conv);
+
+        tests::expect(encoded.length() > 0, "test FB2 must convert to windows-1251");
+
+        const std::string cp1251_fb2{encoded.data(), encoded.length()};
+
+        auto collection = load_fb2_book("cover_cp1251.inpx", "5002", cp1251_fb2);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5002);
+            tests::expect(it != collection->data.end(), "book 5002 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "windows-1251 cover extraction must succeed");
+                tests::expect(cover && is_png(*cover), "windows-1251 cover is decoded as PNG");
+            }
+        }
+    }};
+
+    tests::test_adder cover_none{"cover.none", []
+    {
+        auto collection = load_fb2_book("cover_none.inpx", "5003", make_fb2("utf-8", false, false));
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5003);
+            tests::expect(it != collection->data.end(), "book 5003 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "missing cover is not an error");
+                tests::expect(cover && cover->empty(), "missing cover returns empty bytes");
+            }
+        }
+    }};
+
+    tests::test_adder cover_fallback{"cover.fallback", []
+    {
+        auto collection = load_fb2_book("cover_fallback.inpx", "5004", make_fb2("utf-8", false, true));
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5004);
+            tests::expect(it != collection->data.end(), "book 5004 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "fallback image extraction must succeed");
+                tests::expect(cover && is_png(*cover), "fallback image is decoded as PNG");
+            }
+        }
+    }};
+
+    tests::test_adder cover_missing_reference{"cover.missing_reference", []
+    {
+        auto collection = load_fb2_book("cover_missing_ref.inpx", "5005", make_fb2("utf-8", true, true, "missing.png"));
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5005);
+            tests::expect(it != collection->data.end(), "book 5005 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "missing cover reference falls back to the first image");
+                tests::expect(cover && is_png(*cover), "fallback image is decoded as PNG");
+            }
+        }
+    }};
+}

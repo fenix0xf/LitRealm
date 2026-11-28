@@ -115,7 +115,7 @@ endif ()
 ###########################
 ### Find wxWidgets libs ###
 ###########################
-find_package(wxWidgets REQUIRED COMPONENTS core base)
+find_package(wxWidgets REQUIRED COMPONENTS core base html)
 
 
 ####################
@@ -203,6 +203,7 @@ file(GLOB TEST_SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} tests/*.cpp)
 add_executable(litrealm_tests
     ${TEST_SRC_FILES}
     src/books_common.cpp
+    src/books_cover.cpp
     src/books_export.cpp
     src/lib/miniz/miniz.c
     src/lib/roaring/roaring.c
