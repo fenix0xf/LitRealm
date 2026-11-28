@@ -1,0 +1,36 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the LitRealm package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 01:14+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/ui/gen/LitRealmFrames.cpp:24
+msgid "MyMenuItem"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:27 src/ui/gen/LitRealmFrames.cpp:30
+#: src/ui/gen/LitRealmFrames.cpp:33
+msgid "MyMenu"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:38 src/ui/gen/LitRealmFrames.cpp:40
+msgid "tool"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:49 src/ui/gen/LitRealmFrames.cpp:51
+#: src/ui/gen/LitRealmFrames.cpp:53
+msgid "a page"
+msgstr ""

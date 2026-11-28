@@ -192,6 +192,21 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E 
                    COMMENT "Copy assets to build directory"
 )
 
+find_program(MSGFMT_EXECUTABLE msgfmt)
+
+if (MSGFMT_EXECUTABLE)
+    add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+                       COMMAND ${CMAKE_COMMAND}
+                               -DASSETS_SRC=${CMAKE_SOURCE_DIR}/assets
+                               -DASSETS_DST=$<TARGET_FILE_DIR:${TARGET_NAME}>/assets
+                               -DMSGFMT=${MSGFMT_EXECUTABLE}
+                               -P ${CMAKE_SOURCE_DIR}/cmake/BuildTranslations.cmake
+                       COMMENT "Compile UI translations"
+    )
+else ()
+    message(STATUS "msgfmt has not been found. UI translations will not be compiled.")
+endif ()
+
 
 ##############################
 ### Tests (litrealm_tests) ###
@@ -205,6 +220,7 @@ add_executable(litrealm_tests
     src/books_common.cpp
     src/books_cover.cpp
     src/books_export.cpp
+    src/ui/I18n.cpp
     src/lib/miniz/miniz.c
     src/lib/roaring/roaring.c
     src/lib/utf8proc/utf8proc.c

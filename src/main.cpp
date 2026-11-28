@@ -1,9 +1,23 @@
 #include "pch.hpp"
 
+#include "ui/I18n.hpp"
 #include "ui/LitRealmFrame.hpp"
+
+#include <wx/config.h>
+#include <wx/filename.h>
+#include <wx/stdpaths.h>
 
 namespace detail
 {
+    std::filesystem::path to_fs_path(const wxString& text)
+    {
+#ifdef _WIN32
+        return std::filesystem::path{text.ToStdWstring()};
+#else
+        return std::filesystem::path{text.ToStdString(wxConvUTF8)};
+#endif
+    }
+
     void attach_console()
     {
 #ifdef _WIN32
@@ -74,8 +88,23 @@ public:
         {
             detail::attach_console();
 
+            SetAppName("LitRealm");
+            SetVendorName("LitRealm");
+
             wxInitAllImageHandlers();
             wxApp::OnInit();
+
+            wxString language;
+            if (wxConfigBase* config = wxConfigBase::Get())
+            {
+                config->Read("ui/language", &language);
+            }
+
+            const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
+            const auto       assets_dir = detail::to_fs_path(executable.GetPath()) / "assets";
+
+            ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
+
             auto frame = new ui::LitRealmFrame{};
             frame->Show();
         }

@@ -1,3 +1,4 @@
 .idea/
 .agent/
 cmake-build-*/
+assets/i18n/**/*.mo
