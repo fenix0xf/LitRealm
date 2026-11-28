@@ -10,19 +10,23 @@
 #include <wx/artprov.h>
 #include <wx/xrc/xmlres.h>
 #include <wx/intl.h>
-#include <wx/menu.h>
 #include <wx/string.h>
 #include <wx/bitmap.h>
 #include <wx/image.h>
 #include <wx/icon.h>
+#include <wx/menu.h>
 #include <wx/gdicmn.h>
 #include <wx/font.h>
 #include <wx/colour.h>
 #include <wx/settings.h>
 #include <wx/toolbar.h>
-#include <wx/panel.h>
-#include <wx/notebook.h>
+#include <wx/srchctrl.h>
+#include <wx/stattext.h>
 #include <wx/sizer.h>
+#include <wx/panel.h>
+#include <wx/html/htmlwin.h>
+#include <wx/button.h>
+#include <wx/splitter.h>
 #include <wx/statusbr.h>
 #include <wx/frame.h>
 
@@ -33,48 +37,54 @@ namespace ui
 	namespace gen
 	{
 		///////////////////////////////////////////////////////////////////////////////
-		/// Class LitRealmFrameBase
+		/// Class MainFrameBase
 		///////////////////////////////////////////////////////////////////////////////
-		class LitRealmFrameBase : public wxFrame
+		class MainFrameBase : public wxFrame
 		{
 			private:
 
 			protected:
-				wxMenuBar* m_menubar2;
-				wxMenu* m_menu1;
-				wxMenu* m_menu2;
-				wxMenu* m_menu3;
-				wxToolBar* m_toolBar1;
-				wxToolBarToolBase* m_tool1;
-				wxToolBarToolBase* m_tool2;
-				wxNotebook* m_notebook2;
-				wxPanel* m_panel3;
-				wxPanel* m_panel4;
-				wxPanel* m_panel5;
-				wxStatusBar* m_statusBar1;
+				enum
+				{
+					ID_SETTINGS = 0,
+					ID_SHOW_DELETED,
+					ID_FILTER_ACTIVE,
+					ID_FILTER_ALL,
+					ID_FILTER_DELETED,
+					ID_SAVE_BOOK,
+				};
+
+				wxMenuBar* m_menuBar;
+				wxMenu* m_fileMenu;
+				wxMenu* m_viewMenu;
+				wxMenu* m_helpMenu;
+				wxToolBar* m_toolBar;
+				wxToolBarToolBase* m_toolOpen;
+				wxToolBarToolBase* m_toolSave;
+				wxToolBarToolBase* m_toolSettings;
+				wxToolBarToolBase* m_toolShowDeleted;
+				wxPanel* m_searchPanel;
+				wxSearchCtrl* m_searchCtrl;
+				wxStaticText* m_resultLabel;
+				wxSplitterWindow* m_splitter;
+				wxPanel* m_listPanel;
+				wxPanel* m_detailsPanel;
+				wxPanel* m_coverPanel;
+				wxHtmlWindow* m_details;
+				wxButton* m_saveButton;
+				wxStatusBar* m_statusBar;
 
 			public:
 
-				LitRealmFrameBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Lit Realm"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 842,551 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
+				MainFrameBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("LitRealm"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 1100,700 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
 
-				~LitRealmFrameBase();
+				~MainFrameBase();
 
-		};
-
-		///////////////////////////////////////////////////////////////////////////////
-		/// Class MyFrame2
-		///////////////////////////////////////////////////////////////////////////////
-		class MyFrame2 : public wxFrame
-		{
-			private:
-
-			protected:
-
-			public:
-
-				MyFrame2( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = wxEmptyString, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 500,300 ), long style = wxDEFAULT_FRAME_STYLE|wxTAB_TRAVERSAL );
-
-				~MyFrame2();
+				void m_splitterOnIdle( wxIdleEvent& )
+				{
+					m_splitter->SetSashPosition( 760 );
+					m_splitter->Disconnect( wxEVT_IDLE, wxIdleEventHandler( MainFrameBase::m_splitterOnIdle ), NULL, this );
+				}
 
 		};
 

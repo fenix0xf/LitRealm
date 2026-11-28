@@ -1,7 +1,7 @@
 #include "pch.hpp"
 
 #include "ui/I18n.hpp"
-#include "ui/LitRealmFrame.hpp"
+#include "ui/MainFrame.hpp"
 
 #include <wx/config.h>
 #include <wx/filename.h>
@@ -105,7 +105,7 @@ public:
 
             ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
 
-            auto frame = new ui::LitRealmFrame{};
+            auto frame = new ui::MainFrame{};
             frame->Show();
         }
         catch (const std::exception& e)

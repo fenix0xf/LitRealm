@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:14+0100\n"
+"POT-Creation-Date: 2026-11-28 01:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,20 +17,140 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/ui/gen/LitRealmFrames.cpp:24
-msgid "MyMenuItem"
+#: src/ui/BookListCtrl.cpp:12
+msgid "Author"
 msgstr ""
 
-#: src/ui/gen/LitRealmFrames.cpp:27 src/ui/gen/LitRealmFrames.cpp:30
-#: src/ui/gen/LitRealmFrames.cpp:33
-msgid "MyMenu"
+#: src/ui/BookListCtrl.cpp:13
+msgid "Title"
 msgstr ""
 
-#: src/ui/gen/LitRealmFrames.cpp:38 src/ui/gen/LitRealmFrames.cpp:40
-msgid "tool"
+#: src/ui/BookListCtrl.cpp:14
+msgid "Series"
 msgstr ""
 
-#: src/ui/gen/LitRealmFrames.cpp:49 src/ui/gen/LitRealmFrames.cpp:51
-#: src/ui/gen/LitRealmFrames.cpp:53
-msgid "a page"
+#: src/ui/BookListCtrl.cpp:15
+msgid "Year"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:16
+msgid "Lang"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:17
+msgid "Size"
+msgstr ""
+
+#: src/ui/Format.cpp:21
+msgid "Unknown author"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:74 src/ui/MainFrame.cpp:83
+msgid "Open a library to start"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:77
+msgid "LitRealm"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:79
+msgid "Open an INPX library to browse and search books."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:84
+msgid "No library loaded"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:89
+msgid "Library loading will be wired in the next step."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:89
+msgid "Open library"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:94
+msgid "The settings dialog will be added in a later step."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:94 src/ui/gen/LitRealmFrames.cpp:73
+msgid "Settings"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:99
+msgid "Select a book and configure the output folder first."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:99 src/ui/gen/LitRealmFrames.cpp:120
+msgid "Save book"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:134
+msgid ""
+"LitRealm GUI alpha\n"
+"A fast INPX library browser."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:134
+msgid "About LitRealm"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:22
+msgid "Open..."
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:26
+msgid "Settings..."
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:32
+msgid "Exit"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:35
+msgid "File"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:39
+msgid "Show deleted books"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:45
+msgid "Active only"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:50
+msgid "All books"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:54
+msgid "Deleted only"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:57
+msgid "View"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:61
+msgid "About"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:64
+msgid "Help"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:69
+msgid "Open"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:71
+msgid "Save"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:75
+msgid "Show deleted"
+msgstr ""
+
+#: src/ui/gen/LitRealmFrames.cpp:93
+msgid "Type at least 3 characters in each word"
 msgstr ""

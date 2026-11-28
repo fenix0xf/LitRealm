@@ -1,0 +1,106 @@
+#include "pch.hpp"
+
+#include "ui/Format.hpp"
+
+namespace ui
+{
+    wxString from_utf8(const std::string_view text)
+    {
+        if (text.empty())
+        {
+            return {};
+        }
+
+        return wxString::FromUTF8(text.data(), text.size());
+    }
+
+    wxString format_authors(const litrealm::book_item& book, const bool short_form)
+    {
+        if (book.authors.empty())
+        {
+            return _("Unknown author");
+        }
+
+        if (short_form)
+        {
+            wxString result = from_utf8(book.authors.front().full_name());
+            result.Trim();
+
+            if (book.authors.size() > 1)
+            {
+                result += wxString::Format(" +%zu", book.authors.size() - 1);
+            }
+
+            return result;
+        }
+
+        wxString result;
+
+        for (const auto& author : book.authors)
+        {
+            if (!result.empty())
+            {
+                result += ", ";
+            }
+
+            wxString name = from_utf8(author.full_name());
+            name.Trim();
+            result += name;
+        }
+
+        return result;
+    }
+
+    wxString format_series(const litrealm::book_item& book)
+    {
+        if (book.series.name.empty())
+        {
+            return {};
+        }
+
+        wxString result = from_utf8(book.series.name);
+
+        if (book.series.num_in_series > 0)
+        {
+            result += wxString::Format(" #%u", book.series.num_in_series);
+        }
+
+        return result;
+    }
+
+    wxString format_year(const litrealm::book_item& book)
+    {
+        if (!book.date.is_valid())
+        {
+            return {};
+        }
+
+        return wxString::Format("%d", static_cast<int>(book.date.get().year()));
+    }
+
+    wxString format_size(const uint32_t bytes)
+    {
+        if (bytes < 1024)
+        {
+            return wxString::Format("%u B", bytes);
+        }
+
+        if (bytes < 1024 * 1024)
+        {
+            return wxString::Format("%.1f KB", static_cast<double>(bytes) / 1024.0);
+        }
+
+        return wxString::Format("%.1f MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
+    }
+
+    wxString html_escape(const wxString& text)
+    {
+        wxString result = text;
+        result.Replace("&", "&amp;");
+        result.Replace("<", "&lt;");
+        result.Replace(">", "&gt;");
+        result.Replace("\"", "&quot;");
+        result.Replace("'", "&#39;");
+        return result;
+    }
+}
