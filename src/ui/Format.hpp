@@ -11,5 +11,6 @@ namespace ui
     wxString format_series(const litrealm::book_item& book);
     wxString format_year(const litrealm::book_item& book);
     wxString format_size(uint32_t bytes);
+    wxString format_count(size_t value);
     wxString html_escape(const wxString& text);
 }

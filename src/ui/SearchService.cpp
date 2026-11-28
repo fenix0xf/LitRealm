@@ -1,0 +1,146 @@
+#include "pch.hpp"
+
+#include "ui/SearchService.hpp"
+
+#include "ui/BookSort.hpp"
+
+#include <chrono>
+
+wxDEFINE_EVENT(EVT_SEARCH_RESULTS, wxThreadEvent);
+
+namespace ui
+{
+    SearchService::SearchService(wxEvtHandler* sink) : m_sink{sink}
+    {
+        m_thread = std::jthread{[this] { run(); }};
+    }
+
+    SearchService::~SearchService()
+    {
+        stop();
+    }
+
+    void SearchService::cancel()
+    {
+        std::lock_guard lock{m_mutex};
+        m_generation.fetch_add(1);
+        m_cancel.store(true);
+        m_pending.reset();
+        m_condition.notify_all();
+    }
+
+    void SearchService::search(std::shared_ptr<const litrealm::book_collection> collection,
+                               std::string                                      query,
+                               litrealm::search_options                         options,
+                               const size_t                                     limit)
+    {
+        if (!collection)
+        {
+            return;
+        }
+
+        std::lock_guard lock{m_mutex};
+        const auto      generation = m_generation.fetch_add(1) + 1;
+
+        m_cancel.store(true);
+        m_pending = request{
+            .collection = std::move(collection),
+            .query      = std::move(query),
+            .options    = options,
+            .limit      = limit,
+            .generation = generation,
+        };
+
+        m_condition.notify_one();
+    }
+
+    void SearchService::stop()
+    {
+        {
+            std::lock_guard lock{m_mutex};
+            m_stop = true;
+            m_cancel.store(true);
+            m_condition.notify_all();
+        }
+
+        if (m_thread.joinable())
+        {
+            m_thread.join();
+        }
+    }
+
+    void SearchService::run()
+    {
+        for (;;)
+        {
+            request current;
+
+            {
+                std::unique_lock lock{m_mutex};
+                m_condition.wait(lock, [this] { return m_stop || m_pending.has_value(); });
+
+                if (m_stop)
+                {
+                    return;
+                }
+
+                current = std::move(*m_pending);
+                m_pending.reset();
+            }
+
+            m_cancel.store(false);
+
+            try
+            {
+                auto options = current.options;
+                options.cancel = &m_cancel;
+
+                const auto started = std::chrono::steady_clock::now();
+                const auto found   = current.collection->search(current.query, options);
+
+                if (m_cancel.load() || current.generation != m_generation.load())
+                {
+                    continue;
+                }
+
+                auto books = std::vector<const litrealm::book_item*>{};
+                books.reserve(found.size());
+
+                for (const auto& book : found)
+                {
+                    books.push_back(&book.get());
+                }
+
+                sort_books(books);
+
+                const size_t total = books.size();
+
+                if (current.limit > 0 && books.size() > current.limit)
+                {
+                    books.resize(current.limit);
+                }
+
+                if (m_cancel.load() || current.generation != m_generation.load())
+                {
+                    continue;
+                }
+
+                auto result        = std::make_shared<search_result>();
+                result->generation = current.generation;
+                result->query      = current.query;
+                result->books      = std::move(books);
+                result->total      = total;
+                result->elapsed_ms =
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+
+                auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
+                event->SetPayload(result);
+                wxQueueEvent(m_sink, event);
+            }
+            catch (const std::exception& e)
+            {
+                std::println("Search failed: {}", e.what());
+            }
+        }
+    }
+}

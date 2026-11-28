@@ -106,6 +106,25 @@ namespace
         std::filesystem::remove(path);
     }};
 
+    tests::test_adder inpx_progress{"inpx.progress", []
+    {
+        const auto path = tests::write_temp_inpx("progress.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("3003", "Progress")) + "\n"},
+        });
+
+        litrealm::load_progress progress;
+        litrealm::inpx_loader  loader;
+        auto                   collection = loader.load(path, &progress);
+
+        tests::expect(collection.has_value(), "load must succeed");
+        tests::expect(progress.files_total.load() == 1, "one inp file is reported");
+        tests::expect(progress.files_done.load() == 1, "one inp file is processed");
+        tests::expect(progress.books.load() == 1, "one book is reported");
+
+        std::filesystem::remove(path);
+    }};
+
     tests::test_adder inpx_trailing_field{"inpx.trailing_field", []
     {
         auto fields = tests::make_default_fields("1002", "Пятнадцать");

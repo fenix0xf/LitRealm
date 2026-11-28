@@ -129,6 +129,7 @@ namespace litrealm
             const uint32_t                     source_base;
             const std::span<std::string>       inp_namelist;
             const std::span<const inpx_field>  structure;
+            load_progress*                     progress;
             std::expected<book_collection, std::string> result;
         };
 
@@ -359,11 +360,19 @@ namespace litrealm
                     return;
                 }
 
+                const size_t books_before = collection.data.size();
+
                 inp_parse(collection,
                           data.structure,
                           data.source_base + static_cast<uint32_t>(i),
                           *inp_data,
                           inp_name);
+
+                if (data.progress)
+                {
+                    data.progress->books.fetch_add(collection.data.size() - books_before, std::memory_order_relaxed);
+                    data.progress->files_done.fetch_add(1, std::memory_order_relaxed);
+                }
             }
 
             data.result = std::move(collection);
@@ -438,7 +447,7 @@ namespace litrealm
         }
 
     public:
-        std::expected<book_collection, std::string> load(const std::filesystem::path& path) override
+        std::expected<book_collection, std::string> load(const std::filesystem::path& path, load_progress* progress = nullptr) override
         {
             mzip::zip_file arc;
 
@@ -492,6 +501,13 @@ namespace litrealm
                 return std::unexpected{"Can not find inp files in inpx archive"};
             }
 
+            if (progress)
+            {
+                progress->files_done.store(0, std::memory_order_relaxed);
+                progress->books.store(0, std::memory_order_relaxed);
+                progress->files_total.store(inp_namelist->size(), std::memory_order_relaxed);
+            }
+
             const size_t                    thread_count = std::max<size_t>(1, std::thread::hardware_concurrency());
             const std::span                 inp_files{*inp_namelist};
             std::vector<thread_worker_data> workers;
@@ -509,7 +525,8 @@ namespace litrealm
                                          path,
                                          static_cast<uint32_t>(offset),
                                          inp_files.subspan(offset, size),
-                                         std::span<const inpx_field>{structure_fields});
+                                         std::span<const inpx_field>{structure_fields},
+                                         progress);
                     offset += size;
                 }
                 else

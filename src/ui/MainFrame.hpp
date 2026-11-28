@@ -2,31 +2,88 @@
 
 #include "pch.hpp"
 
+#include "books_common.hpp"
+#include "books_loader.hpp"
 #include "gen/LitRealmFrames.h"
+
+#include <wx/timer.h>
 
 class wxStaticBitmap;
 
 namespace ui
 {
     class BookListCtrl;
+    class SearchService;
 
     class MainFrame : public gen::MainFrameBase
     {
     public:
         MainFrame();
+        ~MainFrame() override;
+
+        void open_library(const std::filesystem::path& path);
+        void open_last_library();
 
     private:
+        enum class filter_mode
+        {
+            active,
+            all,
+            deleted,
+        };
+
+        enum
+        {
+            ID_SEARCH_TIMER = 100,
+            ID_LOAD_TIMER   = 101,
+        };
+
         void on_open_library(wxCommandEvent& event);
         void on_settings(wxCommandEvent& event);
         void on_save_book(wxCommandEvent& event);
         void on_show_deleted(wxCommandEvent& event);
+        void on_filter_active(wxCommandEvent& event);
+        void on_filter_all(wxCommandEvent& event);
+        void on_filter_deleted(wxCommandEvent& event);
         void on_about(wxCommandEvent& event);
         void on_exit(wxCommandEvent& event);
 
+        void on_search_text(wxCommandEvent& event);
+        void on_search_enter(wxCommandEvent& event);
+        void on_search_cancel(wxCommandEvent& event);
+        void on_search_timer(wxTimerEvent& event);
+        void on_search_results(wxThreadEvent& event);
+
+        void on_load_timer(wxTimerEvent& event);
+        void on_library_loaded(wxThreadEvent& event);
+
+        void load_library(const std::filesystem::path& path);
+        void start_search();
+        void apply_filter();
         void set_placeholder();
+        void show_short_query_hint();
+        void save_view_settings();
+
+        [[nodiscard]] filter_mode effective_filter() const;
+        void                     set_show_deleted_ui();
 
         BookListCtrl*   m_list{};
         wxStaticBitmap* m_cover{};
-        bool            m_show_deleted{};
+
+        std::shared_ptr<litrealm::book_collection> m_library;
+        std::vector<const litrealm::book_item*>    m_catalog;
+        std::string                                m_current_query;
+
+        std::unique_ptr<SearchService> m_search_service;
+        std::jthread                   m_load_thread;
+        litrealm::load_progress        m_load_progress;
+
+        wxTimer m_search_timer;
+        wxTimer m_load_timer;
+
+        size_t                m_result_limit{2000};
+        bool                  m_show_deleted{};
+        bool                  m_loading{};
+        filter_mode           m_filter{filter_mode::active};
     };
 }

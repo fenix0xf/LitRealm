@@ -3,6 +3,7 @@
 #include "ui/I18n.hpp"
 #include "ui/MainFrame.hpp"
 
+#include <wx/cmdline.h>
 #include <wx/config.h>
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
@@ -49,6 +50,27 @@ namespace detail
 class LitRealmApp : public wxApp
 {
 public:
+    void OnInitCmdLine(wxCmdLineParser& parser) override
+    {
+        wxApp::OnInitCmdLine(parser);
+        parser.AddParam("inpx file", wxCMD_LINE_VAL_STRING, wxCMD_LINE_PARAM_OPTIONAL);
+    }
+
+    bool OnCmdLineParsed(wxCmdLineParser& parser) override
+    {
+        if (!wxApp::OnCmdLineParsed(parser))
+        {
+            return false;
+        }
+
+        if (parser.GetParamCount() > 0)
+        {
+            m_inpx_path = parser.GetParam(0);
+        }
+
+        return true;
+    }
+
     bool OnExceptionInMainLoop() override
     {
         try
@@ -92,7 +114,10 @@ public:
             SetVendorName("LitRealm");
 
             wxInitAllImageHandlers();
-            wxApp::OnInit();
+            if (!wxApp::OnInit())
+            {
+                return false;
+            }
 
             wxString language;
             if (wxConfigBase* config = wxConfigBase::Get())
@@ -107,6 +132,15 @@ public:
 
             auto frame = new ui::MainFrame{};
             frame->Show();
+
+            if (!m_inpx_path.empty())
+            {
+                frame->open_library(detail::to_fs_path(m_inpx_path));
+            }
+            else
+            {
+                frame->open_last_library();
+            }
         }
         catch (const std::exception& e)
         {
@@ -119,6 +153,9 @@ public:
 
         return true;
     }
+
+private:
+    wxString m_inpx_path;
 };
 
 wxIMPLEMENT_APP(LitRealmApp);

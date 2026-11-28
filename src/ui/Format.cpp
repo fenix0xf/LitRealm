@@ -2,6 +2,8 @@
 
 #include "ui/Format.hpp"
 
+#include <wx/numformatter.h>
+
 namespace ui
 {
     wxString from_utf8(const std::string_view text)
@@ -28,7 +30,7 @@ namespace ui
 
             if (book.authors.size() > 1)
             {
-                result += wxString::Format(" +%zu", book.authors.size() - 1);
+                result += wxString::Format(" +%u", static_cast<unsigned>(book.authors.size() - 1));
             }
 
             return result;
@@ -91,6 +93,11 @@ namespace ui
         }
 
         return wxString::Format("%.1f MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
+    }
+
+    wxString format_count(const size_t value)
+    {
+        return wxNumberFormatter::ToString(static_cast<long>(value));
     }
 
     wxString html_escape(const wxString& text)
