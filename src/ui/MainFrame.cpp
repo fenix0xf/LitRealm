@@ -7,6 +7,7 @@
 #include "ui/CoverService.hpp"
 #include "ui/Format.hpp"
 #include "ui/SearchService.hpp"
+#include "ui/SettingsDialog.hpp"
 
 #include "books_export.hpp"
 
@@ -17,6 +18,7 @@
 #include <wx/filedlg.h>
 #include <wx/filename.h>
 #include <wx/statbmp.h>
+#include <wx/stdpaths.h>
 #include <wx/thread.h>
 
 wxDEFINE_EVENT(EVT_LIBRARY_LOADED, wxThreadEvent);
@@ -1034,7 +1036,75 @@ namespace ui
 
     void MainFrame::on_settings(wxCommandEvent&)
     {
-        wxMessageBox(_("The settings dialog will be added in a later step."), _("Settings"), wxOK | wxICON_INFORMATION, this);
+        wxConfigBase* config = wxConfigBase::Get();
+
+        settings_values current;
+        config->Read("library/inpx_path", &current.inpx_path);
+        config->Read("library/output_dir", &current.output_dir);
+        config->Read("ui/language", &current.language);
+        config->Read("export/filename_template", &current.filename_template, from_utf8(litrealm::default_filename_template));
+
+        long result_limit = 2000;
+        config->Read("search/result_limit", &result_limit, 2000);
+        current.result_limit = result_limit;
+
+        long show_deleted = 0;
+        config->Read("view/show_deleted", &show_deleted, 0);
+        current.show_deleted = show_deleted != 0;
+
+        const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
+        const auto       i18n_dir = to_fs_path(executable.GetPath()) / "assets" / "i18n";
+
+        SettingsDialog dialog{this, current, m_selected_book, i18n_dir};
+
+        if (dialog.ShowModal() != wxID_OK)
+        {
+            return;
+        }
+
+        const auto values           = dialog.values();
+        const bool language_changed = values.language != current.language;
+        const bool inpx_changed     = values.inpx_path != current.inpx_path;
+
+        config->Write("library/inpx_path", values.inpx_path);
+        config->Write("library/output_dir", values.output_dir);
+        config->Write("ui/language", values.language);
+        config->Write("export/filename_template", values.filename_template);
+
+        m_result_limit = static_cast<size_t>(std::clamp<long>(values.result_limit, 100, 1000000));
+        config->Write("search/result_limit", static_cast<long>(m_result_limit));
+
+        m_show_deleted = values.show_deleted;
+
+        if (!m_show_deleted)
+        {
+            m_filter = filter_mode::active;
+        }
+        else if (m_filter == filter_mode::active)
+        {
+            m_filter = filter_mode::all;
+        }
+
+        config->Flush();
+        save_view_settings();
+        set_show_deleted_ui();
+
+        if (language_changed)
+        {
+            wxMessageBox(_("The language change takes effect after restart."), _("Settings"), wxOK | wxICON_INFORMATION, this);
+        }
+
+        if (inpx_changed || !m_library)
+        {
+            if (!values.inpx_path.empty())
+            {
+                load_library(to_fs_path(values.inpx_path));
+            }
+        }
+        else
+        {
+            apply_filter();
+        }
     }
 
     void MainFrame::on_save_book(wxCommandEvent&)

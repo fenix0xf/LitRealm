@@ -142,3 +142,122 @@ MainFrameBase::MainFrameBase( wxWindow* parent, wxWindowID id, const wxString& t
 MainFrameBase::~MainFrameBase()
 {
 }
+
+SettingsDialogBase::SettingsDialogBase( wxWindow* parent, wxWindowID id, const wxString& title, const wxPoint& pos, const wxSize& size, long style ) : wxDialog( parent, id, title, pos, size, style )
+{
+	this->SetSizeHints( wxDefaultSize, wxDefaultSize );
+
+	wxBoxSizer* m_settingsSizer;
+	m_settingsSizer = new wxBoxSizer( wxVERTICAL );
+
+	wxBoxSizer* m_inpxSizer;
+	m_inpxSizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_inpxLabel = new wxStaticText( this, wxID_ANY, _("Library (INPX):"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_inpxLabel->Wrap( -1 );
+	m_inpxSizer->Add( m_inpxLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+
+	m_inpxPicker = new wxFilePickerCtrl( this, wxID_ANY, wxEmptyString, _("Select a file"), _("INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"), wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_FILE_MUST_EXIST );
+	m_inpxSizer->Add( m_inpxPicker, 1, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_inpxSizer, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_outputSizer;
+	m_outputSizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_outputLabel = new wxStaticText( this, wxID_ANY, _("Output folder:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_outputLabel->Wrap( -1 );
+	m_outputSizer->Add( m_outputLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+
+	m_outputPicker = new wxDirPickerCtrl( this, wxID_ANY, wxEmptyString, _("Select a folder"), wxDefaultPosition, wxDefaultSize, wxDIRP_DIR_MUST_EXIST );
+	m_outputSizer->Add( m_outputPicker, 1, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_outputSizer, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_languageSizer;
+	m_languageSizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_languageLabel = new wxStaticText( this, wxID_ANY, _("Language:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_languageLabel->Wrap( -1 );
+	m_languageSizer->Add( m_languageLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+
+	wxArrayString m_languageChoiceChoices;
+	m_languageChoice = new wxChoice( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, m_languageChoiceChoices, 0 );
+	m_languageChoice->SetSelection( 0 );
+	m_languageSizer->Add( m_languageChoice, 1, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_languageSizer, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_limitSizer;
+	m_limitSizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_limitLabel = new wxStaticText( this, wxID_ANY, _("Search result limit:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_limitLabel->Wrap( -1 );
+	m_limitSizer->Add( m_limitLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
+
+	m_limitSpin = new wxSpinCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 10, 0 );
+	m_limitSizer->Add( m_limitSpin, 1, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_limitSizer, 0, wxEXPAND | wxALL, 5 );
+
+	m_showDeletedCheck = new wxCheckBox( this, wxID_ANY, _("Show deleted books"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_settingsSizer->Add( m_showDeletedCheck, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_templateSizer;
+	m_templateSizer = new wxBoxSizer( wxVERTICAL );
+
+	m_templateLabel = new wxStaticText( this, wxID_ANY, _("File name template:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_templateLabel->Wrap( -1 );
+	m_templateSizer->Add( m_templateLabel, 0, wxEXPAND | wxALL, 5 );
+
+	m_templateText = new wxTextCtrl( this, wxID_ANY, _("{author}-{title}-{libid}"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_templateSizer->Add( m_templateText, 0, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_templateSizer, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_variablesSizer;
+	m_variablesSizer = new wxBoxSizer( wxVERTICAL );
+
+	m_variablesLabel = new wxStaticText( this, wxID_ANY, _("Available variables:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_variablesLabel->Wrap( -1 );
+	m_variablesSizer->Add( m_variablesLabel, 0, wxEXPAND | wxALL, 5 );
+
+	m_variablesList = new wxListBox( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, NULL, 0 );
+	m_variablesList->SetMinSize( wxSize( 500,120 ) );
+
+	m_variablesSizer->Add( m_variablesList, 1, wxEXPAND | wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_variablesSizer, 1, wxEXPAND | wxALL, 5 );
+
+	m_previewLabel = new wxStaticText( this, wxID_ANY, _("Preview:"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_previewLabel->Wrap( -1 );
+	m_settingsSizer->Add( m_previewLabel, 0, wxEXPAND | wxALL, 5 );
+
+	wxBoxSizer* m_buttonsSizer;
+	m_buttonsSizer = new wxBoxSizer( wxHORIZONTAL );
+
+	m_okButton = new wxButton( this, wxID_OK, _("OK"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_buttonsSizer->Add( m_okButton, 0, wxALL, 5 );
+
+	m_cancelButton = new wxButton( this, wxID_CANCEL, _("Cancel"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_buttonsSizer->Add( m_cancelButton, 0, wxALL, 5 );
+
+
+	m_settingsSizer->Add( m_buttonsSizer, 0, wxALIGN_RIGHT | wxALL, 5 );
+
+
+	this->SetSizer( m_settingsSizer );
+	this->Layout();
+
+	this->Centre( wxBOTH );
+}
+
+SettingsDialogBase::~SettingsDialogBase()
+{
+}

@@ -243,5 +243,224 @@
         <property name="style">wxSTB_SIZEGRIP</property>
       </object>
     </object>
+    <object class="Dialog" expanded="true">
+      <property name="name">SettingsDialogBase</property>
+      <property name="size">760,700</property>
+      <property name="style">wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER</property>
+      <property name="title">Settings</property>
+      <object class="wxBoxSizer" expanded="true">
+        <property name="name">m_settingsSizer</property>
+        <property name="orient">wxVERTICAL</property>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_inpxSizer</property>
+            <property name="orient">wxHORIZONTAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALIGN_CENTER_VERTICAL | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">Library (INPX):</property>
+                <property name="name">m_inpxLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">1</property>
+              <object class="wxFilePickerCtrl" expanded="true">
+                <property name="name">m_inpxPicker</property>
+                <property name="style">wxFLP_OPEN | wxFLP_FILE_MUST_EXIST</property>
+                <property name="wildcard">INPX files (*.inpx)|*.inpx|All files (*.*)|*.*</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_outputSizer</property>
+            <property name="orient">wxHORIZONTAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALIGN_CENTER_VERTICAL | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">Output folder:</property>
+                <property name="name">m_outputLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">1</property>
+              <object class="wxDirPickerCtrl" expanded="true">
+                <property name="name">m_outputPicker</property>
+                <property name="style">wxDIRP_DIR_MUST_EXIST</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_languageSizer</property>
+            <property name="orient">wxHORIZONTAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALIGN_CENTER_VERTICAL | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">Language:</property>
+                <property name="name">m_languageLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">1</property>
+              <object class="wxChoice" expanded="true">
+                <property name="name">m_languageChoice</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_limitSizer</property>
+            <property name="orient">wxHORIZONTAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALIGN_CENTER_VERTICAL | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">Search result limit:</property>
+                <property name="name">m_limitLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">1</property>
+              <object class="wxSpinCtrl" expanded="true">
+                <property name="name">m_limitSpin</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxCheckBox" expanded="true">
+            <property name="label">Show deleted books</property>
+            <property name="name">m_showDeletedCheck</property>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_templateSizer</property>
+            <property name="orient">wxVERTICAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">File name template:</property>
+                <property name="name">m_templateLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxTextCtrl" expanded="true">
+                <property name="name">m_templateText</property>
+                <property name="value">{author}-{title}-{libid}</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">1</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_variablesSizer</property>
+            <property name="orient">wxVERTICAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxStaticText" expanded="true">
+                <property name="label">Available variables:</property>
+                <property name="name">m_variablesLabel</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxEXPAND | wxALL</property>
+              <property name="proportion">1</property>
+              <object class="wxListBox" expanded="true">
+                <property name="minimum_size">500,120</property>
+                <property name="name">m_variablesList</property>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxEXPAND | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxStaticText" expanded="true">
+            <property name="label">Preview:</property>
+            <property name="name">m_previewLabel</property>
+          </object>
+        </object>
+        <object class="sizeritem" expanded="true">
+          <property name="border">5</property>
+          <property name="flag">wxALIGN_RIGHT | wxALL</property>
+          <property name="proportion">0</property>
+          <object class="wxBoxSizer" expanded="true">
+            <property name="name">m_buttonsSizer</property>
+            <property name="orient">wxHORIZONTAL</property>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxButton" expanded="true">
+                <property name="id">wxID_OK</property>
+                <property name="label">OK</property>
+                <property name="name">m_okButton</property>
+              </object>
+            </object>
+            <object class="sizeritem" expanded="true">
+              <property name="border">5</property>
+              <property name="flag">wxALL</property>
+              <property name="proportion">0</property>
+              <object class="wxButton" expanded="true">
+                <property name="id">wxID_CANCEL</property>
+                <property name="label">Cancel</property>
+                <property name="name">m_cancelButton</property>
+              </object>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>
+
   </object>
 </wxFormBuilder_Project>

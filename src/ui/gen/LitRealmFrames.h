@@ -29,6 +29,13 @@
 #include <wx/splitter.h>
 #include <wx/statusbr.h>
 #include <wx/frame.h>
+#include <wx/filepicker.h>
+#include <wx/choice.h>
+#include <wx/spinctrl.h>
+#include <wx/checkbox.h>
+#include <wx/textctrl.h>
+#include <wx/listbox.h>
+#include <wx/dialog.h>
 
 ///////////////////////////////////////////////////////////////////////////
 
@@ -85,6 +92,39 @@ namespace ui
 					m_splitter->SetSashPosition( 760 );
 					m_splitter->Disconnect( wxEVT_IDLE, wxIdleEventHandler( MainFrameBase::m_splitterOnIdle ), NULL, this );
 				}
+
+		};
+
+		///////////////////////////////////////////////////////////////////////////////
+		/// Class SettingsDialogBase
+		///////////////////////////////////////////////////////////////////////////////
+		class SettingsDialogBase : public wxDialog
+		{
+			private:
+
+			protected:
+				wxStaticText* m_inpxLabel;
+				wxFilePickerCtrl* m_inpxPicker;
+				wxStaticText* m_outputLabel;
+				wxDirPickerCtrl* m_outputPicker;
+				wxStaticText* m_languageLabel;
+				wxChoice* m_languageChoice;
+				wxStaticText* m_limitLabel;
+				wxSpinCtrl* m_limitSpin;
+				wxCheckBox* m_showDeletedCheck;
+				wxStaticText* m_templateLabel;
+				wxTextCtrl* m_templateText;
+				wxStaticText* m_variablesLabel;
+				wxListBox* m_variablesList;
+				wxStaticText* m_previewLabel;
+				wxButton* m_okButton;
+				wxButton* m_cancelButton;
+
+			public:
+
+				SettingsDialogBase( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Settings"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 760,700 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
+
+				~SettingsDialogBase();
 
 		};
 
