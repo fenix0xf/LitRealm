@@ -8,11 +8,13 @@
 
 #include <wx/timer.h>
 
+class wxListEvent;
 class wxStaticBitmap;
 
 namespace ui
 {
     class BookListCtrl;
+    class CoverService;
     class SearchService;
 
     class MainFrame : public gen::MainFrameBase
@@ -36,6 +38,7 @@ namespace ui
         {
             ID_SEARCH_TIMER = 100,
             ID_LOAD_TIMER   = 101,
+            ID_COVER_TIMER  = 102,
         };
 
         void on_open_library(wxCommandEvent& event);
@@ -54,6 +57,11 @@ namespace ui
         void on_search_timer(wxTimerEvent& event);
         void on_search_results(wxThreadEvent& event);
 
+        void on_list_selected(wxListEvent& event);
+        void on_list_activated(wxListEvent& event);
+        void on_cover_timer(wxTimerEvent& event);
+        void on_cover_ready(wxThreadEvent& event);
+
         void on_load_timer(wxTimerEvent& event);
         void on_library_loaded(wxThreadEvent& event);
 
@@ -63,6 +71,12 @@ namespace ui
         void set_placeholder();
         void show_short_query_hint();
         void save_view_settings();
+        void update_details(const litrealm::book_item& book);
+        void clear_details();
+        void request_cover();
+        void save_selected_book();
+        void set_save_enabled(bool enabled);
+        [[nodiscard]] std::filesystem::path request_output_dir();
 
         [[nodiscard]] filter_mode effective_filter() const;
         void                     set_show_deleted_ui();
@@ -75,15 +89,18 @@ namespace ui
         std::string                                m_current_query;
 
         std::unique_ptr<SearchService> m_search_service;
+        std::unique_ptr<CoverService>  m_cover_service;
         std::jthread                   m_load_thread;
         litrealm::load_progress        m_load_progress;
 
         wxTimer m_search_timer;
         wxTimer m_load_timer;
+        wxTimer m_cover_timer;
 
         size_t                m_result_limit{2000};
-        bool                  m_show_deleted{};
-        bool                  m_loading{};
-        filter_mode           m_filter{filter_mode::active};
+        const litrealm::book_item* m_selected_book{};
+        bool                       m_show_deleted{};
+        bool                       m_loading{};
+        filter_mode                m_filter{filter_mode::active};
     };
 }

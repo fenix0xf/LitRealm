@@ -40,6 +40,13 @@
             <property name="shortcut">Ctrl+O</property>
           </object>
           <object class="wxMenuItem" expanded="true">
+            <property name="id">wxID_SAVE</property>
+            <property name="kind">wxITEM_NORMAL</property>
+            <property name="label">Save book</property>
+            <property name="name">m_saveItem</property>
+            <property name="shortcut">Ctrl+S</property>
+          </object>
+          <object class="wxMenuItem" expanded="true">
             <property name="id">ID_SETTINGS</property>
             <property name="kind">wxITEM_NORMAL</property>
             <property name="label">Settings...</property>

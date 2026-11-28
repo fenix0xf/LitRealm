@@ -70,6 +70,21 @@ namespace ui
         return result;
     }
 
+    wxString format_date(const litrealm::book_item& book)
+    {
+        if (!book.date.is_valid())
+        {
+            return {};
+        }
+
+        const auto date = book.date.get();
+
+        return wxString::Format("%04d-%02d-%02d",
+                                static_cast<int>(date.year()),
+                                static_cast<int>(static_cast<unsigned>(date.month())),
+                                static_cast<int>(static_cast<unsigned>(date.day())));
+    }
+
     wxString format_year(const litrealm::book_item& book)
     {
         if (!book.date.is_valid())

@@ -22,6 +22,10 @@ MainFrameBase::MainFrameBase( wxWindow* parent, wxWindowID id, const wxString& t
 	m_openItem = new wxMenuItem( m_fileMenu, wxID_OPEN, wxString( _("Open...") ) + wxT('\t') + wxT("Ctrl+O"), wxEmptyString, wxITEM_NORMAL );
 	m_fileMenu->Append( m_openItem );
 
+	wxMenuItem* m_saveItem;
+	m_saveItem = new wxMenuItem( m_fileMenu, wxID_SAVE, wxString( _("Save book") ) + wxT('\t') + wxT("Ctrl+S"), wxEmptyString, wxITEM_NORMAL );
+	m_fileMenu->Append( m_saveItem );
+
 	wxMenuItem* m_settingsItem;
 	m_settingsItem = new wxMenuItem( m_fileMenu, ID_SETTINGS, wxString( _("Settings...") ) + wxT('\t') + wxT("Ctrl+,"), wxEmptyString, wxITEM_NORMAL );
 	m_fileMenu->Append( m_settingsItem );
