@@ -123,6 +123,23 @@ namespace
         tests::expect(contains(collection.search("Bronte"), 41), "accent-insensitive search finds Bronte");
     }};
 
+    tests::test_adder search_long_decomposition{"search.long_decomposition", []
+    {
+        // U+FDFA expands to 18 codepoints, more than the small decomposition buffer used while indexing.
+        const auto expanded = litrealm::book_index::normalize("\uFDFA");
+
+        tests::expect(expanded == "صلى الله عليه وسلم", "a long compatibility decomposition is kept in full");
+        tests::expect(litrealm::book_index::codepoint_count(expanded) == 18, "all decomposed codepoints are emitted");
+
+        litrealm::book_collection collection;
+
+        add_book(collection, make_book(42, "Автор,Имя,", "Книга \uFDFA"));
+
+        const auto found = collection.search("صلى الله عليه وسلم", {.filter = litrealm::books_filter::all});
+
+        tests::expect(contains(found, 42), "search finds a book by the decomposed form of a ligature");
+    }};
+
     tests::test_adder search_cancel{"search.cancel", []
     {
         litrealm::book_collection collection;

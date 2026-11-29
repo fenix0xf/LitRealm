@@ -240,8 +240,9 @@ namespace litrealm
 
     class book_index
     {
-        static constexpr size_t   init_buffer_size = 16 * 1024; // measured on real data
-        static constexpr char32_t space            = ' ';
+        static constexpr size_t   init_buffer_size   = 16 * 1024; // measured on real data
+        static constexpr size_t   decomp_buffer_size = 8;
+        static constexpr char32_t space              = ' ';
         // Diacritic-insensitive search normalization: "ё" -> "е", "й" -> "и",
         // "Brontë" -> "bronte". Marks are stripped instead of recomposed.
         static constexpr auto utf8proc_opt = static_cast<utf8proc_option_t>(
@@ -262,6 +263,24 @@ namespace litrealm
             return cpw[0] != space && cpw[1] != space && cpw[2] != space;
         }
 
+        // utf8proc_decompose_char() writes a truncated decomposition and returns the required size
+        // when the value does not fit, so grow the buffer and repeat the call in that case.
+        [[nodiscard]] static utf8proc_ssize_t decompose(const utf8proc_int32_t ucp, std::vector<utf8proc_int32_t>& dst)
+        {
+            int boundclass{UTF8PROC_BOUNDCLASS_START};
+
+            auto result = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
+
+            if (result > static_cast<utf8proc_ssize_t>(dst.size())) [[unlikely]]
+            {
+                dst.resize(static_cast<size_t>(result));
+                boundclass = UTF8PROC_BOUNDCLASS_START;
+                result     = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
+            }
+
+            return result < 0 ? 0 : result;
+        }
+
     public:
         explicit book_index()
         {
@@ -278,6 +297,8 @@ namespace litrealm
             const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
             auto       cpos        = utf8proc_ssize_t{};
 
+            std::vector<utf8proc_int32_t> dst(decomp_buffer_size);
+
             while (cpos < u8data_size)
             {
                 utf8proc_int32_t ucp{-1};
@@ -288,12 +309,9 @@ namespace litrealm
                     break;
                 }
 
-                std::array<utf8proc_int32_t, 8> dst;
-                int                             boundclass{UTF8PROC_BOUNDCLASS_START};
+                const auto decomp_size = decompose(ucp, dst);
 
-                auto decomp_result = utf8proc_decompose_char(ucp, dst.data(), dst.size(), utf8proc_opt, &boundclass);
-
-                for (utf8proc_ssize_t i = 0; i < decomp_result; i++)
+                for (utf8proc_ssize_t i = 0; i < decomp_size; i++)
                 {
                     std::array<utf8proc_uint8_t, 4> encoded;
                     const auto                      encoded_size = utf8proc_encode_char(dst[i], encoded.data());
@@ -391,6 +409,8 @@ namespace litrealm
             const auto u8data_size = static_cast<utf8proc_ssize_t>(m_buffer.size());
             auto       cpos        = utf8proc_ssize_t{};
 
+            std::vector<utf8proc_int32_t> dst(decomp_buffer_size);
+
             while (cpos < u8data_size)
             {
                 utf8proc_int32_t ucp{-1};
@@ -401,12 +421,9 @@ namespace litrealm
                     break;
                 }
 
-                std::array<utf8proc_int32_t, 8> dst;
-                int                             boundclass{UTF8PROC_BOUNDCLASS_START};
+                const auto decomp_size = decompose(ucp, dst);
 
-                auto decomp_result = utf8proc_decompose_char(ucp, dst.data(), dst.size(), utf8proc_opt, &boundclass);
-
-                for (utf8proc_ssize_t i = 0; i < decomp_result; i++)
+                for (utf8proc_ssize_t i = 0; i < decomp_size; i++)
                 {
                     cpw_push_back(cpw, static_cast<char32_t>(dst[i]));
 
