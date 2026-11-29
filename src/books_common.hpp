@@ -272,16 +272,28 @@ namespace litrealm
         {
             int boundclass{UTF8PROC_BOUNDCLASS_START};
 
-            auto result = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
+            const auto result = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
 
-            if (result > static_cast<utf8proc_ssize_t>(dst.size())) [[unlikely]]
+            if (result <= static_cast<utf8proc_ssize_t>(dst.size())) [[likely]]
             {
-                dst.resize(static_cast<size_t>(result));
-                boundclass = UTF8PROC_BOUNDCLASS_START;
-                result     = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
+                return result < 0 ? 0 : result;
             }
 
-            return result < 0 ? 0 : result;
+            // The value did not fit, and utf8proc formed pointers past the end of the buffer while
+            // reporting the size, so ask for the size again without a buffer before writing.
+            boundclass = UTF8PROC_BOUNDCLASS_START;
+
+            const auto required = utf8proc_decompose_char(ucp, nullptr, 0, utf8proc_opt, &boundclass);
+
+            if (required <= 0) [[unlikely]]
+            {
+                return 0;
+            }
+
+            dst.resize(static_cast<size_t>(required));
+            boundclass = UTF8PROC_BOUNDCLASS_START;
+
+            return utf8proc_decompose_char(ucp, dst.data(), required, utf8proc_opt, &boundclass);
         }
 
     public:
