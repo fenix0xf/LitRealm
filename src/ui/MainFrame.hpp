@@ -70,6 +70,7 @@ namespace ui
         void start_search();
         void apply_filter();
         void set_book_list(std::vector<const litrealm::book_item*> books);
+        void set_result_label(const wxString& text);
         void remember_book(const litrealm::book_item& book);
         void set_placeholder();
         void show_short_query_hint();

@@ -294,7 +294,7 @@ namespace ui
         m_list->Enable(false);
         m_searchCtrl->Enable(false);
 
-        m_resultLabel->SetLabel(_("Open a library to start"));
+        set_result_label(_("Open a library to start"));
 
         set_details_html("<h2>" + _("LitRealm") + "</h2><p>" +
                          _("Open an INPX library to browse and search books.") + "</p>");
@@ -544,7 +544,7 @@ namespace ui
     {
         clear_details();
         m_list->SetBooks({});
-        m_resultLabel->SetLabel(_("Type at least 3 characters in each word"));
+        set_result_label(_("Type at least 3 characters in each word"));
 
         set_details_html("<p>" + _("Type at least 3 characters in each word to search.") + "</p>");
     }
@@ -599,7 +599,7 @@ namespace ui
         }
 
         m_current_query = query;
-        m_resultLabel->SetLabel(_("Searching..."));
+        set_result_label(_("Searching..."));
 
         litrealm::books_filter filter = litrealm::books_filter::active;
 
@@ -631,7 +631,7 @@ namespace ui
         if (!result->error.empty())
         {
             std::println("Search \"{}\" failed: {}", result->query, result->error);
-            m_resultLabel->SetLabel(_("Search failed"));
+            set_result_label(_("Search failed"));
             SetStatusText(_("Search failed") + ": " + from_utf8(result->error), 0);
             return;
         }
@@ -643,12 +643,12 @@ namespace ui
 
         if (count == 0)
         {
-            m_resultLabel->SetLabel(_("No books found"));
+            set_result_label(_("No books found"));
             set_details_html("<p>" + _("No books match the query.") + "</p>");
         }
         else
         {
-            m_resultLabel->SetLabel(_("Found") + " " + format_count(count) + " " + _("books"));
+            set_result_label(_("Found") + " " + format_count(count) + " " + _("books"));
             SetStatusText(_("Search finished in") + " " + wxString::Format("%.0f ms", result->elapsed_ms), 0);
         }
     }
@@ -698,7 +698,15 @@ namespace ui
             label += " (" + format_count(m_catalog.size() - shown) + " " + _("deleted hidden") + ")";
         }
 
-        m_resultLabel->SetLabel(label);
+        set_result_label(label);
+    }
+
+    void MainFrame::set_result_label(const wxString& text)
+    {
+        m_resultLabel->SetLabel(text);
+        // SetLabel() resizes only the label; the sizer keeps its previous allocation, so a longer
+        // text would be clipped at the right edge of the search panel until the next layout pass.
+        m_searchPanel->Layout();
     }
 
     void MainFrame::set_book_list(std::vector<const litrealm::book_item*> books)
