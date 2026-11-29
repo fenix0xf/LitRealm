@@ -115,6 +115,22 @@ namespace
         expect_order(collection, {33, 32, 31}, "titles of one author sort with ё folded");
     }};
 
+    tests::test_adder sort_empty_author_fields{"sort.empty_author_fields", []
+    {
+        litrealm::book_collection collection;
+
+        litrealm::book_item anonymous = make_book(51, "", "Без автора");
+        litrealm::book_item empty     = make_book(52, "", "Анонимная книга");
+
+        // The same "no author" state written two ways must order by title.
+        empty.authors.emplace_back("", ',');
+
+        add_book(collection, std::move(anonymous));
+        add_book(collection, std::move(empty));
+
+        expect_order(collection, {52, 51}, "an empty author record orders like a missing one");
+    }};
+
     tests::test_adder sort_search_results{"sort.search_results", []
     {
         std::vector<const litrealm::book_item*> books;

@@ -6,25 +6,22 @@ namespace ui
 {
     namespace
     {
-        // The key is normalized, so case, accents and "ё" do not split the order: without it the list
-        // sorts by raw UTF-8 bytes and puts "Ёлкин" before "Абрамов".
+        // The key is normalized, so case, accents, "ё" and "й" fold the same way as in search results:
+        // without it the list sorts by raw UTF-8 bytes and puts "Ёлкин" before "Абрамов".
         // Normalization keeps the newline, and INPX fields cannot contain one, so the fields never
-        // run together and compare in order.
+        // run together and compare in order. The three name fields always take their place, so a book
+        // without authors compares by title like a book with empty names.
         std::string make_sort_key(const litrealm::book_item& book)
         {
+            const litrealm::book_author* author = book.authors.empty() ? nullptr : &book.authors.front();
+
             std::string text;
 
-            if (!book.authors.empty())
-            {
-                const auto& author = book.authors.front();
-
-                text += author.last_name;
-                text += '\n';
-                text += author.first_name;
-                text += '\n';
-                text += author.middle_name;
-            }
-
+            text += author ? author->last_name : std::string{};
+            text += '\n';
+            text += author ? author->first_name : std::string{};
+            text += '\n';
+            text += author ? author->middle_name : std::string{};
             text += '\n';
             text += book.title;
 
