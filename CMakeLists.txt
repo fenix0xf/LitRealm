@@ -222,6 +222,7 @@ add_executable(litrealm_tests
     src/books_export.cpp
     src/ui/I18n.cpp
     src/ui/BookSort.cpp
+    src/ui/Format.cpp
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
     src/lib/miniz/miniz.c
