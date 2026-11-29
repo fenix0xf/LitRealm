@@ -182,6 +182,61 @@ namespace
         }
     }};
 
+    tests::test_adder cover_fb2_zip{"cover.fb2_zip", []
+    {
+        // A fb2.zip book stores the FB2 file inside a second archive.
+        mzip::zip_file inner;
+        const auto     inner_written = inner.writestr("book.fb2", make_fb2("utf-8", true, true));
+
+        tests::expect(inner_written.has_value(), "write the inner FB2");
+
+        auto inner_bytes = inner.save_to_bytes();
+        tests::expect(inner_bytes.has_value(), "build the inner archive");
+
+        if (!inner_bytes)
+        {
+            return;
+        }
+
+        auto fields = tests::make_default_fields("5008", "Zip cover");
+        fields[5]   = "f1";      // FILE
+        fields[9]   = "fb2.zip"; // EXT
+
+        const auto inpx_path = tests::write_temp_inpx("cover_fb2_zip.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+        const auto zip_path = inpx_path.parent_path() / "a.zip";
+
+        mzip::zip_file outer;
+        const auto     outer_written = outer.writestr("f1.fb2.zip", std::span<const std::byte>{*inner_bytes});
+
+        tests::expect(outer_written.has_value(), "write the fb2.zip member");
+        tests::expect(outer.save(zip_path).has_value(), "save the collection archive");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5008);
+            tests::expect(it != collection->data.end(), "book 5008 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "fb2.zip cover extraction must succeed");
+                tests::expect(cover && is_png(*cover), "fb2.zip cover is decoded as PNG");
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
     tests::test_adder cover_broken_only{"cover.broken_only", []
     {
         // Without a cover page and with the only image broken, the book has no cover and the reason matters.

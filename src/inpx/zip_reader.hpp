@@ -54,7 +54,48 @@ namespace litrealm
             return {};
         }
 
-        std::expected<std::vector<std::byte>, std::string> read_member(std::string_view name) const
+        // The buffer must outlive the reader: miniz reads from it directly.
+        std::expected<void, std::string> open_memory(const std::span<const std::byte> bytes)
+        {
+            close();
+
+            if (bytes.empty())
+            {
+                return std::unexpected{std::string{"archive is empty"}};
+            }
+
+            if (!mz_zip_reader_init_mem(&m_archive, bytes.data(), bytes.size(), 0))
+            {
+                const auto error = last_error();
+                std::memset(&m_archive, 0, sizeof(m_archive));
+                return std::unexpected{std::format("can not read archive from memory: {}", error)};
+            }
+
+            m_open = true;
+
+            return {};
+        }
+
+        [[nodiscard]] std::vector<std::string> namelist()
+        {
+            std::vector<std::string> names;
+
+            const auto count = mz_zip_reader_get_num_files(&m_archive);
+
+            for (mz_uint index = 0; index < count; ++index)
+            {
+                mz_zip_archive_file_stat stat{};
+
+                if (mz_zip_reader_file_stat(&m_archive, index, &stat))
+                {
+                    names.emplace_back(stat.m_filename);
+                }
+            }
+
+            return names;
+        }
+
+        std::expected<std::vector<std::byte>, std::string> read_member(std::string_view name)
         {
             if (!m_open)
             {
@@ -97,9 +138,9 @@ namespace litrealm
         }
 
     private:
-        std::string last_error() const
+        std::string last_error()
         {
-            const auto  code = mz_zip_get_last_error(const_cast<mz_zip_archive*>(&m_archive));
+            const auto  code = mz_zip_get_last_error(&m_archive);
             const char* text = mz_zip_get_error_string(code);
 
             return text ? text : "unknown ZIP error";
@@ -120,7 +161,7 @@ namespace litrealm
             }
         }
 
-        mutable mz_zip_archive m_archive{};
+        mz_zip_archive m_archive{};
         std::FILE*             m_file{};
         bool                   m_open{};
     };

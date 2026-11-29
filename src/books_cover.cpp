@@ -359,8 +359,8 @@ namespace litrealm
                 return std::unexpected{std::string{"cover image is too large"}};
             }
 
-            const wxString content = wxString::FromAscii(binary.content.data(), binary.content.size());
-            const wxMemoryBuffer buffer = wxBase64Decode(content, wxBase64DecodeMode_SkipWS);
+            const wxMemoryBuffer buffer =
+                wxBase64Decode(binary.content.data(), binary.content.size(), wxBase64DecodeMode_SkipWS);
 
             if (buffer.IsEmpty())
             {
@@ -371,6 +371,34 @@ namespace litrealm
             std::memcpy(result.data(), buffer.GetData(), result.size());
 
             return result;
+        }
+
+        bool looks_like_zip(const std::vector<std::byte>& data)
+        {
+            static constexpr std::array<unsigned char, 4> signature{'P', 'K', 0x03, 0x04};
+
+            return data.size() >= signature.size() && std::memcmp(data.data(), signature.data(), signature.size()) == 0;
+        }
+
+        // A fb2.zip book keeps the FB2 file inside a deflated archive of its own.
+        std::expected<std::vector<std::byte>, std::string> read_fb2_from_zip(const std::vector<std::byte>& archive)
+        {
+            zip_reader reader;
+
+            if (const auto opened = reader.open_memory(archive); !opened)
+            {
+                return std::unexpected{opened.error()};
+            }
+
+            for (const auto& name : reader.namelist())
+            {
+                if (name.ends_with(".fb2"))
+                {
+                    return reader.read_member(name);
+                }
+            }
+
+            return std::unexpected{std::string{"archive has no fb2 member"}};
         }
 
         std::expected<std::vector<std::byte>, std::string> extract_from_fb2(std::string_view data)
@@ -471,6 +499,18 @@ namespace litrealm
         if (!data)
         {
             return std::unexpected{std::format("{}: {}", archive_path->string(), data.error())};
+        }
+
+        if (looks_like_zip(*data))
+        {
+            auto fb2 = read_fb2_from_zip(*data);
+
+            if (!fb2)
+            {
+                return std::unexpected{std::format("{}: {}", member->c_str(), fb2.error())};
+            }
+
+            data = std::move(*fb2);
         }
 
         return extract_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()});
