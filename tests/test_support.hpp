@@ -6,8 +6,8 @@
 
 namespace tests
 {
-    // The real-library tests read the local INPX collection; point LITREALM_REAL_INPX at a
-    // local copy to use another path.
+    // The real-library tests need a local INPX collection: point LITREALM_REAL_INPX at one and they
+    // run, leave it unset and they are reported as skipped.
     inline std::filesystem::path real_inpx_path()
     {
         if (const char* configured = std::getenv("LITREALM_REAL_INPX"); configured && *configured)
@@ -15,11 +15,7 @@ namespace tests
             return std::filesystem::path{configured};
         }
 
-#ifdef _WIN32
-        return std::filesystem::path{R"(C:\books\library\library.inpx)"};
-#else
-        return std::filesystem::path{"/home/user/books/library/library.inpx"};
-#endif
+        return {};
     }
 
     inline constexpr char inpx_field_delimiter = '\004';

@@ -97,9 +97,14 @@ cmake --build build --target litrealm_tests -j
 ctest --test-dir build --output-on-failure
 ```
 
-The real-INPX test uses
-`/home/user/books/library/library.inpx` on Linux and
-skips its checks when the file is absent. It verifies the full load, exact
+The real-INPX tests read a collection named by `LITREALM_REAL_INPX` and are
+reported as skipped when it is unset or missing:
+
+```sh
+LITREALM_REAL_INPX=~/books/library/library.inpx ./build/litrealm_tests
+```
+
+They verify the full load, exact
 search consistency, diacritic/punctuation search regressions, cover extraction
 (UTF-8 and windows-1251), export from a large archive, and streamed ZIP access.
 

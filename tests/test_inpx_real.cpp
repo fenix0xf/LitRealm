@@ -67,6 +67,12 @@ namespace
     {
         const auto path = tests::real_inpx_path();
 
+        if (path.empty())
+        {
+            tests::skip("LITREALM_REAL_INPX is not set");
+            return;
+        }
+
         if (!std::filesystem::exists(path))
         {
             tests::skip(std::format("real inpx not found: {}", path.string()));
@@ -242,6 +248,12 @@ namespace
     tests::test_adder inpx_real_cancel{"inpx.real.cancel", []
     {
         const auto path = tests::real_inpx_path();
+
+        if (path.empty())
+        {
+            tests::skip("LITREALM_REAL_INPX is not set");
+            return;
+        }
 
         if (!std::filesystem::exists(path))
         {
