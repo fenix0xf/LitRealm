@@ -6,50 +6,73 @@ namespace ui
 {
     namespace
     {
-        std::string_view last_name(const litrealm::book_item& book)
+        // The key is normalized, so case, accents and "ё" do not split the order: without it the list
+        // sorts by raw UTF-8 bytes and puts "Ёлкин" before "Абрамов".
+        // Normalization keeps the newline, and INPX fields cannot contain one, so the fields never
+        // run together and compare in order.
+        std::string make_sort_key(const litrealm::book_item& book)
         {
-            return book.authors.empty() ? std::string_view{} : std::string_view{book.authors.front().last_name};
+            std::string text;
+
+            if (!book.authors.empty())
+            {
+                const auto& author = book.authors.front();
+
+                text += author.last_name;
+                text += '\n';
+                text += author.first_name;
+                text += '\n';
+                text += author.middle_name;
+            }
+
+            text += '\n';
+            text += book.title;
+
+            return litrealm::book_index::normalize(text);
         }
 
-        std::string_view first_name(const litrealm::book_item& book)
+        struct sort_entry
         {
-            return book.authors.empty() ? std::string_view{} : std::string_view{book.authors.front().first_name};
-        }
-
-        std::string_view middle_name(const litrealm::book_item& book)
-        {
-            return book.authors.empty() ? std::string_view{} : std::string_view{book.authors.front().middle_name};
-        }
-    }
-
-    bool book_less(const litrealm::book_item& lhs, const litrealm::book_item& rhs)
-    {
-        if (const auto lhs_last = last_name(lhs), rhs_last = last_name(rhs); lhs_last != rhs_last)
-        {
-            return lhs_last < rhs_last;
-        }
-
-        if (const auto lhs_first = first_name(lhs), rhs_first = first_name(rhs); lhs_first != rhs_first)
-        {
-            return lhs_first < rhs_first;
-        }
-
-        if (const auto lhs_middle = middle_name(lhs), rhs_middle = middle_name(rhs); lhs_middle != rhs_middle)
-        {
-            return lhs_middle < rhs_middle;
-        }
-
-        if (lhs.title != rhs.title)
-        {
-            return lhs.title < rhs.title;
-        }
-
-        return lhs.unique_id < rhs.unique_id;
+            std::string                key;
+            const litrealm::book_item* book{};
+        };
     }
 
     void sort_books(std::vector<const litrealm::book_item*>& books)
     {
-        std::ranges::sort(books, [](const auto* lhs, const auto* rhs) { return book_less(*lhs, *rhs); });
+        if (books.empty())
+        {
+            return;
+        }
+
+        std::vector<sort_entry> entries(books.size());
+
+        // Normalizing every book is the expensive half, so spread it over the hardware threads.
+        const size_t      thread_count = std::max<size_t>(1, std::min(books.size(), static_cast<size_t>(std::thread::hardware_concurrency())));
+        tf::Executor      executor{thread_count};
+        tf::Taskflow      taskflow;
+
+        taskflow.for_each_index(size_t{0}, books.size(), size_t{1}, [&books, &entries](const size_t index)
+        {
+            entries[index] = sort_entry{make_sort_key(*books[index]), books[index]};
+        });
+
+        executor.run(taskflow).get();
+
+        std::ranges::sort(entries, [](const sort_entry& lhs, const sort_entry& rhs)
+        {
+            if (lhs.key != rhs.key)
+            {
+                return lhs.key < rhs.key;
+            }
+
+            return lhs.book->unique_id < rhs.book->unique_id;
+        });
+
+        for (size_t i = 0; i < entries.size(); ++i)
+        {
+            books[i] = entries[i].book;
+        }
     }
 
     std::vector<const litrealm::book_item*> make_sorted_catalog(const litrealm::book_collection& collection)
