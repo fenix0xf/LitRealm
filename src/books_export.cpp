@@ -548,10 +548,12 @@ namespace litrealm
             backup += ".bak";
 
             // An existing backup is left untouched: it may be the only copy an earlier run kept.
-            if (std::filesystem::exists(std::filesystem::symlink_status(backup, backup_ec)))
+            const auto backup_status = std::filesystem::symlink_status(backup, backup_ec);
+
+            if (backup_ec || std::filesystem::exists(backup_status))
             {
                 std::filesystem::remove(temp, backup_ec);
-                return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists",
+                return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists or can not be checked",
                                                    target.string(),
                                                    backup.string())};
             }
@@ -573,12 +575,16 @@ namespace litrealm
 
                     if (std::filesystem::rename(backup, target, restore_ec); restore_ec)
                     {
-                        std::filesystem::remove(temp, restore_ec);
+                        // A separate code for the cleanup: reuse would replace the restore error in the message.
+                        const auto      restore_error = restore_ec.message();
+                        std::error_code cleanup_ec;
+
+                        std::filesystem::remove(temp, cleanup_ec);
                         return std::unexpected{std::format("can not replace file \"{}\": {}; restoring the previous file failed ({}), "
                                                            "it is kept as \"{}\"",
                                                            target.string(),
                                                            ec.message(),
-                                                           restore_ec.message(),
+                                                           restore_error,
                                                            backup.string())};
                     }
                 }
