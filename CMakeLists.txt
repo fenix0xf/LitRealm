@@ -14,8 +14,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ###########################################
 ### OS specific options and workarounds ###
 ###########################################
-set(WX_LIB_FAKE_TARGET wxWidgets_src_fake_target)
-
 if (WIN32 AND MSVC)
     #    Build wxWidgets using Visual Studio Build Tools 2026
     #
@@ -29,21 +27,6 @@ if (WIN32 AND MSVC)
     # 7. Build release libs: nmake -f makefile.vc BUILD=release SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
     set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
     list(APPEND CMAKE_PREFIX_PATH ${WX_LIB_PATH})
-
-    # Add fake wxWidgets target for code navigation in IDE
-    if (EXISTS "${WX_LIB_PATH}")
-        file(GLOB_RECURSE WX_LIB_SOURCES
-             ${WX_LIB_PATH}/src/common/*.[ch]*
-             ${WX_LIB_PATH}/src/generic/*.[ch]*
-             ${WX_LIB_PATH}/src/msw/*.[ch]*
-        )
-        add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
-        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE ${WX_LIB_PATH}/lib/vc_x64_lib/mswu ${WX_LIB_PATH}/include)
-        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE __WXMSW__ _FILE_OFFSET_BITS=64)
-        message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
-    else ()
-        message(STATUS "wxWidgets sources has not been found.")
-    endif ()
 
     # "/permissive-": disable Microsoft C++ extensions and compiler non standard behavior
     # "/Zc:preprocessor": disable old non-standard Microsoft preprocessor
@@ -86,28 +69,7 @@ if (WIN32 AND MSVC)
             message(STATUS "Enable UTF-8 in LLDB for CLion on Windows, ${LLDBINIT_PATH} has been updated.")
         endif ()
     endif ()
-elseif (LINUX)
-    # These steps are necessary only for wxWidgets sources navigation in IDE.
-    #
-    # 1. Download wxWidgets 3.2.9: https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.9/wxWidgets-3.2.9.7z
-    # 2. Unpack wxWidgets-3.2.9.7z to ${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9
-    set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
-
-    # Add fake wxWidgets target for code navigation in IDE
-    if (EXISTS "${WX_LIB_PATH}")
-        file(GLOB_RECURSE WX_LIB_SOURCES
-             ${WX_LIB_PATH}/src/common/*.[ch]*
-             ${WX_LIB_PATH}/src/generic/*.[ch]*
-             ${WX_LIB_PATH}/src/gtk/*.[ch]*
-        )
-        add_library(${WX_LIB_FAKE_TARGET} OBJECT EXCLUDE_FROM_ALL ${WX_LIB_SOURCES})
-        target_include_directories(${WX_LIB_FAKE_TARGET} SYSTEM PRIVATE /usr/lib/wx/include/gtk3-unicode-3.2 /usr/include/wx-3.2)
-        target_compile_definitions(${WX_LIB_FAKE_TARGET} PRIVATE WXUSINGDLL __WXGTK3__ __WXGTK__ _FILE_OFFSET_BITS=64)
-        message(STATUS "Fake target \"${WX_LIB_FAKE_TARGET}\" has been added for code navigation in IDE.")
-    else ()
-        message(STATUS "wxWidgets sources has not been found.")
-    endif ()
-else ()
+elseif (NOT LINUX)
     message(FATAL_ERROR "Unsupported OS or compiler!")
 endif ()
 
