@@ -8,7 +8,8 @@
 
 namespace
 {
-    // A skipped test reports exit code 2; everything else that is not zero is a failure.
+    // A skipped test reports exit code 77, the usual convention; anything else that is not zero is a
+    // failure, and a shell error such as 126 or 127 can not be mistaken for a skip.
     int child_exit_code(const int result)
     {
 #ifdef _WIN32
@@ -46,7 +47,7 @@ int main(int argc, char** argv)
         {
             std::println("[PASS] {}\n", test.name);
         }
-        else if (code == 2)
+        else if (code == 77)
         {
             ++skipped;
             std::println("[SKIP] {}\n", test.name);

@@ -87,7 +87,7 @@ namespace tests
                 return 1;
             }
 
-            return skip_flag() ? 2 : 0;
+            return skip_flag() ? 77 : 0;
         }
 
         std::println("    [FAIL] unknown test: {}", name);

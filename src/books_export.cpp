@@ -540,11 +540,12 @@ namespace litrealm
 
         std::filesystem::rename(temp, target, ec);
 
-        // Only an existing regular file may be replaced: moving a directory or a link aside would hide
-        // the object sitting at that name.
         std::error_code target_ec;
-        const auto      target_type = std::filesystem::symlink_status(target, target_ec).type();
+        const auto      target_type =
+            ec ? std::filesystem::symlink_status(target, target_ec).type() : std::filesystem::file_type::none;
 
+        // The fallback moves the target aside, which is safe only for a regular file: a directory or a
+        // link would disappear from its name.
         if (ec && target_type == std::filesystem::file_type::regular)
         {
             // Some platforms refuse to replace an existing file, so move the old file aside in the
