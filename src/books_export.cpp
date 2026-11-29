@@ -5,12 +5,75 @@
 #include "inpx/book_source.hpp"
 #include "inpx/zip_reader.hpp"
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <share.h>
+#include <sys/stat.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
+
 namespace litrealm
 {
     namespace
     {
         constexpr size_t max_filename_codepoints = 120;
         constexpr size_t max_filename_bytes      = 200;
+
+        // Creates the file exclusively, so an existing path, a symlink or a hard link is never
+        // truncated or written through.
+        int create_exclusive(const std::filesystem::path& path)
+        {
+#ifdef _WIN32
+            int fd = -1;
+
+            if (::_wsopen_s(&fd, path.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0)
+            {
+                return -1;
+            }
+
+            return fd;
+#else
+            return ::open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+#endif
+        }
+
+        bool write_all(const int fd, const std::span<const std::byte> data)
+        {
+            const auto* ptr  = reinterpret_cast<const char*>(data.data());
+            size_t      left = data.size();
+
+            while (left > 0)
+            {
+#ifdef _WIN32
+                const auto chunk   = static_cast<unsigned>(std::min<size_t>(left, 1u << 30));
+                const auto written = ::_write(fd, ptr, chunk);
+#else
+                const auto chunk   = left;
+                const auto written = ::write(fd, ptr, chunk);
+#endif
+                if (written <= 0)
+                {
+                    return false;
+                }
+
+                ptr += written;
+                left -= static_cast<size_t>(written);
+            }
+
+            return true;
+        }
+
+        bool close_file(const int fd)
+        {
+#ifdef _WIN32
+            return ::_close(fd) == 0;
+#else
+            return ::close(fd) == 0;
+#endif
+        }
 
         constexpr std::array<filename_variable, 9> variables{{
             {"{author}", "First author: last, first, and middle name"},
@@ -450,30 +513,21 @@ namespace litrealm
             return std::unexpected{std::format("{}: {}", archive_path->string(), data.error())};
         }
 
-        if (data->size() > static_cast<size_t>(std::numeric_limits<std::streamsize>::max()))
-        {
-            return std::unexpected{std::format("book {} is too large to write", book.unique_id)};
-        }
-
         const auto target = output_dir / *filename;
         auto       temp   = target;
         temp += ".part";
 
-        std::ofstream out{temp, std::ios::binary | std::ios::trunc};
+        const int fd = create_exclusive(temp);
 
-        if (!out)
+        if (fd < 0)
         {
             return std::unexpected{std::format("can not create file: \"{}\"", temp.string())};
         }
 
-        if (!data->empty())
-        {
-            out.write(reinterpret_cast<const char*>(data->data()), static_cast<std::streamsize>(data->size()));
-        }
+        const bool written = write_all(fd, *data);
+        const bool closed  = close_file(fd);
 
-        out.close();
-
-        if (!out)
+        if (!written || !closed)
         {
             std::filesystem::remove(temp, ec);
             return std::unexpected{std::format("can not write file: \"{}\"", temp.string())};

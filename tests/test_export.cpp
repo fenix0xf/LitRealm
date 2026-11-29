@@ -163,6 +163,81 @@ namespace
         std::filesystem::remove(inpx_path);
     }};
 
+    tests::test_adder export_temp_is_exclusive{"export.temporary_file_is_exclusive", []
+    {
+        const auto inpx_path = tests::write_temp_inpx("export_temp.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("4011", "Временный")) + "\n"},
+        });
+
+        const auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2", "<FictionBook>temp</FictionBook>");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(4011);
+
+            tests::expect(it != collection->data.end(), "book 4011 present");
+
+            if (it != collection->data.end())
+            {
+                const auto output_dir = make_output_dir("export_temp_is_exclusive");
+                const auto name       = litrealm::make_export_filename(it->second);
+
+                tests::expect(name.has_value(), "file name must be generated");
+
+                if (name)
+                {
+                    const auto      target = output_dir / *name;
+                    auto            temp   = target;
+                    std::error_code ec;
+
+                    temp += ".part";
+
+                    {
+                        std::ofstream out{temp, std::ios::binary};
+                        out << "keep";
+                    }
+
+                    auto exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export must fail when the temporary file already exists");
+                    tests::expect(read_file(temp) == "keep", "the existing temporary file is left untouched");
+                    tests::expect(!std::filesystem::exists(target, ec), "nothing is written over the target");
+
+#ifdef _WIN32
+                    std::filesystem::remove(temp, ec);
+                    tests::note("the symlink case is skipped on Windows");
+#else
+                    // A symlinked temporary file used to truncate the file it points to.
+                    {
+                        std::ofstream out{target, std::ios::binary};
+                        out << "old";
+                    }
+
+                    std::filesystem::remove(temp, ec);
+                    std::filesystem::create_symlink(target, temp, ec);
+                    tests::expect(!ec, std::format("create temporary symlink: {}", ec.message()));
+
+                    exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export must fail when the temporary file is a symlink");
+                    tests::expect(read_file(target) == "old", "the file behind the symlink is not truncated");
+#endif
+
+                    std::filesystem::remove_all(output_dir);
+                }
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
     tests::test_adder export_template_variables{"export.template_variables", []
     {
         litrealm::book_item book;
