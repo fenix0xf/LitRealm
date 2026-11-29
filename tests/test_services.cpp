@@ -24,11 +24,12 @@ namespace
     tests::test_adder search_generations{"search.generations", []
     {
         wxInitializer initializer;
+        const bool    initialized = initializer.IsOk();
 
         // A silent skip would hide a broken service from the test run.
-        tests::expect(initializer.IsOk(), "wxWidgets must initialize for the service tests");
+        tests::expect(initialized, "wxWidgets must initialize for the service tests");
 
-        if (!initializer.IsOk())
+        if (!initialized)
         {
             return;
         }
@@ -61,11 +62,12 @@ namespace
     tests::test_adder cover_generations{"cover.generations", []
     {
         wxInitializer initializer;
+        const bool    initialized = initializer.IsOk();
 
         // A silent skip would hide a broken service from the test run.
-        tests::expect(initializer.IsOk(), "wxWidgets must initialize for the service tests");
+        tests::expect(initialized, "wxWidgets must initialize for the service tests");
 
-        if (!initializer.IsOk())
+        if (!initialized)
         {
             return;
         }

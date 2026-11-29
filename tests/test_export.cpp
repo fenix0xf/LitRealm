@@ -211,7 +211,7 @@ namespace
 
 #ifdef _WIN32
                     std::filesystem::remove(temp, ec);
-                    tests::note("the symlink case is skipped on Windows");
+                    tests::note("symlink and hard link cases are skipped on Windows");
 #else
                     // A symlinked temporary file used to truncate the file it points to.
                     {
@@ -227,6 +227,25 @@ namespace
 
                     tests::expect(!exported.has_value(), "export must fail when the temporary file is a symlink");
                     tests::expect(read_file(target) == "old", "the file behind the symlink is not truncated");
+                    tests::expect(std::filesystem::is_symlink(temp, ec), "the symlink is left in place");
+
+                    std::filesystem::remove(temp, ec);
+                    std::filesystem::create_hard_link(target, temp, ec);
+                    tests::expect(!ec, std::format("create temporary hard link: {}", ec.message()));
+
+                    exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export must fail when the temporary file is a hard link");
+                    tests::expect(read_file(target) == "old", "the file behind the hard link is not truncated");
+
+                    std::filesystem::remove(temp, ec);
+                    std::filesystem::create_symlink(std::filesystem::path{target}.concat(".missing"), temp, ec);
+                    tests::expect(!ec, std::format("create dangling symlink: {}", ec.message()));
+
+                    exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export must fail when the temporary file is a dangling symlink");
+                    tests::expect(std::filesystem::is_symlink(temp, ec), "the dangling symlink is left in place");
 #endif
 
                     std::filesystem::remove_all(output_dir);

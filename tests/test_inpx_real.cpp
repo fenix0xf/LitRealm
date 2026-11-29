@@ -250,9 +250,10 @@ namespace
         }
 
         litrealm::load_progress progress;
+        std::atomic<bool>     saw_progress{};
 
         // Cancel from another thread once the first inp file has been read, so the check runs during the load.
-        std::jthread watcher{[&progress]
+        std::jthread watcher{[&progress, &saw_progress]
         {
             const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{5};
 
@@ -261,6 +262,7 @@ namespace
                 std::this_thread::sleep_for(std::chrono::milliseconds{1});
             }
 
+            saw_progress.store(progress.files_done.load(std::memory_order_relaxed) > 0, std::memory_order_relaxed);
             progress.cancel.store(true, std::memory_order_relaxed);
         }};
 
@@ -278,7 +280,9 @@ namespace
         tests::expect(!collection.has_value(), "a load cancelled during parsing must fail");
         tests::expect(!collection && collection.error() == litrealm::load_cancelled, "the load reports cancellation");
         // The real library has hundreds of inp files and takes seconds, so cancellation always lands
-        // on the first ones; a full parse here would mean the per-file check stopped working.
+        // on the first ones; a full parse here, or none at all, would mean the worker check stopped
+        // working or never ran.
+        tests::expect(saw_progress.load(), "the load reads at least one inp file before cancellation");
         tests::expect(progress.files_done.load() < progress.files_total.load(), "cancellation stops the load before all files are read");
     }};
 }
