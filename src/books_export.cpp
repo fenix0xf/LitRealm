@@ -494,7 +494,7 @@ namespace litrealm
             backup += ".bak";
 
             // An existing backup is left untouched: it may be the only copy an earlier run kept.
-            if (std::filesystem::exists(backup, backup_ec))
+            if (std::filesystem::exists(std::filesystem::symlink_status(backup, backup_ec)))
             {
                 std::filesystem::remove(temp, backup_ec);
                 return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists",
@@ -520,9 +520,11 @@ namespace litrealm
                     if (std::filesystem::rename(backup, target, restore_ec); restore_ec)
                     {
                         std::filesystem::remove(temp, restore_ec);
-                        return std::unexpected{std::format("can not replace file \"{}\": {}; the previous file is kept as \"{}\"",
+                        return std::unexpected{std::format("can not replace file \"{}\": {}; restoring the previous file failed ({}), "
+                                                           "it is kept as \"{}\"",
                                                            target.string(),
                                                            ec.message(),
+                                                           restore_ec.message(),
                                                            backup.string())};
                     }
                 }
