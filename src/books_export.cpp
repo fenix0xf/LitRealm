@@ -540,11 +540,12 @@ namespace litrealm
 
         std::filesystem::rename(temp, target, ec);
 
-        // Only an existing regular file may be replaced: moving anything else aside, a directory for
-        // example, would hide it and still report success.
+        // Only an existing regular file may be replaced: moving a directory or a link aside would hide
+        // the object sitting at that name.
         std::error_code target_ec;
+        const auto      target_type = std::filesystem::symlink_status(target, target_ec).type();
 
-        if (ec && std::filesystem::is_regular_file(target, target_ec))
+        if (ec && target_type == std::filesystem::file_type::regular)
         {
             // Some platforms refuse to replace an existing file, so move the old file aside in the
             // temporary namespace of the export, retry, and put it back when the retry fails.
@@ -553,9 +554,14 @@ namespace litrealm
             backup += ".bak";
 
             // An existing backup is left untouched: it may be the only copy an earlier run kept.
+            // A missing path is not an error, although libstdc++ still reports ENOENT through ec.
             const auto backup_status = std::filesystem::symlink_status(backup, backup_ec);
 
-            if (backup_ec || std::filesystem::exists(backup_status))
+            const bool backup_is_absent =
+                backup_status.type() == std::filesystem::file_type::not_found
+                && (!backup_ec || backup_ec == std::errc::no_such_file_or_directory);
+
+            if (!backup_is_absent)
             {
                 std::filesystem::remove(temp, backup_ec);
                 return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists or can not be checked",
