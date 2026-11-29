@@ -18,6 +18,7 @@ namespace ui
         std::vector<const litrealm::book_item*> books;
         size_t                                total{};
         double                                elapsed_ms{};
+        std::string                           error;
     };
 
     class SearchService

@@ -621,6 +621,14 @@ namespace ui
             return;
         }
 
+        if (!result->error.empty())
+        {
+            std::println("Search \"{}\" failed: {}", result->query, result->error);
+            m_resultLabel->SetLabel(_("Search failed"));
+            SetStatusText(_("Search failed") + ": " + from_utf8(result->error), 0);
+            return;
+        }
+
         std::println("Search \"{}\": {} shown, {} total, {:.0f} ms",
                      result->query,
                      result->books.size(),

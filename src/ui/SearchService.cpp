@@ -147,7 +147,15 @@ namespace ui
             }
             catch (const std::exception& e)
             {
-                std::println("Search failed: {}", e.what());
+                // Report the failure to the caller; otherwise the window stays on "Searching...".
+                auto result        = std::make_shared<search_result>();
+                result->generation = current.generation;
+                result->query      = current.query;
+                result->error      = e.what();
+
+                auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
+                event->SetPayload(result);
+                wxQueueEvent(m_sink, event);
             }
         }
     }
