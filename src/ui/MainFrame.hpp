@@ -64,6 +64,7 @@ namespace ui
 
         void on_load_timer(wxTimerEvent& event);
         void on_library_loaded(wxThreadEvent& event);
+        void on_system_colour_changed(wxSysColourChangedEvent& event);
 
         void load_library(const std::filesystem::path& path);
         void start_search();
@@ -73,6 +74,8 @@ namespace ui
         void save_view_settings();
         void update_details(const litrealm::book_item& book);
         void clear_details();
+        void set_details_html(wxString html);
+        void render_details_html();
         void request_cover();
         void save_selected_book();
         void set_save_enabled(bool enabled);
@@ -83,6 +86,7 @@ namespace ui
 
         BookListCtrl*   m_list{};
         wxStaticBitmap* m_cover{};
+        wxString        m_details_html;
 
         std::shared_ptr<litrealm::book_collection> m_library;
         std::vector<const litrealm::book_item*>    m_catalog;

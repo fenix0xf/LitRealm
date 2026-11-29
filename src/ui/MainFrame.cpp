@@ -17,6 +17,7 @@
 #include <wx/dirdlg.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
+#include <wx/settings.h>
 #include <wx/statbmp.h>
 #include <wx/stdpaths.h>
 #include <wx/thread.h>
@@ -136,6 +137,7 @@ namespace ui
         Bind(EVT_SEARCH_RESULTS, &MainFrame::on_search_results, this);
         Bind(EVT_LIBRARY_LOADED, &MainFrame::on_library_loaded, this);
         Bind(EVT_COVER_READY, &MainFrame::on_cover_ready, this);
+        Bind(wxEVT_SYS_COLOUR_CHANGED, &MainFrame::on_system_colour_changed, this);
 
         m_list->Bind(wxEVT_LIST_ITEM_SELECTED, &MainFrame::on_list_selected, this);
         m_list->Bind(wxEVT_LIST_ITEM_ACTIVATED, &MainFrame::on_list_activated, this);
@@ -266,12 +268,8 @@ namespace ui
 
         m_resultLabel->SetLabel(_("Open a library to start"));
 
-        wxString html = "<html><body><h2>";
-        html += _("LitRealm");
-        html += "</h2><p>";
-        html += _("Open an INPX library to browse and search books.");
-        html += "</p></body></html>";
-        m_details->SetPage(html);
+        set_details_html("<h2>" + _("LitRealm") + "</h2><p>" +
+                         _("Open an INPX library to browse and search books.") + "</p>");
 
         SetStatusText(_("Open a library to start"), 0);
         SetStatusText(_("No library loaded"), 1);
@@ -519,10 +517,7 @@ namespace ui
         m_list->SetBooks({});
         m_resultLabel->SetLabel(_("Type at least 3 characters in each word"));
 
-        wxString html = "<html><body><p>";
-        html += _("Type at least 3 characters in each word to search.");
-        html += "</p></body></html>";
-        m_details->SetPage(html);
+        set_details_html("<p>" + _("Type at least 3 characters in each word to search.") + "</p>");
     }
 
     void MainFrame::start_search()
@@ -625,10 +620,7 @@ namespace ui
         {
             m_resultLabel->SetLabel(_("No books found"));
 
-            wxString html = "<html><body><p>";
-            html += _("No books match the query.");
-            html += "</p></body></html>";
-            m_details->SetPage(html);
+            set_details_html("<p>" + _("No books match the query.") + "</p>");
         }
         else
         {
@@ -703,11 +695,29 @@ namespace ui
         }
 
         m_resultLabel->SetLabel(label);
+    }
 
-        wxString html = "<html><body><p>";
-        html += _("Select a book to see its details.");
-        html += "</p></body></html>";
-        m_details->SetPage(html);
+    void MainFrame::set_details_html(wxString html)
+    {
+        m_details_html = std::move(html);
+        render_details_html();
+    }
+
+    void MainFrame::render_details_html()
+    {
+        // wxHtmlWindow uses the HTML body colours rather than inheriting the panel palette.
+        const auto background = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOW).GetAsString(wxC2S_HTML_SYNTAX);
+        const auto text = wxSystemSettings::GetColour(wxSYS_COLOUR_WINDOWTEXT).GetAsString(wxC2S_HTML_SYNTAX);
+        m_details->SetPage("<html><body bgcolor=\"" + background + "\" text=\"" + text + "\">" +
+                           m_details_html + "</body></html>");
+    }
+
+    void MainFrame::on_system_colour_changed(wxSysColourChangedEvent& event)
+    {
+        const wxPoint scroll = m_details->GetViewStart();
+        render_details_html();
+        m_details->Scroll(scroll);
+        event.Skip();
     }
 
     void MainFrame::set_save_enabled(const bool enabled)
@@ -735,10 +745,7 @@ namespace ui
         m_coverPanel->Layout();
         set_save_enabled(false);
 
-        wxString html = "<html><body><p>";
-        html += _("Select a book to see its details.");
-        html += "</p></body></html>";
-        m_details->SetPage(html);
+        set_details_html("<p>" + _("Select a book to see its details.") + "</p>");
     }
 
     void MainFrame::update_details(const litrealm::book_item& book)
@@ -755,7 +762,7 @@ namespace ui
         m_coverPanel->Layout();
         set_save_enabled(true);
 
-        wxString html = "<html><body><h2>";
+        wxString html = "<h2>";
         html += html_escape(from_utf8(book.title));
         html += "</h2><p><b>";
         html += html_escape(format_authors(book, false));
@@ -853,8 +860,8 @@ namespace ui
             add_row(_("Collection"), collection);
         }
 
-        html += "</table></body></html>";
-        m_details->SetPage(html);
+        html += "</table>";
+        set_details_html(std::move(html));
         m_details->Scroll(0, 0);
         m_cover_timer.StartOnce(150);
     }
