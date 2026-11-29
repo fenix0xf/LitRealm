@@ -135,7 +135,7 @@ takes effect after a restart.
 
 ## Known limitations
 
-- Memory use is about 1.05 GiB for the bundled ~710k-book collection.
+- Memory use is about 1.05 GiB for a 710k-book collection.
 - No built-in FB2 reader, annotations, reviews, author/series/genre trees,
   groups, network catalogs, or metadata editing.
 - Covers are extracted on selection without a persistent cache.

@@ -21,6 +21,9 @@ namespace litrealm
 {
     namespace
     {
+        // Most file systems cap a name at 255 bytes, and one codepoint can take four of them, so both
+        // limits are needed: the byte limit keeps the UTF-8 name valid, the codepoint limit keeps a
+        // four-byte name from filling the filesystem limit.
         constexpr size_t max_filename_codepoints = 120;
         constexpr size_t max_filename_bytes      = 200;
 
