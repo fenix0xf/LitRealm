@@ -14,6 +14,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 #endif
+#include <cerrno>
+#include <climits>
 
 namespace litrealm
 {
@@ -29,7 +31,7 @@ namespace litrealm
 #ifdef _WIN32
             int fd = -1;
 
-            if (::_wsopen_s(&fd, path.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0)
+            if (::_wsopen_s(&fd, path.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY | _O_NOINHERIT, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0)
             {
                 return -1;
             }
@@ -48,11 +50,14 @@ namespace litrealm
             while (left > 0)
             {
 #ifdef _WIN32
-                const auto chunk   = static_cast<unsigned>(std::min<size_t>(left, 1u << 30));
-                const auto written = ::_write(fd, ptr, chunk);
+                const auto written = ::_write(fd, ptr, static_cast<unsigned>(std::min<size_t>(left, 1u << 30)));
 #else
-                const auto chunk   = left;
-                const auto written = ::write(fd, ptr, chunk);
+                const auto written = ::write(fd, ptr, std::min<size_t>(left, static_cast<size_t>(SSIZE_MAX)));
+
+                if (written < 0 && errno == EINTR)
+                {
+                    continue;
+                }
 #endif
                 if (written <= 0)
                 {
