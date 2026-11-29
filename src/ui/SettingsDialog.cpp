@@ -155,13 +155,8 @@ namespace ui
     {
         const wxString inpx_path = m_inpxPicker->GetPath();
 
-        if (inpx_path.empty())
-        {
-            wxMessageBox(_("Select an INPX library."), _("Settings"), wxOK | wxICON_ERROR, this);
-            return;
-        }
-
-        if (!std::filesystem::exists(to_fs_path(inpx_path)))
+        // An empty library path is allowed: the export settings are worth changing before a library exists.
+        if (!inpx_path.empty() && !std::filesystem::is_regular_file(to_fs_path(inpx_path)))
         {
             wxMessageBox(_("The selected INPX file does not exist."), _("Settings"), wxOK | wxICON_ERROR, this);
             return;

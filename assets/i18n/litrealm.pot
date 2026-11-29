@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:09+0100\n"
+"POT-Creation-Date: 2026-11-29 18:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -69,7 +69,7 @@ msgstr ""
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:332 src/ui/SettingsDialog.cpp:166
+#: src/ui/MainFrame.cpp:332 src/ui/SettingsDialog.cpp:161
 msgid "The selected INPX file does not exist."
 msgstr ""
 
@@ -215,10 +215,9 @@ msgstr ""
 msgid "The language change takes effect after restart."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1126 src/ui/SettingsDialog.cpp:160
-#: src/ui/SettingsDialog.cpp:166 src/ui/SettingsDialog.cpp:174
-#: src/ui/SettingsDialog.cpp:187 src/ui/SettingsDialog.cpp:193
-#: src/ui/gen/LitRealmFrames.cpp:77
+#: src/ui/MainFrame.cpp:1126 src/ui/SettingsDialog.cpp:161
+#: src/ui/SettingsDialog.cpp:169 src/ui/SettingsDialog.cpp:182
+#: src/ui/SettingsDialog.cpp:188 src/ui/gen/LitRealmFrames.cpp:77
 msgid "Settings"
 msgstr ""
 
@@ -240,11 +239,7 @@ msgstr ""
 msgid "Preview:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:160
-msgid "Select an INPX library."
-msgstr ""
-
-#: src/ui/SettingsDialog.cpp:174
+#: src/ui/SettingsDialog.cpp:169
 msgid "The selected output folder does not exist."
 msgstr ""
 
