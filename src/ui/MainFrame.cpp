@@ -110,10 +110,6 @@ namespace ui
             m_filter = filter_mode::active;
         }
 
-        long result_limit = 2000;
-        config->Read("search/result_limit", &result_limit, 2000);
-        m_result_limit = static_cast<size_t>(std::clamp<long>(result_limit, 100, 1000000));
-
         m_searchCtrl->Enable(false);
         m_list->Enable(false);
         set_save_enabled(false);
@@ -619,7 +615,7 @@ namespace ui
             break;
         }
 
-        m_search_service->search(m_library, query, {.filter = filter}, m_result_limit);
+        m_search_service->search(m_library, query, {.filter = filter});
     }
 
     void MainFrame::on_search_results(wxThreadEvent& event)
@@ -640,30 +636,19 @@ namespace ui
             return;
         }
 
-        std::println("Search \"{}\": {} shown, {} total, {:.0f} ms",
-                     result->query,
-                     result->books.size(),
-                     result->total,
-                     result->elapsed_ms);
+        const size_t count = result->books.size();
+        std::println("Search \"{}\": {} matches, {:.0f} ms", result->query, count, result->elapsed_ms);
 
-        set_book_list(result->books);
+        set_book_list(std::move(result->books));
 
-        if (result->total == 0)
+        if (count == 0)
         {
             m_resultLabel->SetLabel(_("No books found"));
-
             set_details_html("<p>" + _("No books match the query.") + "</p>");
         }
         else
         {
-            wxString label = _("Found") + " " + format_count(result->total) + " " + _("books");
-
-            if (result->books.size() < result->total)
-            {
-                label += ", " + _("showing first") + " " + format_count(result->books.size());
-            }
-
-            m_resultLabel->SetLabel(label);
+            m_resultLabel->SetLabel(_("Found") + " " + format_count(count) + " " + _("books"));
             SetStatusText(_("Search finished in") + " " + wxString::Format("%.0f ms", result->elapsed_ms), 0);
         }
     }
@@ -1153,10 +1138,6 @@ namespace ui
         config->Read("ui/language", &current.language);
         config->Read("export/filename_template", &current.filename_template, from_utf8(litrealm::default_filename_template));
 
-        long result_limit = 2000;
-        config->Read("search/result_limit", &result_limit, 2000);
-        current.result_limit = result_limit;
-
         long show_deleted = 0;
         config->Read("view/show_deleted", &show_deleted, 0);
         current.show_deleted = show_deleted != 0;
@@ -1179,9 +1160,6 @@ namespace ui
         config->Write("library/output_dir", values.output_dir);
         config->Write("ui/language", values.language);
         config->Write("export/filename_template", values.filename_template);
-
-        m_result_limit = static_cast<size_t>(std::clamp<long>(values.result_limit, 100, 1000000));
-        config->Write("search/result_limit", static_cast<long>(m_result_limit));
 
         m_show_deleted = values.show_deleted;
 

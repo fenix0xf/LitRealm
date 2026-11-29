@@ -336,32 +336,6 @@
           <property name="border">5</property>
           <property name="flag">wxEXPAND | wxALL</property>
           <property name="proportion">0</property>
-          <object class="wxBoxSizer" expanded="true">
-            <property name="name">m_limitSizer</property>
-            <property name="orient">wxHORIZONTAL</property>
-            <object class="sizeritem" expanded="true">
-              <property name="border">5</property>
-              <property name="flag">wxALIGN_CENTER_VERTICAL | wxALL</property>
-              <property name="proportion">0</property>
-              <object class="wxStaticText" expanded="true">
-                <property name="label">Search result limit:</property>
-                <property name="name">m_limitLabel</property>
-              </object>
-            </object>
-            <object class="sizeritem" expanded="true">
-              <property name="border">5</property>
-              <property name="flag">wxEXPAND | wxALL</property>
-              <property name="proportion">1</property>
-              <object class="wxSpinCtrl" expanded="true">
-                <property name="name">m_limitSpin</property>
-              </object>
-            </object>
-          </object>
-        </object>
-        <object class="sizeritem" expanded="true">
-          <property name="border">5</property>
-          <property name="flag">wxEXPAND | wxALL</property>
-          <property name="proportion">0</property>
           <object class="wxCheckBox" expanded="true">
             <property name="label">Show deleted books</property>
             <property name="name">m_showDeletedCheck</property>

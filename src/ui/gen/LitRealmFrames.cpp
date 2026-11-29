@@ -191,19 +191,6 @@ SettingsDialogBase::SettingsDialogBase( wxWindow* parent, wxWindowID id, const w
 
 	m_settingsSizer->Add( m_languageSizer, 0, wxEXPAND | wxALL, 5 );
 
-	wxBoxSizer* m_limitSizer;
-	m_limitSizer = new wxBoxSizer( wxHORIZONTAL );
-
-	m_limitLabel = new wxStaticText( this, wxID_ANY, _("Search result limit:"), wxDefaultPosition, wxDefaultSize, 0 );
-	m_limitLabel->Wrap( -1 );
-	m_limitSizer->Add( m_limitLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5 );
-
-	m_limitSpin = new wxSpinCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 10, 0 );
-	m_limitSizer->Add( m_limitSpin, 1, wxEXPAND | wxALL, 5 );
-
-
-	m_settingsSizer->Add( m_limitSizer, 0, wxEXPAND | wxALL, 5 );
-
 	m_showDeletedCheck = new wxCheckBox( this, wxID_ANY, _("Show deleted books"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_settingsSizer->Add( m_showDeletedCheck, 0, wxEXPAND | wxALL, 5 );
 

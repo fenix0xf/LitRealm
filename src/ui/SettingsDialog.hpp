@@ -13,7 +13,6 @@ namespace ui
         wxString output_dir;
         wxString language;
         wxString filename_template;
-        long     result_limit{2000};
         bool     show_deleted{};
     };
 

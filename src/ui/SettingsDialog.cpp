@@ -62,8 +62,6 @@ namespace ui
             m_outputPicker->SetPath(current.output_dir);
         }
 
-        m_limitSpin->SetRange(100, 1000000);
-        m_limitSpin->SetValue(static_cast<int>(std::clamp<long>(current.result_limit, 100, 1000000)));
         m_showDeletedCheck->SetValue(current.show_deleted);
 
         const wxString template_value =
@@ -187,7 +185,6 @@ namespace ui
         m_values.output_dir        = output_dir;
         m_values.language          = wxString::FromAscii(m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))].c_str());
         m_values.filename_template = filename_template;
-        m_values.result_limit      = std::clamp<long>(m_limitSpin->GetValue(), 100, 1000000);
         m_values.show_deleted      = m_showDeletedCheck->GetValue();
 
         EndModal(wxID_OK);

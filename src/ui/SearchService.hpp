@@ -16,7 +16,6 @@ namespace ui
         uint64_t                              generation{};
         std::string                           query;
         std::vector<const litrealm::book_item*> books;
-        size_t                                total{};
         double                                elapsed_ms{};
         std::string                           error;
     };
@@ -33,8 +32,7 @@ namespace ui
         void cancel();
         void search(std::shared_ptr<const litrealm::book_collection> collection,
                     std::string                                      query,
-                    litrealm::search_options                         options,
-                    size_t                                           limit);
+                    litrealm::search_options                         options);
         void stop();
 
         // Generation of the latest request; results carry the generation they were computed for.
@@ -46,7 +44,6 @@ namespace ui
             std::shared_ptr<const litrealm::book_collection> collection;
             std::string                                      query;
             litrealm::search_options                         options;
-            size_t                                           limit{};
             uint64_t                                         generation{};
         };
 

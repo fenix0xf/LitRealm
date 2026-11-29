@@ -16,7 +16,7 @@ wxFormBuilder 4.2.1.
   - all words must match (AND), order does not matter;
   - accent-insensitive: `ё/е`, `й/и`, `Brontë/Bronte` are folded;
   - punctuation is a separator: em dashes, commas, hyphens, initials;
-  - configurable result limit (default 2000).
+  - all matches are available in the virtual list.
 - Filters: Active only, All, Deleted only (the last two require
   `Show deleted books`).
 - Detailed card with authors, title, series, genres, date, language, rating,
@@ -27,7 +27,7 @@ wxFormBuilder 4.2.1.
 - Configurable file name template, e.g.
   `{author}-{title}-{libid}` plus the real extension; defaults are safe and
   the template editor shows all variables and a live preview.
-- Settings persist the library path, output folder, language, result limit,
+- Settings persist the library path, output folder, language,
   deleted-book visibility, and window geometry.
 - Standard wxWidgets gettext catalogs; English source strings, `.pot` and a
   translation build script are included.

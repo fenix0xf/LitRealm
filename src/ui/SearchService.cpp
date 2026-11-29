@@ -31,8 +31,7 @@ namespace ui
 
     void SearchService::search(std::shared_ptr<const litrealm::book_collection> collection,
                                std::string                                      query,
-                               litrealm::search_options                         options,
-                               const size_t                                     limit)
+                               litrealm::search_options                         options)
     {
         if (!collection)
         {
@@ -47,7 +46,6 @@ namespace ui
             .collection = std::move(collection),
             .query      = std::move(query),
             .options    = options,
-            .limit      = limit,
             .generation = generation,
         };
 
@@ -121,13 +119,6 @@ namespace ui
 
                 sort_books(books);
 
-                const size_t total = books.size();
-
-                if (current.limit > 0 && books.size() > current.limit)
-                {
-                    books.resize(current.limit);
-                }
-
                 if (m_cancel.load() || current.generation != m_generation.load())
                 {
                     continue;
@@ -137,7 +128,6 @@ namespace ui
                 result->generation = current.generation;
                 result->query      = current.query;
                 result->books      = std::move(books);
-                result->total      = total;
                 result->elapsed_ms =
                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
 

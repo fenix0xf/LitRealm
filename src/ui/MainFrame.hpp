@@ -103,7 +103,6 @@ namespace ui
         wxTimer m_load_timer;
         wxTimer m_cover_timer;
 
-        size_t                m_result_limit{2000};
         const litrealm::book_item* m_selected_book{};
         bool                       m_show_deleted{};
         bool                       m_loading{};

@@ -31,7 +31,6 @@
 #include <wx/frame.h>
 #include <wx/filepicker.h>
 #include <wx/choice.h>
-#include <wx/spinctrl.h>
 #include <wx/checkbox.h>
 #include <wx/textctrl.h>
 #include <wx/listbox.h>
@@ -109,8 +108,6 @@ namespace ui
 				wxDirPickerCtrl* m_outputPicker;
 				wxStaticText* m_languageLabel;
 				wxChoice* m_languageChoice;
-				wxStaticText* m_limitLabel;
-				wxSpinCtrl* m_limitSpin;
 				wxCheckBox* m_showDeletedCheck;
 				wxStaticText* m_templateLabel;
 				wxTextCtrl* m_templateText;
