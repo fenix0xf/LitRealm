@@ -383,14 +383,28 @@ namespace litrealm
             const auto binaries = find_binaries(data);
             const auto href     = find_cover_href(data);
 
+            std::string cover_error;
+
             if (!href.empty())
             {
                 for (const auto& binary : binaries)
                 {
-                    if (binary.id == href)
+                    if (binary.id != href)
                     {
-                        return decode_binary(binary);
+                        continue;
                     }
+
+                    if (auto cover = decode_binary(binary); cover)
+                    {
+                        return cover;
+                    }
+                    else
+                    {
+                        // A broken cover page does not mean the book has no other image.
+                        cover_error = cover.error();
+                    }
+
+                    break;
                 }
             }
 
@@ -398,8 +412,16 @@ namespace litrealm
             {
                 if (is_image_type(binary.content_type) || looks_like_image_id(binary.id))
                 {
-                    return decode_binary(binary);
+                    if (auto cover = decode_binary(binary); cover)
+                    {
+                        return cover;
+                    }
                 }
+            }
+
+            if (!cover_error.empty())
+            {
+                return std::unexpected{cover_error};
             }
 
             return std::vector<std::byte>{};

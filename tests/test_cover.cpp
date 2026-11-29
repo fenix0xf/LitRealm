@@ -181,4 +181,35 @@ namespace
             }
         }
     }};
+
+    tests::test_adder cover_broken_reference{"cover.broken_reference", []
+    {
+        // The cover page points at an empty binary, but the book still carries a usable image.
+        const std::string fb2 = std::format(R"(<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><book-title>Test</book-title><coverpage><image l:href="#empty.png"/></coverpage></title-info></description>
+<body><section><p>Текст книги</p></section></body>
+<binary id="empty.png" content-type="image/png"></binary>
+<binary id="other.png" content-type="image/png">{}</binary>
+</FictionBook>)",
+                                              png_base64);
+
+        auto collection = load_fb2_book("cover_broken_ref.inpx", "5006", fb2);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5006);
+            tests::expect(it != collection->data.end(), "book 5006 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(cover.has_value(), "an undecodable cover page falls back to another image");
+                tests::expect(cover && is_png(*cover), "the fallback image is decoded as PNG");
+            }
+        }
+    }};
 }
