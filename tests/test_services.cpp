@@ -25,9 +25,11 @@ namespace
     {
         wxInitializer initializer;
 
+        // A silent skip would hide a broken service from the test run.
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize for the service tests");
+
         if (!initializer.IsOk())
         {
-            tests::note("wxWidgets initialization failed, skipping");
             return;
         }
 
@@ -60,9 +62,11 @@ namespace
     {
         wxInitializer initializer;
 
+        // A silent skip would hide a broken service from the test run.
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize for the service tests");
+
         if (!initializer.IsOk())
         {
-            tests::note("wxWidgets initialization failed, skipping");
             return;
         }
 

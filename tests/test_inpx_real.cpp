@@ -277,5 +277,8 @@ namespace
 
         tests::expect(!collection.has_value(), "a load cancelled during parsing must fail");
         tests::expect(!collection && collection.error() == litrealm::load_cancelled, "the load reports cancellation");
+        // The real library has hundreds of inp files and takes seconds, so cancellation always lands
+        // on the first ones; a full parse here would mean the per-file check stopped working.
+        tests::expect(progress.files_done.load() < progress.files_total.load(), "cancellation stops the load before all files are read");
     }};
 }
