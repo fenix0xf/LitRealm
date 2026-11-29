@@ -59,6 +59,7 @@ namespace ui
         {
             std::lock_guard lock{m_mutex};
             m_stop = true;
+            m_generation.fetch_add(1);
             m_cancel.store(true);
             m_condition.notify_all();
         }
@@ -67,6 +68,11 @@ namespace ui
         {
             m_thread.join();
         }
+    }
+
+    uint64_t SearchService::generation() const noexcept
+    {
+        return m_generation.load();
     }
 
     void SearchService::run()
@@ -86,9 +92,11 @@ namespace ui
 
                 current = std::move(*m_pending);
                 m_pending.reset();
-            }
 
-            m_cancel.store(false);
+                // Cleared under the lock so that a concurrent stop() can not slip in between
+                // the m_stop check above and this line and be forgotten.
+                m_cancel.store(false);
+            }
 
             try
             {

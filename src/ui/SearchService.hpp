@@ -36,6 +36,9 @@ namespace ui
                     size_t                                           limit);
         void stop();
 
+        // Generation of the latest request; results carry the generation they were computed for.
+        [[nodiscard]] uint64_t generation() const noexcept;
+
     private:
         struct request
         {

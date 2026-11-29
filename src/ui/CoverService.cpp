@@ -59,6 +59,11 @@ namespace ui
         }
     }
 
+    uint64_t CoverService::generation() const noexcept
+    {
+        return m_generation.load();
+    }
+
     void CoverService::run()
     {
         for (;;)
@@ -80,7 +85,6 @@ namespace ui
 
             auto result        = std::make_shared<cover_result>();
             result->generation = current.generation;
-            result->book_id    = current.book->unique_id;
 
             try
             {

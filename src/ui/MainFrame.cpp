@@ -454,12 +454,16 @@ namespace ui
         }
 
         clear_details();
+
+        // Cancel the search and empty the list before the collection they point into is released.
+        m_search_service->cancel();
+        m_list->SetBooks({});
+
         m_library = result->collection;
         m_catalog = std::move(result->catalog);
 
         std::println("Loaded {} books", m_catalog.size());
 
-        m_search_service->cancel();
         m_searchCtrl->ChangeValue(wxEmptyString);
         m_current_query.clear();
         m_searchCtrl->Enable(true);
@@ -514,6 +518,8 @@ namespace ui
     void MainFrame::on_search_cancel(wxCommandEvent&)
     {
         m_search_timer.Stop();
+        // Invalidate results of a running search: they belong to the query being dropped.
+        m_search_service->cancel();
         m_searchCtrl->ChangeValue(wxEmptyString);
         m_current_query.clear();
         apply_filter();
@@ -545,6 +551,10 @@ namespace ui
 
         const std::string query      = m_searchCtrl->GetValue().ToStdString(wxConvUTF8);
         const std::string normalized = litrealm::book_index::normalize(query);
+
+        // Any start_search() invalidates the request that is still in flight: it either replaces it
+        // below or leaves the UI without a search result to wait for.
+        m_search_service->cancel();
 
         if (normalized.empty())
         {
@@ -605,7 +615,8 @@ namespace ui
     {
         const auto result = event.GetPayload<std::shared_ptr<search_result>>();
 
-        if (!result || result->query != m_current_query)
+        // Results of a superseded search may still be queued; their books can outlive a replaced library.
+        if (!result || result->generation != m_search_service->generation())
         {
             return;
         }
@@ -893,7 +904,7 @@ namespace ui
     {
         const auto result = event.GetPayload<std::shared_ptr<cover_result>>();
 
-        if (!result || !m_selected_book || result->book_id != m_selected_book->unique_id)
+        if (!result || !m_selected_book || result->generation != m_cover_service->generation())
         {
             return;
         }

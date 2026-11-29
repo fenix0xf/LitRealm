@@ -14,7 +14,6 @@ namespace ui
     struct cover_result
     {
         uint64_t                generation{};
-        uint32_t                book_id{};
         std::vector<std::byte>  bytes;
         std::string             error;
     };
@@ -31,6 +30,9 @@ namespace ui
         void cancel();
         void request(std::shared_ptr<const litrealm::book_collection> collection, const litrealm::book_item& book);
         void stop();
+
+        // Generation of the latest request; results carry the generation they were computed for.
+        [[nodiscard]] uint64_t generation() const noexcept;
 
     private:
         struct cover_request
