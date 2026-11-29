@@ -69,6 +69,8 @@ namespace ui
         void load_library(const std::filesystem::path& path);
         void start_search();
         void apply_filter();
+        void set_book_list(std::vector<const litrealm::book_item*> books);
+        void remember_book(const litrealm::book_item& book);
         void set_placeholder();
         void show_short_query_hint();
         void save_view_settings();

@@ -34,6 +34,16 @@ namespace
         std::string                                         error;
     };
 
+    bool same_library(const wxString& saved_path, const std::filesystem::path& path)
+    {
+        if (saved_path == ui::to_wx_string(path))
+        {
+            return true;
+        }
+
+        std::error_code ec;
+        return std::filesystem::equivalent(ui::to_fs_path(saved_path), path, ec);
+    }
 }
 
 namespace ui
@@ -141,6 +151,28 @@ namespace ui
 
         m_list->Bind(wxEVT_LIST_ITEM_SELECTED, &MainFrame::on_list_selected, this);
         m_list->Bind(wxEVT_LIST_ITEM_ACTIVATED, &MainFrame::on_list_activated, this);
+
+        wxWindow* rows = m_list;
+#ifdef __WXGTK__
+        rows = m_list->GetTargetWindow(); // The generic list handles row clicks in its scroll target.
+#endif
+        rows->Bind(wxEVT_LEFT_UP, [this](wxMouseEvent& event)
+        {
+            // Clicking an already selected fallback need not produce a selection event.
+            const long selected = m_list->GetSelectedBookIndex();
+            int flags = 0;
+
+            if (selected >= 0 && !m_loading && m_library && !event.HasModifiers() &&
+                m_list->HitTest(event.GetPosition(), flags) == selected)
+            {
+                if (const auto* book = m_list->GetBook(selected))
+                {
+                    remember_book(*book);
+                }
+            }
+
+            event.Skip();
+        });
 
         set_show_deleted_ui();
         set_placeholder();
@@ -335,7 +367,8 @@ namespace ui
         SetStatusText(to_wx_string(path.filename()), 1);
         m_load_timer.Start(100);
 
-        m_load_thread = std::jthread([this, path]
+        auto absolute_path = std::filesystem::absolute(path, ec);
+        m_load_thread = std::jthread([this, path = ec ? path : std::move(absolute_path)]
         {
             auto result  = std::make_shared<load_result>();
             result->path = path;
@@ -594,7 +627,7 @@ namespace ui
         const auto result = event.GetPayload<std::shared_ptr<search_result>>();
 
         // Results of a superseded search may still be queued; their books can outlive a replaced library.
-        if (!result || result->generation != m_search_service->generation())
+        if (m_loading || !result || result->generation != m_search_service->generation())
         {
             return;
         }
@@ -613,8 +646,7 @@ namespace ui
                      result->total,
                      result->elapsed_ms);
 
-        clear_details();
-        m_list->SetBooks(result->books);
+        set_book_list(result->books);
 
         if (result->total == 0)
         {
@@ -633,24 +665,12 @@ namespace ui
 
             m_resultLabel->SetLabel(label);
             SetStatusText(_("Search finished in") + " " + wxString::Format("%.0f ms", result->elapsed_ms), 0);
-
-            if (!result->books.empty())
-            {
-                m_list->Select(0);
-                m_list->Focus(0);
-                m_list->EnsureVisible(0);
-
-                if (auto* book = m_list->GetBook(0))
-                {
-                    update_details(*book);
-                }
-            }
         }
     }
 
     void MainFrame::apply_filter()
     {
-        if (!m_library)
+        if (m_loading || !m_library)
         {
             return;
         }
@@ -682,8 +702,7 @@ namespace ui
         }
 
         const size_t shown = visible.size();
-        m_list->SetBooks(std::move(visible));
-        clear_details();
+        set_book_list(std::move(visible));
 
         std::println("Catalog filter: {} books visible of {}", shown, m_catalog.size());
 
@@ -695,6 +714,52 @@ namespace ui
         }
 
         m_resultLabel->SetLabel(label);
+    }
+
+    void MainFrame::set_book_list(std::vector<const litrealm::book_item*> books)
+    {
+        long selected = 0;
+
+        if (!books.empty())
+        {
+            const auto* config = wxConfigBase::Get();
+            wxString    saved_path;
+            wxLongLong_t saved_id{};
+
+            if (config->Read("library/selected_book_path", &saved_path) &&
+                same_library(saved_path, m_library->inpx_path) &&
+                config->Read("library/selected_book_id", &saved_id))
+            {
+                const auto saved = std::ranges::find(books, saved_id, &litrealm::book_item::unique_id);
+
+                if (saved != books.end())
+                {
+                    selected = static_cast<long>(saved - books.begin());
+                }
+            }
+        }
+
+        // A transient search or filter fallback must not replace the user's saved selection.
+        wxEventBlocker block_selection(m_list, wxEVT_LIST_ITEM_SELECTED);
+
+        if (const long previous = m_list->GetSelectedBookIndex(); previous >= 0)
+        {
+            m_list->Select(previous, false);
+        }
+
+        m_list->SetBooks(std::move(books));
+
+        if (const auto* book = m_list->GetBook(selected))
+        {
+            m_list->Select(selected);
+            m_list->Focus(selected);
+            m_list->EnsureVisible(selected);
+            update_details(*book);
+        }
+        else
+        {
+            clear_details();
+        }
     }
 
     void MainFrame::set_details_html(wxString html)
@@ -876,16 +941,30 @@ namespace ui
 
     void MainFrame::on_list_selected(wxListEvent&)
     {
+        if (m_loading || !m_library)
+        {
+            return;
+        }
+
         const auto* book = m_list->GetBook(m_list->GetSelectedBookIndex());
 
-        if (book)
-        {
-            update_details(*book);
-        }
-        else
+        if (!book)
         {
             clear_details();
         }
+        else if (book != m_selected_book)
+        {
+            remember_book(*book);
+            update_details(*book);
+        }
+    }
+
+    void MainFrame::remember_book(const litrealm::book_item& book)
+    {
+        auto* config = wxConfigBase::Get();
+        config->Write("library/selected_book_path", to_wx_string(m_library->inpx_path));
+        config->Write("library/selected_book_id", static_cast<wxLongLong_t>(book.unique_id));
+        config->Flush();
     }
 
     void MainFrame::on_list_activated(wxListEvent&)
