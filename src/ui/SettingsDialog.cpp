@@ -60,7 +60,8 @@ namespace ui
             m_sample = &m_sample_storage;
         }
 
-        if (!current.inpx_path.empty() && std::filesystem::exists(to_fs_path(current.inpx_path)))
+        // A library on a detached drive is still the configured one, so its path is shown as is.
+        if (!current.inpx_path.empty())
         {
             m_inpxPicker->SetPath(current.inpx_path);
         }
@@ -155,8 +156,10 @@ namespace ui
     {
         const wxString inpx_path = m_inpxPicker->GetPath();
 
-        // An empty library path is allowed: the export settings are worth changing before a library exists.
-        if (!inpx_path.empty() && !std::filesystem::is_regular_file(to_fs_path(inpx_path)))
+        // An empty path explicitly clears the library. An unchanged path is kept even when the file is
+        // unreachable: the library may sit on a detached drive, and the other settings are still worth
+        // saving. Only a newly typed path is checked.
+        if (!inpx_path.empty() && inpx_path != m_values.inpx_path && !std::filesystem::is_regular_file(to_fs_path(inpx_path)))
         {
             wxMessageBox(_("The selected INPX file does not exist."), _("Settings"), wxOK | wxICON_ERROR, this);
             return;
