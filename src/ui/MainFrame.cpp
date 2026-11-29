@@ -163,6 +163,9 @@ namespace ui
 
     MainFrame::~MainFrame()
     {
+        // The library load can take seconds, so ask it to stop before waiting for the thread.
+        m_load_progress.cancel.store(true, std::memory_order_relaxed);
+
         m_search_timer.Stop();
         m_load_timer.Stop();
         m_cover_timer.Stop();
@@ -332,6 +335,7 @@ namespace ui
 
         m_loading = true;
         clear_details();
+        m_load_progress.cancel.store(false, std::memory_order_relaxed);
         m_load_progress.files_done.store(0);
         m_load_progress.books.store(0);
         m_load_progress.files_total.store(0);

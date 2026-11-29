@@ -351,6 +351,14 @@ namespace litrealm
 
             for (size_t i = 0; i < data.inp_namelist.size(); ++i)
             {
+                // Checked between inp files, so the load stops at the next file boundary instead of
+                // parsing the whole archive. Cancellation is not reported by the worker; load() turns
+                // it into a distinct result.
+                if (data.progress && data.progress->cancel.load(std::memory_order_relaxed))
+                {
+                    return;
+                }
+
                 const auto& inp_name = data.inp_namelist[i];
                 auto        inp_data = arc.read(inp_name);
 
@@ -508,6 +516,16 @@ namespace litrealm
                 progress->files_total.store(inp_namelist->size(), std::memory_order_relaxed);
             }
 
+            const auto is_cancelled = [progress]
+            {
+                return progress && progress->cancel.load(std::memory_order_relaxed);
+            };
+
+            if (is_cancelled())
+            {
+                return std::unexpected{std::string{load_cancelled}};
+            }
+
             const size_t                    thread_count = std::max<size_t>(1, std::thread::hardware_concurrency());
             const std::span                 inp_files{*inp_namelist};
             std::vector<thread_worker_data> workers;
@@ -553,7 +571,19 @@ namespace litrealm
                 executor.run(taskflow).get();
             }
 
+            if (is_cancelled())
+            {
+                return std::unexpected{std::string{load_cancelled}};
+            }
+
             auto loaded = join_results(workers);
+
+            // Checked again: a worker that was cancelled returns an empty collection, which would
+            // otherwise be merged into a partially loaded result.
+            if (is_cancelled())
+            {
+                return std::unexpected{std::string{load_cancelled}};
+            }
 
             if (!loaded)
             {

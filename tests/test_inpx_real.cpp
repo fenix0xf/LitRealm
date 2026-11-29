@@ -238,4 +238,44 @@ namespace
         check_real_cover(*collection, 458367, "cp1251");
         check_real_cover(*collection, 457094, "utf8");
     }};
+
+    tests::test_adder inpx_real_cancel{"inpx.real.cancel", []
+    {
+        const std::filesystem::path path{std::string{tests::real_inpx_path}};
+
+        if (!std::filesystem::exists(path))
+        {
+            tests::note(std::format("real inpx not found, skipping: {}", path.string()));
+            return;
+        }
+
+        litrealm::load_progress progress;
+
+        // Cancel from another thread once the first inp file has been read, so the check runs during the load.
+        std::jthread watcher{[&progress]
+        {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{5};
+
+            while (progress.files_done.load(std::memory_order_relaxed) == 0 && std::chrono::steady_clock::now() < deadline)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds{1});
+            }
+
+            progress.cancel.store(true, std::memory_order_relaxed);
+        }};
+
+        litrealm::inpx_loader loader;
+        const auto            started    = std::chrono::steady_clock::now();
+        auto                  collection = loader.load(path, &progress);
+        const double          elapsed_ms =
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+
+        watcher.join();
+
+        tests::note(std::format("cancelled load took {:.1f} ms", elapsed_ms));
+        tests::note(std::format("files done: {} of {}", progress.files_done.load(), progress.files_total.load()));
+
+        tests::expect(!collection.has_value(), "a load cancelled during parsing must fail");
+        tests::expect(!collection && collection.error() == litrealm::load_cancelled, "the load reports cancellation");
+    }};
 }

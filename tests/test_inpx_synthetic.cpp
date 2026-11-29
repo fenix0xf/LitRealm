@@ -125,6 +125,27 @@ namespace
         std::filesystem::remove(path);
     }};
 
+    tests::test_adder inpx_cancel{"inpx.cancel", []
+    {
+        const auto path = tests::write_temp_inpx("cancel.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1008", "Cancelled")) + "\n"},
+        });
+
+        litrealm::load_progress progress;
+        progress.cancel.store(true);
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path, &progress);
+
+        tests::expect(!collection.has_value(), "a cancelled load must fail");
+        tests::expect(!collection && collection.error() == litrealm::load_cancelled, "the load reports cancellation");
+        tests::expect(progress.books.load() == 0, "no books are parsed after cancellation");
+        tests::expect(progress.files_done.load() == 0, "no inp file is processed after cancellation");
+
+        std::filesystem::remove(path);
+    }};
+
     tests::test_adder inpx_trailing_field{"inpx.trailing_field", []
     {
         auto fields = tests::make_default_fields("1002", "Пятнадцать");
