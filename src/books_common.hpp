@@ -266,8 +266,9 @@ namespace litrealm
             return cpw[0] != space && cpw[1] != space && cpw[2] != space;
         }
 
-        // utf8proc_decompose_char() writes a truncated decomposition and returns the required size
-        // when the value does not fit, so grow the buffer and repeat the call in that case.
+        // utf8proc_decompose_char() writes a truncated decomposition and returns the required size when
+        // the value does not fit, so decomp_buffer_size has to cover the shipped data; a value that does
+        // not fit is sized again without a buffer and written once more.
         [[nodiscard]] static utf8proc_ssize_t decompose(const utf8proc_int32_t ucp, std::vector<utf8proc_int32_t>& dst)
         {
             int boundclass{UTF8PROC_BOUNDCLASS_START};

@@ -125,7 +125,7 @@ namespace
 
     tests::test_adder search_long_decomposition{"search.long_decomposition", []
     {
-        // U+FDFA expands to 18 codepoints, more than the small decomposition buffer used while indexing.
+        // U+FDFA expands to 18 codepoints, more than the 8-codepoint buffer the index used before.
         const auto expanded = litrealm::book_index::normalize("\uFDFA");
 
         tests::expect(expanded == "صلى الله عليه وسلم", "a long compatibility decomposition is kept in full");
