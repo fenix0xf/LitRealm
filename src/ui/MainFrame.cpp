@@ -33,23 +33,6 @@ namespace
         std::string                                         error;
     };
 
-    std::filesystem::path to_fs_path(const wxString& text)
-    {
-#ifdef _WIN32
-        return std::filesystem::path{text.ToStdWstring()};
-#else
-        return std::filesystem::path{text.ToStdString(wxConvUTF8)};
-#endif
-    }
-
-    wxString to_wx_string(const std::filesystem::path& path)
-    {
-#ifdef _WIN32
-        return wxString{path.wstring()};
-#else
-        return wxString::FromUTF8(path.string().c_str());
-#endif
-    }
 }
 
 namespace ui

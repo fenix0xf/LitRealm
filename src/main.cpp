@@ -1,5 +1,6 @@
 #include "pch.hpp"
 
+#include "ui/Format.hpp"
 #include "ui/I18n.hpp"
 #include "ui/MainFrame.hpp"
 
@@ -10,15 +11,6 @@
 
 namespace detail
 {
-    std::filesystem::path to_fs_path(const wxString& text)
-    {
-#ifdef _WIN32
-        return std::filesystem::path{text.ToStdWstring()};
-#else
-        return std::filesystem::path{text.ToStdString(wxConvUTF8)};
-#endif
-    }
-
     void attach_console()
     {
 #ifdef _WIN32
@@ -126,7 +118,7 @@ public:
             }
 
             const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
-            const auto       assets_dir = detail::to_fs_path(executable.GetPath()) / "assets";
+            const auto       assets_dir = ui::to_fs_path(executable.GetPath()) / "assets";
 
             ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
 
@@ -135,7 +127,7 @@ public:
 
             if (!m_inpx_path.empty())
             {
-                frame->open_library(detail::to_fs_path(m_inpx_path));
+                frame->open_library(ui::to_fs_path(m_inpx_path));
             }
             else
             {

@@ -13,15 +13,6 @@ namespace ui
 {
     namespace
     {
-        std::filesystem::path to_fs_path(const wxString& text)
-        {
-#ifdef _WIN32
-            return std::filesystem::path{text.ToStdWstring()};
-#else
-            return std::filesystem::path{text.ToStdString(wxConvUTF8)};
-#endif
-        }
-
         wxString language_label(const std::string& code)
         {
             const wxString code_string = wxString::FromAscii(code.c_str());
