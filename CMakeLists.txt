@@ -77,7 +77,40 @@ endif ()
 ###########################
 ### Find wxWidgets libs ###
 ###########################
-find_package(wxWidgets REQUIRED COMPONENTS core base html)
+if (LINUX)
+    set(wx_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/wxWidgets")
+    set(wx_init_hint "Run 'git submodule update --init --recursive' from the LitRealm checkout.")
+    if (NOT EXISTS "${wx_source_dir}/CMakeLists.txt" OR NOT EXISTS "${wx_source_dir}/.gitmodules")
+        message(FATAL_ERROR "The wxWidgets submodule is missing. ${wx_init_hint}")
+    endif ()
+
+    function(check_wx_submodules directory)
+        if (NOT EXISTS "${directory}/.gitmodules")
+            return()
+        endif ()
+        file(STRINGS "${directory}/.gitmodules" submodule_paths REGEX "^[ \t]*path[ \t]*=")
+        foreach (submodule_path IN LISTS submodule_paths)
+            string(REGEX REPLACE "^[ \t]*path[ \t]*=[ \t]*" "" submodule_path "${submodule_path}")
+            set(submodule_dir "${directory}/${submodule_path}")
+            file(GLOB submodule_files "${submodule_dir}/*")
+            list(FILTER submodule_files EXCLUDE REGEX "/[.]git$")
+            if (NOT submodule_files)
+                file(RELATIVE_PATH missing_path "${wx_source_dir}" "${submodule_dir}")
+                message(FATAL_ERROR "The wxWidgets submodule '${missing_path}' is missing. ${wx_init_hint}")
+            endif ()
+            check_wx_submodules("${submodule_dir}")
+        endforeach ()
+    endfunction()
+    check_wx_submodules("${wx_source_dir}")
+
+    set(wxBUILD_TOOLKIT gtk3 CACHE STRING "wxWidgets toolkit" FORCE)
+    set(wxBUILD_SHARED OFF CACHE BOOL "Build wxWidgets as shared libraries" FORCE)
+    add_subdirectory("${wx_source_dir}" "${CMAKE_CURRENT_BINARY_DIR}/wxWidgets" EXCLUDE_FROM_ALL)
+    set(litrealm_wx_libraries wx::core wx::base wx::html)
+else ()
+    find_package(wxWidgets REQUIRED COMPONENTS core base html)
+    set(litrealm_wx_libraries wxWidgets::wxWidgets)
+endif ()
 
 
 ####################
@@ -86,18 +119,19 @@ find_package(wxWidgets REQUIRED COMPONENTS core base html)
 file(GLOB SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} src/*.[ch]*)
 file(GLOB_RECURSE SRC_FILES_RGLOB RELATIVE ${CMAKE_SOURCE_DIR}
      src/inpx/*.[ch]*
-     src/lib/*.[ch]*
      src/ui/*.[ch]*
 )
 
-list(APPEND SRC_FILES ${SRC_FILES_RGLOB})
+set(LITREALM_VENDOR_SOURCES
+    src/lib/miniz/miniz.c
+    src/lib/roaring/roaring.c
+    src/lib/utf8proc/utf8proc.c
+)
+list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_VENDOR_SOURCES})
 
 if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
 endif ()
-
-# Remove utf8proc data file from direct build
-list(REMOVE_ITEM SRC_FILES src/lib/utf8proc/utf8proc_data.c)
 
 ####################
 ### Build target ###
@@ -111,7 +145,7 @@ add_executable(${TARGET_NAME} ${SRC_FILES})
 ######################
 target_include_directories(${TARGET_NAME} PRIVATE src)
 target_compile_definitions(${TARGET_NAME} PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
-target_link_libraries(${TARGET_NAME} PRIVATE wxWidgets::wxWidgets)
+target_link_libraries(${TARGET_NAME} PRIVATE ${litrealm_wx_libraries})
 target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
 
@@ -198,14 +232,12 @@ add_executable(litrealm_tests
     src/ui/Format.cpp
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
-    src/lib/miniz/miniz.c
-    src/lib/roaring/roaring.c
-    src/lib/utf8proc/utf8proc.c
+    ${LITREALM_VENDOR_SOURCES}
 )
 
 target_include_directories(litrealm_tests PRIVATE src tests)
 target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
-target_link_libraries(litrealm_tests PRIVATE wxWidgets::wxWidgets)
+target_link_libraries(litrealm_tests PRIVATE ${litrealm_wx_libraries})
 target_precompile_headers(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
 if (MSVC)

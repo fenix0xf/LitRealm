@@ -34,17 +34,22 @@ wxFormBuilder 4.2.1.
 
 ## Build
 
-Tested on Linux with GCC 16.2.1, CMake 4.5.1, and wxWidgets 3.2.12.
+Requirements: CMake 4.1 or newer and a C++23 compiler. `gettext` (`msgfmt`)
+is optional for compiling UI translations; wxFormBuilder 4.2.1 is needed
+only to change the `.fbp` UI files.
 
-Requirements:
+### Linux (Arch)
 
-- CMake 4.1 or newer;
-- a C++23 compiler;
-- wxWidgets 3.2 with `core`, `base` and `html` components;
-- `gettext` (`msgfmt`) is optional, for compiling UI translations;
-- wxFormBuilder 4.2.1 only if you change the `.fbp` UI files.
+Install Git, Ninja, GTK 3 (`gtk3` on Arch), and the compiler toolchain.
+LitRealm builds the pinned wxWidgets 3.3.4 submodule in `src/lib/wxWidgets`
+as static wxGTK libraries.
+The first build in each build directory also compiles wxWidgets; subsequent
+builds reuse it. No system wxWidgets package is required, but GTK and other
+system libraries are still linked dynamically. Install `wayland-protocols`
+to enable wxGTK's Wayland session-management and toplevel-drag extensions.
 
 ```sh
+git submodule update --init --recursive
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ./build/LitRealm
@@ -56,6 +61,8 @@ Debug:
 cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build cmake-build-debug -j
 ```
+
+### Windows (MSVC)
 
 Windows is not verified yet. The code uses `_wfopen` for Unicode archive
 paths and a wxWidgets `html` component; build with a static wxWidgets 3.2.9
