@@ -384,6 +384,7 @@ namespace litrealm
             const auto href     = find_cover_href(data);
 
             std::string cover_error;
+            std::string fallback_error;
 
             if (!href.empty())
             {
@@ -410,11 +411,20 @@ namespace litrealm
 
             for (const auto& binary : binaries)
             {
+                if (binary.id == href)
+                {
+                    continue;
+                }
+
                 if (is_image_type(binary.content_type) || looks_like_image_id(binary.id))
                 {
                     if (auto cover = decode_binary(binary); cover)
                     {
                         return cover;
+                    }
+                    else if (fallback_error.empty())
+                    {
+                        fallback_error = cover.error();
                     }
                 }
             }
@@ -422,6 +432,11 @@ namespace litrealm
             if (!cover_error.empty())
             {
                 return std::unexpected{cover_error};
+            }
+
+            if (!fallback_error.empty())
+            {
+                return std::unexpected{fallback_error};
             }
 
             return std::vector<std::byte>{};

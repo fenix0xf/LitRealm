@@ -182,6 +182,35 @@ namespace
         }
     }};
 
+    tests::test_adder cover_broken_only{"cover.broken_only", []
+    {
+        // Without a cover page and with the only image broken, the book has no cover and the reason matters.
+        const std::string fb2 = R"(<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><book-title>Test</book-title></title-info></description>
+<body><section><p>Текст книги</p></section></body>
+<binary id="empty.png" content-type="image/png"></binary>
+</FictionBook>)";
+
+        auto collection = load_fb2_book("cover_broken_only.inpx", "5007", fb2);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5007);
+            tests::expect(it != collection->data.end(), "book 5007 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+
+                tests::expect(!cover.has_value(), "a book with only a broken image reports the reason");
+                tests::expect(!cover && cover.error() == "cover image is empty", "the decoding error is passed through");
+            }
+        }
+    }};
+
     tests::test_adder cover_broken_reference{"cover.broken_reference", []
     {
         // The cover page points at an empty binary, but the book still carries a usable image.
