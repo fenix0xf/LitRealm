@@ -195,14 +195,25 @@ add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E 
 find_program(MSGFMT_EXECUTABLE msgfmt)
 
 if (MSGFMT_EXECUTABLE)
-    add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+    # A stamp file carries the dependency on the catalogs: a POST_BUILD step alone would only run
+    # when the executable is relinked, so an edited .po would leave a stale .mo behind.
+    file(GLOB PO_FILES "${CMAKE_SOURCE_DIR}/assets/i18n/*/LC_MESSAGES/*.po")
+
+    set(TRANSLATIONS_STAMP "${CMAKE_CURRENT_BINARY_DIR}/translations.stamp")
+
+    add_custom_command(OUTPUT "${TRANSLATIONS_STAMP}"
                        COMMAND ${CMAKE_COMMAND}
                                -DASSETS_SRC=${CMAKE_SOURCE_DIR}/assets
                                -DASSETS_DST=$<TARGET_FILE_DIR:${TARGET_NAME}>/assets
                                -DMSGFMT=${MSGFMT_EXECUTABLE}
                                -P ${CMAKE_SOURCE_DIR}/cmake/BuildTranslations.cmake
+                       COMMAND ${CMAKE_COMMAND} -E touch "${TRANSLATIONS_STAMP}"
+                       DEPENDS ${PO_FILES} ${CMAKE_SOURCE_DIR}/cmake/BuildTranslations.cmake
                        COMMENT "Compile UI translations"
-    )
+                       VERBATIM)
+
+    add_custom_target(translations ALL DEPENDS "${TRANSLATIONS_STAMP}")
+    add_dependencies(${TARGET_NAME} translations)
 else ()
     message(STATUS "msgfmt has not been found. UI translations will not be compiled.")
 endif ()
