@@ -241,7 +241,10 @@ namespace litrealm
     class book_index
     {
         static constexpr size_t   init_buffer_size   = 16 * 1024; // measured on real data
-        static constexpr size_t   decomp_buffer_size = 8;
+        // The longest decomposition of a single codepoint in the shipped data is 18 codepoints
+        // (U+FDFA, measured over all codepoints with the options below), so this buffer never
+        // truncates and utf8proc never has to report a larger required size.
+        static constexpr size_t   decomp_buffer_size = 32;
         static constexpr char32_t space              = ' ';
         // Diacritic-insensitive search normalization: "ё" -> "е", "й" -> "и",
         // "Brontë" -> "bronte". Marks are stripped instead of recomposed.
