@@ -97,11 +97,11 @@ cmake --build build --target litrealm_tests -j
 ctest --test-dir build --output-on-failure
 ```
 
-The real-INPX tests read a collection named by `LITREALM_REAL_INPX` and are
+The real-INPX tests read a collection named by `LITREALM_TEST_INPX` and are
 reported as skipped when it is unset or missing:
 
 ```sh
-LITREALM_REAL_INPX=~/books/library/library.inpx ./build/litrealm_tests
+LITREALM_TEST_INPX=~/books/library/library.inpx ./build/litrealm_tests
 ```
 
 They verify the full load, exact

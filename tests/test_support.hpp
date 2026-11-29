@@ -6,11 +6,11 @@
 
 namespace tests
 {
-    // The real-library tests need a local INPX collection: point LITREALM_REAL_INPX at one and they
+    // The real-library tests need a local INPX collection: point LITREALM_TEST_INPX at one and they
     // run, leave it unset and they are reported as skipped.
     inline std::filesystem::path real_inpx_path()
     {
-        if (const char* configured = std::getenv("LITREALM_REAL_INPX"); configured && *configured)
+        if (const char* configured = std::getenv("LITREALM_TEST_INPX"); configured && *configured)
         {
             return std::filesystem::path{configured};
         }

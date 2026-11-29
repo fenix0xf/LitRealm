@@ -69,7 +69,7 @@ namespace
 
         if (path.empty())
         {
-            tests::skip("LITREALM_REAL_INPX is not set");
+            tests::skip("LITREALM_TEST_INPX is not set");
             return;
         }
 
@@ -251,7 +251,7 @@ namespace
 
         if (path.empty())
         {
-            tests::skip("LITREALM_REAL_INPX is not set");
+            tests::skip("LITREALM_TEST_INPX is not set");
             return;
         }
 
