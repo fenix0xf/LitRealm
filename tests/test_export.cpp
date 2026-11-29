@@ -99,6 +99,70 @@ namespace
         std::filesystem::remove(inpx_path);
     }};
 
+    tests::test_adder export_target_is_directory{"export.target_is_directory", []
+    {
+        const auto inpx_path = tests::write_temp_inpx("export_dir_target.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("4010", "Каталог")) + "\n"},
+        });
+
+        const auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2", "<FictionBook>directory</FictionBook>");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(4010);
+
+            tests::expect(it != collection->data.end(), "book 4010 present");
+
+            if (it != collection->data.end())
+            {
+                const auto output_dir = make_output_dir("export_target_is_directory");
+                const auto name       = litrealm::make_export_filename(it->second);
+
+                tests::expect(name.has_value(), "file name must be generated");
+
+                if (name)
+                {
+                    const auto      target = output_dir / *name;
+                    const auto      inner  = target / "keep.txt";
+                    std::error_code ec;
+
+                    std::filesystem::create_directories(target, ec);
+                    tests::expect(!ec, std::format("create target directory: {}", ec.message()));
+
+                    // An empty directory is the case where the old code removed it and reported success.
+                    auto exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export on top of an empty directory must fail");
+                    tests::expect(std::filesystem::is_directory(target, ec), "the empty directory stays in place");
+
+                    if (std::ofstream out{inner, std::ios::binary})
+                    {
+                        out << "keep";
+                    }
+
+                    exported = litrealm::export_book(*collection, it->second, output_dir);
+
+                    tests::expect(!exported.has_value(), "export on top of a non-empty directory must fail");
+                    tests::expect(std::filesystem::is_directory(target, ec), "the non-empty directory stays in place");
+                    tests::expect(std::filesystem::exists(inner, ec), "the directory content is kept");
+                    tests::expect(!std::filesystem::exists(std::filesystem::path{target}.concat(".part"), ec),
+                                  "the temporary file is removed");
+                }
+
+                std::filesystem::remove_all(output_dir);
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
     tests::test_adder export_template_variables{"export.template_variables", []
     {
         litrealm::book_item book;

@@ -481,12 +481,56 @@ namespace litrealm
 
         std::filesystem::rename(temp, target, ec);
 
-        if (ec)
+        // Only an existing regular file may be replaced: moving anything else aside, a directory for
+        // example, would hide it and still report success.
+        std::error_code target_ec;
+
+        if (ec && std::filesystem::is_regular_file(target, target_ec))
         {
-            std::error_code ignored;
-            std::filesystem::remove(target, ignored);
-            ec.clear();
-            std::filesystem::rename(temp, target, ec);
+            // Some platforms refuse to replace an existing file, so move the old file aside in the
+            // temporary namespace of the export, retry, and put it back when the retry fails.
+            auto            backup = temp;
+            std::error_code backup_ec;
+            backup += ".bak";
+
+            // An existing backup is left untouched: it may be the only copy an earlier run kept.
+            if (std::filesystem::exists(backup, backup_ec))
+            {
+                std::filesystem::remove(temp, backup_ec);
+                return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists",
+                                                   target.string(),
+                                                   backup.string())};
+            }
+
+            std::filesystem::rename(target, backup, backup_ec);
+
+            if (backup_ec)
+            {
+                // Report why the existing file could not be moved aside instead of the first error.
+                ec = backup_ec;
+            }
+            else
+            {
+                std::filesystem::rename(temp, target, ec);
+
+                if (ec)
+                {
+                    std::error_code restore_ec;
+
+                    if (std::filesystem::rename(backup, target, restore_ec); restore_ec)
+                    {
+                        std::filesystem::remove(temp, restore_ec);
+                        return std::unexpected{std::format("can not replace file \"{}\": {}; the previous file is kept as \"{}\"",
+                                                           target.string(),
+                                                           ec.message(),
+                                                           backup.string())};
+                    }
+                }
+                else if (std::filesystem::remove(backup, backup_ec); backup_ec)
+                {
+                    std::println("Can not remove backup \"{}\": {}", backup.string(), backup_ec.message());
+                }
+            }
         }
 
         if (ec)
