@@ -23,6 +23,9 @@ namespace tests
     void expect(bool condition, std::string_view message, std::source_location location = std::source_location::current());
     void note(std::string_view message);
 
+    // Marks the test as skipped: the runner reports it separately instead of counting it as passed.
+    void skip(std::string_view message);
+
     [[nodiscard]] const std::vector<test_case>& all_tests();
     [[nodiscard]] int                           run_one(std::string_view name);
 }

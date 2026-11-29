@@ -17,6 +17,12 @@ namespace tests
             static int count{};
             return count;
         }
+
+        bool& skip_flag()
+        {
+            static bool skipped{};
+            return skipped;
+        }
     }
 
     test_adder::test_adder(std::string name, test_function function)
@@ -38,6 +44,12 @@ namespace tests
         std::println("    [note] {}", message);
     }
 
+    void skip(std::string_view message)
+    {
+        skip_flag() = true;
+        std::println("    [skip] {}", message);
+    }
+
     const std::vector<test_case>& all_tests()
     {
         return registry();
@@ -53,6 +65,7 @@ namespace tests
             }
 
             failure_counter() = 0;
+            skip_flag()      = false;
 
             try
             {
@@ -69,7 +82,12 @@ namespace tests
                 std::println("    [FAIL] unhandled unknown exception");
             }
 
-            return failure_counter();
+            if (failure_counter() > 0)
+            {
+                return 1;
+            }
+
+            return skip_flag() ? 2 : 0;
         }
 
         std::println("    [FAIL] unknown test: {}", name);

@@ -15,7 +15,7 @@ namespace
 
         if (!initializer.IsOk())
         {
-            tests::note("wxWidgets initialization failed, skipping");
+            tests::skip("wxWidgets initialization failed");
             return;
         }
 #ifdef _WIN32
@@ -26,7 +26,7 @@ namespace
 
         if (msgfmt_check != 0)
         {
-            tests::note("msgfmt not found, skipping");
+            tests::skip("msgfmt not found");
             return;
         }
 

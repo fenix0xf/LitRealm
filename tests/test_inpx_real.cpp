@@ -43,7 +43,7 @@ namespace
 
         if (it == collection.data.end())
         {
-            tests::note(std::format("cover test book {} not found, skipping", id));
+            tests::note(std::format("cover test book {} not found", id));
             return;
         }
 
@@ -65,11 +65,11 @@ namespace
 
     tests::test_adder inpx_real{"inpx.real", []
     {
-        const std::filesystem::path path{std::string{tests::real_inpx_path}};
+        const auto path = tests::real_inpx_path();
 
         if (!std::filesystem::exists(path))
         {
-            tests::note(std::format("real inpx not found, skipping: {}", path.string()));
+            tests::skip(std::format("real inpx not found: {}", path.string()));
             return;
         }
 
@@ -90,7 +90,7 @@ namespace
         tests::note(std::format("failed items: {}", collection->failed_items.size()));
         tests::note(std::format("source archives: {}", collection->source_archives.size()));
 
-        tests::expect(books >= 700000, "book count sanity check (>= 700000)");
+        tests::expect(books >= 710000, "book count stays close to the bundled collection (710567 books)");
         tests::expect(collection->failed_items.size() >= 6, "at least 6 failed items (empty titles)");
         tests::expect(collection->inpx_path == path, "inpx path is stored");
         tests::expect(!collection->collection_name.empty(), "collection name is stored");
@@ -241,11 +241,11 @@ namespace
 
     tests::test_adder inpx_real_cancel{"inpx.real.cancel", []
     {
-        const std::filesystem::path path{std::string{tests::real_inpx_path}};
+        const auto path = tests::real_inpx_path();
 
         if (!std::filesystem::exists(path))
         {
-            tests::note(std::format("real inpx not found, skipping: {}", path.string()));
+            tests::skip(std::format("real inpx not found: {}", path.string()));
             return;
         }
 
