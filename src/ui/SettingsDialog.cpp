@@ -70,7 +70,8 @@ namespace ui
 
         for (const auto& variable : litrealm::filename_variables())
         {
-            m_variablesList->Append(from_utf8(variable.name) + "  -  " + from_utf8(variable.description));
+            m_variablesList->Append(from_utf8(variable.name) + "  -  " +
+                                    wxGetTranslation(wxString::FromUTF8(variable.description.data(), variable.description.size())));
         }
 
         m_languageChoice->Append(_("System default"));

@@ -84,15 +84,16 @@ namespace litrealm
         }
 
         constexpr std::array<filename_variable, 9> variables{{
-            {"{author}", "First author: last, first, and middle name"},
-            {"{authors}", "All authors separated by a comma"},
-            {"{title}", "Book title"},
-            {"{series}", "Series name"},
-            {"{serno}", "Number in the series"},
-            {"{libid}", "Library book id (recommended for unique file names)"},
-            {"{year}", "Publication year"},
-            {"{lang}", "Language code"},
-            {"{genre}", "First genre code"},
+            // TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+            {"{author}", wxTRANSLATE("First author: last, first, and middle name")},
+            {"{authors}", wxTRANSLATE("All authors separated by a comma")},
+            {"{title}", wxTRANSLATE("Book title")},
+            {"{series}", wxTRANSLATE("Series name")},
+            {"{serno}", wxTRANSLATE("Number in the series")},
+            {"{libid}", wxTRANSLATE("Library book id (recommended for unique file names)")},
+            {"{year}", wxTRANSLATE("Publication year")},
+            {"{lang}", wxTRANSLATE("Language code")},
+            {"{genre}", wxTRANSLATE("First genre code")},
         }};
 
         bool is_known_variable(std::string_view name)
