@@ -9,12 +9,16 @@ pot="assets/i18n/litrealm.pot"
 case "${1:-help}" in
 pot)
     shopt -s nullglob
-    sources=(src/main.cpp src/ui/*.cpp src/ui/gen/*.cpp)
+    sources=(src/main.cpp src/ui/*.cpp src/ui/gen/*.cpp
+             src/books_common.hpp src/books_export.cpp
+             src/inpx/book_source.hpp src/inpx/inpx_loader.hpp src/inpx/zip_reader.hpp)
     mkdir -p "$(dirname "$pot")"
     xgettext \
         --language=C++ \
         --from-code=UTF-8 \
         --keyword=_ \
+        --keyword=wxPLURAL:1,2 \
+        --keyword=wxTRANSLATE \
         --add-comments=TRANSLATORS \
         --package-name=LitRealm \
         --package-version=0.1 \

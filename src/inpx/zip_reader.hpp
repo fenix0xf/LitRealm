@@ -2,6 +2,8 @@
 
 #include "pch.hpp"
 
+#include "books_common.hpp"
+
 namespace litrealm
 {
     class zip_reader
@@ -26,7 +28,9 @@ namespace litrealm
 
             if (ec)
             {
-                return std::unexpected{std::format("can not stat archive \"{}\": {}", path.string(), ec.message())};
+                return std::unexpected{to_utf8(wxString::Format(_("can not stat archive \"%s\": %s"),
+                                                                wxString::FromUTF8(path.string()),
+                                                                wxString::FromUTF8(ec.message())))};
             }
 
 #ifdef _WIN32
@@ -37,7 +41,8 @@ namespace litrealm
 
             if (!file)
             {
-                return std::unexpected{std::format("can not open archive \"{}\"", path.string())};
+                return std::unexpected{to_utf8(wxString::Format(_("can not open archive \"%s\""),
+                                                                wxString::FromUTF8(path.string())))};
             }
 
             if (!mz_zip_reader_init_cfile(&m_archive, file, static_cast<mz_uint64>(file_size), 0))
@@ -45,7 +50,9 @@ namespace litrealm
                 const auto error = last_error();
                 std::fclose(file);
                 std::memset(&m_archive, 0, sizeof(m_archive));
-                return std::unexpected{std::format("can not read archive \"{}\": {}", path.string(), error)};
+                return std::unexpected{to_utf8(wxString::Format(_("can not read archive \"%s\": %s"),
+                                                                wxString::FromUTF8(path.string()),
+                                                                wxString::FromUTF8(error)))};
             }
 
             m_file = file;
@@ -61,14 +68,15 @@ namespace litrealm
 
             if (bytes.empty())
             {
-                return std::unexpected{std::string{"archive is empty"}};
+                return std::unexpected{to_utf8(_("archive is empty"))};
             }
 
             if (!mz_zip_reader_init_mem(&m_archive, bytes.data(), bytes.size(), 0))
             {
                 const auto error = last_error();
                 std::memset(&m_archive, 0, sizeof(m_archive));
-                return std::unexpected{std::format("can not read archive from memory: {}", error)};
+                return std::unexpected{to_utf8(wxString::Format(_("can not read archive from memory: %s"),
+                                                                wxString::FromUTF8(error)))};
             }
 
             m_open = true;
@@ -99,7 +107,7 @@ namespace litrealm
         {
             if (!m_open)
             {
-                return std::unexpected{std::string{"archive is not open"}};
+                return std::unexpected{to_utf8(_("archive is not open"))};
             }
 
             const std::string member_name{name};
@@ -107,7 +115,8 @@ namespace litrealm
 
             if (index < 0)
             {
-                return std::unexpected{std::format("member not found: \"{}\"", name)};
+                return std::unexpected{to_utf8(wxString::Format(_("member not found: \"%s\""),
+                                                                wxString::FromUTF8(name.data(), name.size())))};
             }
 
             mz_zip_archive_file_stat stat{};
@@ -119,7 +128,8 @@ namespace litrealm
 
             if (stat.m_uncomp_size > std::numeric_limits<size_t>::max())
             {
-                return std::unexpected{std::format("member is too large: \"{}\"", name)};
+                return std::unexpected{to_utf8(wxString::Format(_("member is too large: \"%s\""),
+                                                                wxString::FromUTF8(name.data(), name.size())))};
             }
 
             std::vector<std::byte> data(static_cast<size_t>(stat.m_uncomp_size));

@@ -390,14 +390,14 @@ namespace litrealm
     {
         if (filename_template.empty())
         {
-            return std::unexpected{std::string{"filename template is empty"}};
+            return std::unexpected{to_utf8(_("filename template is empty"))};
         }
 
         for (size_t pos = 0; pos < filename_template.size(); ++pos)
         {
             if (filename_template[pos] == '}')
             {
-                return std::unexpected{std::string{"filename template has an unexpected '}'"}};
+                return std::unexpected{to_utf8(_("filename template has an unexpected '}'"))};
             }
 
             if (filename_template[pos] != '{')
@@ -409,14 +409,15 @@ namespace litrealm
 
             if (end == std::string_view::npos)
             {
-                return std::unexpected{std::string{"filename template has an unclosed variable"}};
+                return std::unexpected{to_utf8(_("filename template has an unclosed variable"))};
             }
 
             const auto name = filename_template.substr(pos, end - pos + 1);
 
             if (!is_known_variable(name))
             {
-                return std::unexpected{std::format("unknown filename variable: {}", name)};
+                return std::unexpected{to_utf8(wxString::Format(_("unknown filename variable: %s"),
+                                                                wxString::FromUTF8(name.data(), name.size())))};
             }
 
             pos = end;
@@ -485,7 +486,8 @@ namespace litrealm
 
         if (!std::filesystem::exists(output_dir, ec) || !std::filesystem::is_directory(output_dir, ec))
         {
-            return std::unexpected{std::format("output directory does not exist: \"{}\"", output_dir.string())};
+            return std::unexpected{to_utf8(wxString::Format(_("output directory does not exist: \"%s\""),
+                                                            wxString::FromUTF8(output_dir.string())))};
         }
 
         const auto archive_path = book_archive_path(collection, book);
@@ -497,7 +499,8 @@ namespace litrealm
 
         if (!std::filesystem::exists(*archive_path, ec))
         {
-            return std::unexpected{std::format("source archive does not exist: \"{}\"", archive_path->string())};
+            return std::unexpected{to_utf8(wxString::Format(_("source archive does not exist: \"%s\""),
+                                                            wxString::FromUTF8(archive_path->string())))};
         }
 
         const auto member = book_member_name(book);
@@ -529,7 +532,8 @@ namespace litrealm
 
         if (fd < 0)
         {
-            return std::unexpected{std::format("can not create file: \"{}\"", temp.string())};
+            return std::unexpected{to_utf8(wxString::Format(_("can not create file: \"%s\""),
+                                                            wxString::FromUTF8(temp.string())))};
         }
 
         const bool written = write_all(fd, *data);
@@ -538,7 +542,8 @@ namespace litrealm
         if (!written || !closed)
         {
             std::filesystem::remove(temp, ec);
-            return std::unexpected{std::format("can not write file: \"{}\"", temp.string())};
+            return std::unexpected{to_utf8(wxString::Format(_("can not write file: \"%s\""),
+                                                            wxString::FromUTF8(temp.string())))};
         }
 
         std::filesystem::rename(temp, target, ec);
@@ -568,9 +573,10 @@ namespace litrealm
             if (!backup_is_absent)
             {
                 std::filesystem::remove(temp, backup_ec);
-                return std::unexpected{std::format("can not replace file \"{}\": \"{}\" already exists or can not be checked",
-                                                   target.string(),
-                                                   backup.string())};
+                return std::unexpected{to_utf8(wxString::Format(
+                    _("can not replace file \"%s\": \"%s\" already exists or can not be checked"),
+                    wxString::FromUTF8(target.string()),
+                    wxString::FromUTF8(backup.string())))};
             }
 
             std::filesystem::rename(target, backup, backup_ec);
@@ -595,12 +601,12 @@ namespace litrealm
                         std::error_code cleanup_ec;
 
                         std::filesystem::remove(temp, cleanup_ec);
-                        return std::unexpected{std::format("can not replace file \"{}\": {}; restoring the previous file failed ({}), "
-                                                           "it is kept as \"{}\"",
-                                                           target.string(),
-                                                           ec.message(),
-                                                           restore_error,
-                                                           backup.string())};
+                        return std::unexpected{to_utf8(wxString::Format(
+                            _("can not replace file \"%s\": %s; restoring the previous file failed (%s), it is kept as \"%s\""),
+                            wxString::FromUTF8(target.string()),
+                            wxString::FromUTF8(ec.message()),
+                            wxString::FromUTF8(restore_error),
+                            wxString::FromUTF8(backup.string())))};
                     }
                 }
                 else if (std::filesystem::remove(backup, backup_ec); backup_ec)
@@ -614,7 +620,9 @@ namespace litrealm
         {
             const auto error = ec.message();
             std::filesystem::remove(temp, ec);
-            return std::unexpected{std::format("can not replace file \"{}\": {}", target.string(), error)};
+            return std::unexpected{to_utf8(wxString::Format(_("can not replace file \"%s\": %s"),
+                                                            wxString::FromUTF8(target.string()),
+                                                            wxString::FromUTF8(error)))};
         }
 
         return target;

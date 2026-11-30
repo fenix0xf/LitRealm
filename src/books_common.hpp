@@ -4,6 +4,12 @@
 
 namespace litrealm
 {
+    // Converts translated text back to the UTF-8 std::string used by the error results.
+    inline std::string to_utf8(const wxString& text)
+    {
+        return text.utf8_string();
+    }
+
     class u8trigram
     {
         // UTF8 codepoints

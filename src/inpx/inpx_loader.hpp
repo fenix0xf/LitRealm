@@ -15,8 +15,6 @@ namespace litrealm
 
         static constexpr auto DEFAULT_STRUCTURE_INFO =
             "AUTHOR;GENRE;TITLE;SERIES;SERNO;FILE;SIZE;LIBID;DEL;EXT;DATE;LANG;LIBRATE;KEYWORDS"sv;
-        static constexpr auto DEFAULT_COLLECTION_INFO = "Unknown collection info"sv;
-        static constexpr auto DEFAULT_VERSION_INFO    = "Unknown version info"sv;
 
         static constexpr auto INPX_FIELD_DELIMITER     = '\004';
         static constexpr auto INPX_ITEM_DELIMITER      = ':';
@@ -408,7 +406,7 @@ namespace litrealm
 
             if (!collection)
             {
-                return std::unexpected{std::string{"All thread workers failed to load"}};
+                return std::unexpected{to_utf8(_("All thread workers failed to load"))};
             }
 
             std::vector<book_item::book_id> duplicates;
@@ -461,12 +459,13 @@ namespace litrealm
 
             if (auto result = arc.load(path); !result)
             {
-                return std::unexpected{result.error().estring};
+                return std::unexpected{to_utf8(wxString::Format(_("Can not read the INPX archive: %s"),
+                                                                wxString::FromUTF8(result.error().estring)))};
             }
 
             std::string structure_info{DEFAULT_STRUCTURE_INFO};
-            std::string collection_info{DEFAULT_COLLECTION_INFO};
-            std::string version_info{DEFAULT_VERSION_INFO};
+            std::string collection_info = to_utf8(_("Unknown collection info"));
+            std::string version_info    = to_utf8(_("Unknown version info"));
 
             if (auto structure = arc.read(STRUCTURE_INFO))
             {
@@ -501,12 +500,13 @@ namespace litrealm
 
             if (!inp_namelist)
             {
-                return std::unexpected{inp_namelist.error().estring};
+                return std::unexpected{to_utf8(wxString::Format(_("Can not list the INPX archive contents: %s"),
+                                                                wxString::FromUTF8(inp_namelist.error().estring)))};
             }
 
             if (inp_namelist->empty())
             {
-                return std::unexpected{"Can not find inp files in inpx archive"};
+                return std::unexpected{to_utf8(_("Can not find inp files in inpx archive"))};
             }
 
             if (progress)
@@ -555,7 +555,7 @@ namespace litrealm
 
             if (workers.empty())
             {
-                return std::unexpected{"No data for thread workers"};
+                return std::unexpected{to_utf8(_("No data for thread workers"))};
             }
 
             if (workers.size() == 1)

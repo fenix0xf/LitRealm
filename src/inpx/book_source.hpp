@@ -11,7 +11,8 @@ namespace litrealm
     {
         if (book.source >= collection.source_archives.size())
         {
-            return std::unexpected{std::format("book {} has no source archive", book.unique_id)};
+            return std::unexpected{to_utf8(wxString::Format(_("book %u has no source archive"),
+                                                            static_cast<unsigned>(book.unique_id)))};
         }
 
         return collection.inpx_path.parent_path() / collection.source_archives[book.source];
@@ -39,7 +40,8 @@ namespace litrealm
 
         if (member.empty())
         {
-            return std::unexpected{std::format("book {} has no file name", book.unique_id)};
+            return std::unexpected{to_utf8(wxString::Format(_("book %u has no file name"),
+                                                            static_cast<unsigned>(book.unique_id)))};
         }
 
         return member;
