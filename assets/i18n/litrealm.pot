@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 01:13+0100\n"
+"POT-Creation-Date: 2026-11-30 01:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:14 src/ui/MainFrame.cpp:850
+#: src/ui/BookListCtrl.cpp:14 src/ui/MainFrame.cpp:856
 msgid "Series"
 msgstr ""
 
@@ -38,7 +38,7 @@ msgstr ""
 msgid "Lang"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:17 src/ui/MainFrame.cpp:912
+#: src/ui/BookListCtrl.cpp:17 src/ui/MainFrame.cpp:918
 msgid "Size"
 msgstr ""
 
@@ -64,202 +64,219 @@ msgstr ""
 msgid "%.1f MB"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:297 src/ui/MainFrame.cpp:302
+#: src/ui/MainFrame.cpp:65
+msgid "Open an INPX library"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:66
+msgid "Save the selected book"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:67
+msgid "Change the library, output folder and language settings"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:68 src/ui/gen/LitRealmFrames.cpp:43
+#: src/ui/gen/LitRealmFrames.cpp:194
+msgid "Show deleted books"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:303 src/ui/MainFrame.cpp:308
 msgid "Open a library to start"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:299
+#: src/ui/MainFrame.cpp:305
 msgid "LitRealm"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:300
+#: src/ui/MainFrame.cpp:306
 msgid "Open an INPX library to browse and search books."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:303
+#: src/ui/MainFrame.cpp:309
 msgid "No library loaded"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:318
+#: src/ui/MainFrame.cpp:324
 msgid "Open INPX library"
 msgstr ""
 
 #. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
 #. descriptions before each '|'.
-#: src/ui/MainFrame.cpp:323 src/ui/gen/LitRealmFrames.cpp:160
+#: src/ui/MainFrame.cpp:329 src/ui/gen/LitRealmFrames.cpp:160
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:343 src/ui/SettingsDialog.cpp:154
+#: src/ui/MainFrame.cpp:349 src/ui/SettingsDialog.cpp:154
 msgid "The selected INPX file does not exist."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:343
+#: src/ui/MainFrame.cpp:349
 msgid "Open library"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:364
+#: src/ui/MainFrame.cpp:370
 msgid "Loading library..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:414
+#: src/ui/MainFrame.cpp:420
 msgid "Preparing catalog..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:418
+#: src/ui/MainFrame.cpp:424
 #, c-format
 msgid "Loading %s/%s, %s book"
 msgid_plural "Loading %s/%s, %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:453 src/ui/MainFrame.cpp:454
+#: src/ui/MainFrame.cpp:459 src/ui/MainFrame.cpp:460
 msgid "Library load failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:486
+#: src/ui/MainFrame.cpp:492
 msgid "Library loaded"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:488
+#: src/ui/MainFrame.cpp:494
 msgid "Library"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:499 src/ui/MainFrame.cpp:700
+#: src/ui/MainFrame.cpp:505 src/ui/MainFrame.cpp:706
 #, c-format
 msgid "%s book"
 msgid_plural "%s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:552 src/ui/gen/LitRealmFrames.cpp:97
+#: src/ui/MainFrame.cpp:558 src/ui/gen/LitRealmFrames.cpp:97
 msgid "Type at least 3 characters in each word"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:554
+#: src/ui/MainFrame.cpp:560
 msgid "Type at least 3 characters in each word to search."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:607
+#: src/ui/MainFrame.cpp:613
 msgid "Searching..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:639 src/ui/MainFrame.cpp:640
+#: src/ui/MainFrame.cpp:645 src/ui/MainFrame.cpp:646
 msgid "Search failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:651
+#: src/ui/MainFrame.cpp:657
 msgid "No books found"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:652
+#: src/ui/MainFrame.cpp:658
 msgid "No books match the query."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:656
+#: src/ui/MainFrame.cpp:662
 #, c-format
 msgid "Found %s book"
 msgid_plural "Found %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:658
+#: src/ui/MainFrame.cpp:664
 #, c-format
 msgid "Search finished in %.0f ms"
 msgstr ""
 
 #. TRANSLATORS: %s is the number of books hidden by the deleted filter.
-#: src/ui/MainFrame.cpp:705
+#: src/ui/MainFrame.cpp:711
 #, c-format
 msgid " (%s hidden as deleted)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:813
+#: src/ui/MainFrame.cpp:819
 msgid "Select a book to see its details."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:864
+#: src/ui/MainFrame.cpp:870
 msgid "Genres"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:865
+#: src/ui/MainFrame.cpp:871
 msgid "Date"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:866
+#: src/ui/MainFrame.cpp:872
 msgid "Language"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:870
+#: src/ui/MainFrame.cpp:876
 msgid "Rating"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:885
+#: src/ui/MainFrame.cpp:891
 msgid "Keywords"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:905 src/ui/gen/LitRealmFrames.cpp:39
+#: src/ui/MainFrame.cpp:911 src/ui/gen/LitRealmFrames.cpp:39
 msgid "File"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:909
+#: src/ui/MainFrame.cpp:915
 msgid "Archive"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:913
+#: src/ui/MainFrame.cpp:919
 msgid "LibID"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:914
+#: src/ui/MainFrame.cpp:920
 msgid "Deleted"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:914
+#: src/ui/MainFrame.cpp:920
 msgid "Yes"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:914
+#: src/ui/MainFrame.cpp:920
 msgid "No"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:925
+#: src/ui/MainFrame.cpp:931
 msgid "Collection"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1047
+#: src/ui/MainFrame.cpp:1053
 msgid "Select output folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1087 src/ui/gen/LitRealmFrames.cpp:26
+#: src/ui/MainFrame.cpp:1093 src/ui/gen/LitRealmFrames.cpp:26
 #: src/ui/gen/LitRealmFrames.cpp:124
 msgid "Save book"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1088
+#: src/ui/MainFrame.cpp:1094
 msgid "Export failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1092
+#: src/ui/MainFrame.cpp:1098
 msgid "Saved:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1196
+#: src/ui/MainFrame.cpp:1202
 msgid "The language change takes effect after restart."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1196 src/ui/SettingsDialog.cpp:154
+#: src/ui/MainFrame.cpp:1202 src/ui/SettingsDialog.cpp:154
 #: src/ui/SettingsDialog.cpp:162 src/ui/SettingsDialog.cpp:175
 #: src/ui/SettingsDialog.cpp:181 src/ui/gen/LitRealmFrames.cpp:77
 msgid "Settings"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1219
+#: src/ui/MainFrame.cpp:1225
 msgid ""
 "LitRealm GUI alpha\n"
 "A fast INPX library browser."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1219
+#: src/ui/MainFrame.cpp:1225
 msgid "About LitRealm"
 msgstr ""
 
@@ -285,10 +302,6 @@ msgstr ""
 
 #: src/ui/gen/LitRealmFrames.cpp:36
 msgid "Exit"
-msgstr ""
-
-#: src/ui/gen/LitRealmFrames.cpp:43 src/ui/gen/LitRealmFrames.cpp:194
-msgid "Show deleted books"
 msgstr ""
 
 #: src/ui/gen/LitRealmFrames.cpp:49
