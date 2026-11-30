@@ -117,15 +117,18 @@ namespace ui
     {
         if (bytes < 1024)
         {
-            return wxString::Format("%u B", bytes);
+            // TRANSLATORS: %u is the file size; keep the unit short.
+            return wxString::Format(_("%u B"), bytes);
         }
 
         if (bytes < 1024 * 1024)
         {
-            return wxString::Format("%.1f KB", static_cast<double>(bytes) / 1024.0);
+            // TRANSLATORS: %.1f is the file size; keep the unit short.
+            return wxString::Format(_("%.1f KB"), static_cast<double>(bytes) / 1024.0);
         }
 
-        return wxString::Format("%.1f MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
+        // TRANSLATORS: %.1f is the file size; keep the unit short.
+        return wxString::Format(_("%.1f MB"), static_cast<double>(bytes) / (1024.0 * 1024.0));
     }
 
     wxString format_count(const size_t value)

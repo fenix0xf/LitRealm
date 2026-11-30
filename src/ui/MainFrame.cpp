@@ -318,6 +318,8 @@ namespace ui
                             _("Open INPX library"),
                             last_path.empty() ? wxString{} : wxFileName{last_path}.GetPath(),
                             wxEmptyString,
+                            // TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+                            // descriptions before each '|'.
                             _("INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"),
                             wxFD_OPEN | wxFD_FILE_MUST_EXIST};
 
@@ -413,8 +415,10 @@ namespace ui
         }
         else
         {
-            SetStatusText(_("Loading") + " " + format_count(done) + "/" + format_count(total) + ", " + format_count(books) + " "
-                              + _("books"),
+            SetStatusText(wxString::Format(wxPLURAL("Loading %s/%s, %s book", "Loading %s/%s, %s books", static_cast<int>(books)),
+                                           format_count(done),
+                                           format_count(total),
+                                           format_count(books)),
                           0);
         }
     }
@@ -492,7 +496,8 @@ namespace ui
             status += " " + from_utf8(m_library->version);
         }
 
-        status += " | " + format_count(m_catalog.size()) + " " + _("books");
+        status += " | " + wxString::Format(wxPLURAL("%s book", "%s books", static_cast<int>(m_catalog.size())),
+                                           format_count(m_catalog.size()));
         SetStatusText(status, 1);
 
         wxString title = "LitRealm";
@@ -648,8 +653,9 @@ namespace ui
         }
         else
         {
-            set_result_label(_("Found") + " " + format_count(count) + " " + _("books"));
-            SetStatusText(_("Search finished in") + " " + wxString::Format("%.0f ms", result->elapsed_ms), 0);
+            set_result_label(wxString::Format(wxPLURAL("Found %s book", "Found %s books", static_cast<int>(count)),
+                                              format_count(count)));
+            SetStatusText(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms), 0);
         }
     }
 
@@ -691,11 +697,12 @@ namespace ui
 
         std::println("Catalog filter: {} books visible of {}", shown, m_catalog.size());
 
-        wxString label = format_count(shown) + " " + _("books");
+        wxString label = wxString::Format(wxPLURAL("%s book", "%s books", static_cast<int>(shown)), format_count(shown));
 
         if (!m_show_deleted && m_catalog.size() > shown)
         {
-            label += " (" + format_count(m_catalog.size() - shown) + " " + _("deleted hidden") + ")";
+            // TRANSLATORS: %s is the number of books hidden by the deleted filter.
+            label += wxString::Format(_(" (%s hidden as deleted)"), format_count(m_catalog.size() - shown));
         }
 
         set_result_label(label);
@@ -1082,7 +1089,7 @@ namespace ui
             return;
         }
 
-        SetStatusText(_("Saved: ") + to_wx_string(*exported), 0);
+        SetStatusText(_("Saved:") + " " + to_wx_string(*exported), 0);
     }
 
     void MainFrame::on_show_deleted(wxCommandEvent& event)
