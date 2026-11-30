@@ -61,6 +61,12 @@ namespace ui
         const int status_widths[] = {-3, -1};
         m_statusBar->SetStatusWidths(2, status_widths);
 
+        // wxFormBuilder generates the toolbar tools with empty help strings, so they get no tooltips.
+        m_toolBar->SetToolShortHelp(wxID_OPEN, _("Open an INPX library"));
+        m_toolBar->SetToolShortHelp(wxID_SAVE, _("Save the selected book"));
+        m_toolBar->SetToolShortHelp(ID_SETTINGS, _("Change the library, output folder and language settings"));
+        m_toolBar->SetToolShortHelp(ID_SHOW_DELETED, _("Show deleted books"));
+
         m_list = new BookListCtrl(m_listPanel);
         auto* list_sizer = new wxBoxSizer(wxVERTICAL);
         list_sizer->Add(m_list, 1, wxEXPAND);
