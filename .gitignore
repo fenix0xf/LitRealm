@@ -1,3 +1,4 @@
-.idea/
+.*
+!.git*
 cmake-build-*/
 assets/i18n/**/*.mo
