@@ -22,6 +22,10 @@ namespace ui
         wxString OnGetItemText(long item, long column) const override;
         wxItemAttr* OnGetItemAttr(long item) const override;
 
+        void on_size(wxSizeEvent& event);
+        void update_column_widths();
+        void set_column_width(int column, int width);
+
         std::vector<const litrealm::book_item*> m_books;
         mutable wxItemAttr                      m_deletedAttr;
     };
