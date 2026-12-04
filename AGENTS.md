@@ -1,4 +1,3 @@
-# LitRealm: правила
+# LitRealm: rules
 
-- Работай напрямую в `master`; ветки не создавай.
-- Коммить и `git push` — только по явной просьбе.
+- Work directly on `master`; do not create branches.
