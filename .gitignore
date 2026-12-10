@@ -1,4 +1,5 @@
-.*
-!.git*
+.ai/
+.planning/
+.idea/
 cmake-build-*/
 assets/i18n/**/*.mo
