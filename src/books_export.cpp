@@ -28,20 +28,21 @@ namespace litrealm
         constexpr size_t max_filename_bytes      = 200;
 
         // Creates the file exclusively, so an existing path, a symlink or a hard link is never
-        // truncated or written through.
-        int create_exclusive(const std::filesystem::path& path)
+        // truncated or written through. On failure the platform error code goes to `error`.
+        int create_exclusive(const std::filesystem::path& path, int& error)
         {
 #ifdef _WIN32
             int fd = -1;
 
-            if (::_wsopen_s(&fd, path.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY | _O_NOINHERIT, _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0)
-            {
-                return -1;
-            }
+            error = ::_wsopen_s(&fd, path.c_str(), _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY | _O_NOINHERIT, _SH_DENYNO, _S_IREAD | _S_IWRITE);
+
+            return error == 0 ? fd : -1;
+#else
+            const int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+
+            error = fd < 0 ? errno : 0;
 
             return fd;
-#else
-            return ::open(path.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
 #endif
         }
 
@@ -183,7 +184,10 @@ namespace litrealm
             return {};
         }
 
-        std::expected<std::string, std::string> expand_template(const book_item& book, std::string_view filename_template)
+        // The caller validates the template first, so every '{' has a closing brace and the name is a
+        // known variable; an unclosed '{' would take the rest of the template as a name and expand to
+        // nothing, which validation already prevents.
+        std::string expand_template(const book_item& book, std::string_view filename_template)
         {
             std::string result;
             result.reserve(filename_template.size() + 64);
@@ -197,11 +201,6 @@ namespace litrealm
                 }
 
                 const auto end = filename_template.find('}', pos + 1);
-
-                if (end == std::string_view::npos)
-                {
-                    return std::unexpected{std::string{"filename template has an unclosed variable"}};
-                }
 
                 const auto name = filename_template.substr(pos, end - pos + 1);
                 result.append(variable_value(book, name));
@@ -440,25 +439,11 @@ namespace litrealm
         }
 
         const auto extension = normalize_extension(book.file.ext);
-        auto       expanded  = expand_template(book, filename_template);
-
-        if (!expanded)
-        {
-            return std::unexpected{expanded.error()};
-        }
-
-        auto stem = sanitize_stem(std::move(*expanded));
+        auto       stem      = sanitize_stem(expand_template(book, filename_template));
 
         if (stem.empty() && filename_template != default_filename_template)
         {
-            auto fallback = expand_template(book, default_filename_template);
-
-            if (!fallback)
-            {
-                return std::unexpected{fallback.error()};
-            }
-
-            stem = sanitize_stem(std::move(*fallback));
+            stem = sanitize_stem(expand_template(book, default_filename_template));
         }
 
         stem = finalize_stem(std::move(stem), book_index::codepoint_count(extension), extension.size());
@@ -529,12 +514,18 @@ namespace litrealm
         auto       temp   = target;
         temp += ".part";
 
-        const int fd = create_exclusive(temp);
+        int       error{};
+        const int fd = create_exclusive(temp, error);
 
         if (fd < 0)
         {
-            return std::unexpected{to_utf8(wxString::Format(_("can not create file: \"%s\""),
-                                                            wxString::FromUTF8(temp.string())))};
+            const wxString reason = error == EEXIST
+                                        ? _("the temporary file already exists")
+                                        : wxString::FromUTF8(std::error_code{error, std::generic_category()}.message());
+
+            return std::unexpected{to_utf8(wxString::Format(_("can not create file \"%s\": %s"),
+                                                            wxString::FromUTF8(temp.string()),
+                                                            reason))};
         }
 
         const bool written = write_all(fd, *data);

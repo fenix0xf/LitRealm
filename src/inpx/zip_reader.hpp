@@ -126,7 +126,7 @@ namespace litrealm
                 return std::unexpected{last_error()};
             }
 
-            if (stat.m_uncomp_size > std::numeric_limits<size_t>::max())
+            if (stat.m_uncomp_size > max_member_bytes)
             {
                 return std::unexpected{to_utf8(wxString::Format(_("member is too large: \"%s\""),
                                                                 wxString::FromUTF8(name.data(), name.size())))};
@@ -148,6 +148,10 @@ namespace litrealm
         }
 
     private:
+        // A member declaring more than this is treated as corrupt instead of allocating it; an FB2 book
+        // or an INPX .inp file is far below it.
+        static constexpr mz_uint64 max_member_bytes = 512ull * 1024 * 1024;
+
         std::string last_error()
         {
             const auto  code = mz_zip_get_last_error(&m_archive);

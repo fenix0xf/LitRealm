@@ -206,6 +206,8 @@ namespace
                     auto exported = litrealm::export_book(*collection, it->second, output_dir);
 
                     tests::expect(!exported.has_value(), "export must fail when the temporary file already exists");
+                    tests::expect(!exported && exported.error().find(".part") != std::string::npos,
+                                  "the error names the temporary file");
                     tests::expect(read_file(temp) == "keep", "the existing temporary file is left untouched");
                     tests::expect(!std::filesystem::exists(target, ec), "nothing is written over the target");
 
