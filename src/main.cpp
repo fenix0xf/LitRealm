@@ -120,7 +120,12 @@ public:
             const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
             const auto       assets_dir = ui::to_fs_path(executable.GetPath()) / "assets";
 
-            ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
+            const auto i18n = ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
+
+            if (!language.empty() && !i18n.app_catalog_loaded)
+            {
+                std::println("The translation catalog for \"{}\" did not load; the UI stays in English.", language.ToStdString());
+            }
 
             auto frame = new ui::MainFrame{};
             frame->Show();

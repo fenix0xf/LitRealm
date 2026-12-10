@@ -67,12 +67,16 @@ namespace ui
         void on_system_colour_changed(wxSysColourChangedEvent& event);
 
         void load_library(const std::filesystem::path& path);
+        void request_library(const std::filesystem::path& path);
+        void apply_pending_library();
+        void clear_library();
         void start_search();
         void apply_filter();
         void set_book_list(std::vector<const litrealm::book_item*> books);
         void set_result_label(const wxString& text);
         void remember_book(const litrealm::book_item& book);
         void set_placeholder();
+        void update_library_status();
         void show_short_query_hint();
         void save_view_settings();
         void update_details(const litrealm::book_item& book);
@@ -99,6 +103,9 @@ namespace ui
         std::unique_ptr<CoverService>  m_cover_service;
         std::jthread                   m_load_thread;
         litrealm::load_progress        m_load_progress;
+
+        // A library requested while a load runs; an engaged empty path means "clear the library".
+        std::optional<std::filesystem::path> m_pending_library_path;
 
         wxTimer m_search_timer;
         wxTimer m_load_timer;

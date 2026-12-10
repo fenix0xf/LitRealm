@@ -57,9 +57,14 @@ namespace ui
             m_inpxPicker->SetPath(current.inpx_path);
         }
 
-        if (!current.output_dir.empty() && std::filesystem::is_directory(to_fs_path(current.output_dir)))
+        if (!current.output_dir.empty())
         {
-            m_outputPicker->SetPath(current.output_dir);
+            std::error_code ec;
+
+            if (std::filesystem::is_directory(to_fs_path(current.output_dir), ec))
+            {
+                m_outputPicker->SetPath(current.output_dir);
+            }
         }
 
         m_showDeletedCheck->SetValue(current.show_deleted);
@@ -149,7 +154,10 @@ namespace ui
         // An empty path explicitly clears the library. An unchanged path is kept even when the file is
         // unreachable: the library may sit on a detached drive, and the other settings are still worth
         // saving. Only a newly typed path is checked.
-        if (!inpx_path.empty() && inpx_path != m_values.inpx_path && !std::filesystem::is_regular_file(to_fs_path(inpx_path)))
+        std::error_code inpx_ec;
+
+        if (!inpx_path.empty() && inpx_path != m_values.inpx_path
+            && !std::filesystem::is_regular_file(to_fs_path(inpx_path), inpx_ec))
         {
             wxMessageBox(_("The selected INPX file does not exist."), _("Settings"), wxOK | wxICON_ERROR, this);
             return;
@@ -157,7 +165,9 @@ namespace ui
 
         const wxString output_dir = m_outputPicker->GetPath();
 
-        if (!output_dir.empty() && !std::filesystem::is_directory(to_fs_path(output_dir)))
+        std::error_code output_ec;
+
+        if (!output_dir.empty() && !std::filesystem::is_directory(to_fs_path(output_dir), output_ec))
         {
             wxMessageBox(_("The selected output folder does not exist."), _("Settings"), wxOK | wxICON_ERROR, this);
             return;

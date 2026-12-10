@@ -22,7 +22,6 @@
 #include <compare>
 #include <fstream>
 #include <istream>
-#include <numbers>
 #include <ostream>
 #include <sstream>
 #include <utility>
@@ -38,7 +37,6 @@
 #include <string_view>
 #include <type_traits>
 #include <system_error>
-#include <unordered_set>
 #include <source_location>
 
 #include <wx/wx.h>

@@ -20,7 +20,6 @@
 #include <wx/settings.h>
 #include <wx/statbmp.h>
 #include <wx/stdpaths.h>
-#include <wx/thread.h>
 
 wxDEFINE_EVENT(EVT_LIBRARY_LOADED, wxThreadEvent);
 
@@ -55,7 +54,8 @@ namespace ui
         wxPersistentRegisterAndRestore(this, "MainFrame");
         wxPersistentRegisterAndRestore(m_splitter, "MainSplitter");
 
-        const wxIcon icon{"assets/LitRealm.ico", wxBITMAP_TYPE_ANY};
+        const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
+        const wxIcon     icon{to_wx_string(to_fs_path(executable.GetPath()) / "assets" / "LitRealm.ico"), wxBITMAP_TYPE_ANY};
         SetIcon(icon);
 
         const int status_widths[] = {-3, -1};
@@ -182,6 +182,10 @@ namespace ui
 
     MainFrame::~MainFrame()
     {
+        // The list keeps raw pointers into the collection, which is released before the child windows;
+        // drop them first so a late paint can not dereference freed books.
+        m_list->SetBooks({});
+
         // The library load can take seconds, so ask it to stop before waiting for the thread.
         m_load_progress.cancel.store(true, std::memory_order_relaxed);
 
@@ -207,7 +211,7 @@ namespace ui
 
     void MainFrame::open_library(const std::filesystem::path& path)
     {
-        load_library(path);
+        request_library(path);
     }
 
     void MainFrame::open_last_library()
@@ -222,9 +226,11 @@ namespace ui
 
         const auto path = to_fs_path(last_path);
 
-        if (std::filesystem::exists(path))
+        std::error_code ec;
+
+        if (std::filesystem::exists(path, ec))
         {
-            load_library(path);
+            request_library(path);
         }
     }
 
@@ -287,6 +293,8 @@ namespace ui
     {
         m_selected_book = nullptr;
         m_cover_timer.Stop();
+        m_searchCtrl->ChangeValue(wxEmptyString);
+        SetTitle("LitRealm");
 
         if (m_cover_service)
         {
@@ -302,8 +310,8 @@ namespace ui
 
         set_result_label(_("Open a library to start"));
 
-        set_details_html("<h2>" + _("LitRealm") + "</h2><p>" +
-                         _("Open an INPX library to browse and search books.") + "</p>");
+        set_details_html("<h2>" + html_escape(_("LitRealm")) + "</h2><p>" +
+                         html_escape(_("Open an INPX library to browse and search books.")) + "</p>");
 
         SetStatusText(_("Open a library to start"), 0);
         SetStatusText(_("No library loaded"), 1);
@@ -372,35 +380,150 @@ namespace ui
         m_load_timer.Start(100);
 
         auto absolute_path = std::filesystem::absolute(path, ec);
-        m_load_thread = std::jthread([this, path = ec ? path : std::move(absolute_path)]
+
+        try
         {
-            auto result  = std::make_shared<load_result>();
-            result->path = path;
-
-            try
+            m_load_thread = std::jthread([this, path = ec ? path : std::move(absolute_path)]
             {
-                litrealm::inpx_loader loader;
-                auto                  loaded = loader.load(path, &m_load_progress);
+                auto result  = std::make_shared<load_result>();
+                result->path = path;
 
-                if (!loaded)
+                try
                 {
-                    result->error = loaded.error();
+                    litrealm::inpx_loader loader;
+                    auto                  loaded = loader.load(path, &m_load_progress);
+
+                    if (!loaded)
+                    {
+                        result->error = loaded.error();
+                    }
+                    else
+                    {
+                        result->collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
+                        result->catalog    = make_sorted_catalog(*result->collection);
+                    }
                 }
-                else
+                catch (const std::exception& e)
                 {
-                    result->collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
-                    result->catalog    = make_sorted_catalog(*result->collection);
+                    result->error = e.what();
                 }
-            }
-            catch (const std::exception& e)
+
+                auto* event = new wxThreadEvent{EVT_LIBRARY_LOADED};
+                event->SetPayload(result);
+                wxQueueEvent(this, event);
+            });
+        }
+        catch (const std::exception& e)
+        {
+            // A thread that can not start leaves the frame in the loading state, so restore it here.
+            std::println("Can not start the library load thread: {}", e.what());
+
+            m_loading = false;
+            m_load_timer.Stop();
+            m_toolBar->EnableTool(wxID_OPEN, true);
+
+            if (auto* item = m_fileMenu->FindItem(wxID_OPEN))
             {
-                result->error = e.what();
+                item->Enable(true);
             }
 
-            auto* event = new wxThreadEvent{EVT_LIBRARY_LOADED};
-            event->SetPayload(result);
-            wxQueueEvent(this, event);
-        });
+            if (m_library)
+            {
+                m_searchCtrl->Enable(true);
+                m_list->Enable(true);
+                SetStatusText(_("Library loaded"), 0);
+                update_library_status();
+                apply_filter();
+            }
+            else
+            {
+                set_placeholder();
+            }
+
+            wxMessageBox(from_utf8(e.what()), _("Library load failed"), wxOK | wxICON_ERROR, this);
+        }
+    }
+
+    void MainFrame::request_library(const std::filesystem::path& path)
+    {
+        if (m_loading || m_load_thread.joinable())
+        {
+            // The running load owns the frame; apply the request when it finishes.
+            m_pending_library_path = path;
+            return;
+        }
+
+        if (path.empty())
+        {
+            clear_library();
+        }
+        else
+        {
+            load_library(path);
+        }
+    }
+
+    void MainFrame::apply_pending_library()
+    {
+        if (!m_pending_library_path)
+        {
+            return;
+        }
+
+        const auto path = std::move(*m_pending_library_path);
+        m_pending_library_path.reset();
+
+        if (path.empty())
+        {
+            clear_library();
+        }
+        else
+        {
+            load_library(path);
+        }
+    }
+
+    void MainFrame::clear_library()
+    {
+        m_search_service->cancel();
+        set_placeholder();
+        m_library.reset();
+        m_catalog.clear();
+        m_current_query.clear();
+
+        // A load that finishes after the request would write its own path; keep the cleared state.
+        wxConfigBase* config = wxConfigBase::Get();
+        config->Write("library/inpx_path", wxString{});
+        config->Flush();
+    }
+
+    void MainFrame::update_library_status()
+    {
+        wxString status = _("Library");
+        if (!m_library->collection_name.empty())
+        {
+            status = from_utf8(m_library->collection_name);
+        }
+
+        if (!m_library->version.empty())
+        {
+            status += " " + from_utf8(m_library->version);
+        }
+
+        status += " | " + wxString::Format(wxPLURAL("%s book", "%s books", static_cast<int>(m_catalog.size())),
+                                           format_count(m_catalog.size()));
+
+        if (!m_library->failed_items.empty())
+        {
+            // A failed worker or a bad line leaves the library incomplete; the count is the number of
+            // failed entries, not of books, because the books of a failed file are unknown.
+            const auto skipped = m_library->failed_items.size();
+            status += " | " +
+                      wxString::Format(wxPLURAL("%s item skipped", "%s items skipped", static_cast<int>(skipped)),
+                                       format_count(skipped));
+        }
+
+        SetStatusText(status, 1);
     }
 
     void MainFrame::on_load_timer(wxTimerEvent&)
@@ -450,6 +573,7 @@ namespace ui
 
         if (!result)
         {
+            apply_pending_library();
             return;
         }
 
@@ -470,6 +594,7 @@ namespace ui
                 set_placeholder();
             }
 
+            apply_pending_library();
             return;
         }
 
@@ -490,21 +615,7 @@ namespace ui
         m_list->Enable(true);
 
         SetStatusText(_("Library loaded"), 0);
-
-        wxString status = _("Library");
-        if (!m_library->collection_name.empty())
-        {
-            status = from_utf8(m_library->collection_name);
-        }
-
-        if (!m_library->version.empty())
-        {
-            status += " " + from_utf8(m_library->version);
-        }
-
-        status += " | " + wxString::Format(wxPLURAL("%s book", "%s books", static_cast<int>(m_catalog.size())),
-                                           format_count(m_catalog.size()));
-        SetStatusText(status, 1);
+        update_library_status();
 
         wxString title = "LitRealm";
         if (!m_library->collection_name.empty())
@@ -518,6 +629,7 @@ namespace ui
 
         apply_filter();
         m_searchCtrl->SetFocus();
+        apply_pending_library();
     }
 
     void MainFrame::on_search_text(wxCommandEvent&)
@@ -557,7 +669,7 @@ namespace ui
         m_list->SetBooks({});
         set_result_label(_("Type at least 3 characters in each word"));
 
-        set_details_html("<p>" + _("Type at least 3 characters in each word to search.") + "</p>");
+        set_details_html("<p>" + html_escape(_("Type at least 3 characters in each word to search.")) + "</p>");
     }
 
     void MainFrame::start_search()
@@ -644,6 +756,8 @@ namespace ui
             std::println("Search \"{}\" failed: {}", result->query, result->error);
             set_result_label(_("Search failed"));
             SetStatusText(_("Search failed") + ": " + from_utf8(result->error), 0);
+            // The list still shows the previous query; clear it so the label and the rows agree.
+            set_book_list({});
             return;
         }
 
@@ -655,7 +769,7 @@ namespace ui
         if (count == 0)
         {
             set_result_label(_("No books found"));
-            set_details_html("<p>" + _("No books match the query.") + "</p>");
+            set_details_html("<p>" + html_escape(_("No books match the query.")) + "</p>");
         }
         else
         {
@@ -816,7 +930,7 @@ namespace ui
         m_coverPanel->Layout();
         set_save_enabled(false);
 
-        set_details_html("<p>" + _("Select a book to see its details.") + "</p>");
+        set_details_html("<p>" + html_escape(_("Select a book to see its details.")) + "</p>");
     }
 
     void MainFrame::update_details(const litrealm::book_item& book)
@@ -1042,9 +1156,10 @@ namespace ui
 
         if (!directory.empty())
         {
-            const auto path = to_fs_path(directory);
+            const auto      path = to_fs_path(directory);
+            std::error_code ec;
 
-            if (std::filesystem::is_directory(path))
+            if (std::filesystem::is_directory(path, ec))
             {
                 return path;
             }
@@ -1202,12 +1317,9 @@ namespace ui
             wxMessageBox(_("The language change takes effect after restart."), _("Settings"), wxOK | wxICON_INFORMATION, this);
         }
 
-        if (inpx_changed || !m_library)
+        if (inpx_changed || (!m_library && !m_loading))
         {
-            if (!values.inpx_path.empty())
-            {
-                load_library(to_fs_path(values.inpx_path));
-            }
+            request_library(to_fs_path(values.inpx_path));
         }
         else
         {

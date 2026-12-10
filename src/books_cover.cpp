@@ -351,12 +351,12 @@ namespace litrealm
         {
             if (binary.content.empty())
             {
-                return std::unexpected{std::string{"cover image is empty"}};
+                return std::unexpected{to_utf8(_("cover image is empty"))};
             }
 
             if (binary.content.size() > max_encoded_bytes || wxBase64DecodedSize(binary.content.size()) > max_cover_bytes)
             {
-                return std::unexpected{std::string{"cover image is too large"}};
+                return std::unexpected{to_utf8(_("cover image is too large"))};
             }
 
             const wxMemoryBuffer buffer =
@@ -364,7 +364,7 @@ namespace litrealm
 
             if (buffer.IsEmpty())
             {
-                return std::unexpected{std::string{"can not decode cover image"}};
+                return std::unexpected{to_utf8(_("can not decode cover image"))};
             }
 
             std::vector<std::byte> result(buffer.GetDataLen());
@@ -398,14 +398,14 @@ namespace litrealm
                 }
             }
 
-            return std::unexpected{std::string{"archive has no fb2 member"}};
+            return std::unexpected{to_utf8(_("archive has no fb2 member"))};
         }
 
         std::expected<std::vector<std::byte>, std::string> extract_from_fb2(std::string_view data)
         {
             if (data.empty())
             {
-                return std::unexpected{std::string{"FB2 is empty"}};
+                return std::unexpected{to_utf8(_("FB2 is empty"))};
             }
 
             const auto binaries = find_binaries(data);

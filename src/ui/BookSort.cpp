@@ -44,9 +44,9 @@ namespace ui
 
         std::vector<sort_entry> entries(books.size());
 
-        // Normalizing every book is the expensive half, so spread it over the hardware threads.
-        const size_t      thread_count = std::max<size_t>(1, std::min(books.size(), static_cast<size_t>(std::thread::hardware_concurrency())));
-        tf::Executor      executor{thread_count};
+        // One executor for the process: sort_books runs for every debounced search, and creating the
+        // worker threads again on each call costs more than the small sorts they run.
+        static tf::Executor executor{std::max<size_t>(1, static_cast<size_t>(std::thread::hardware_concurrency()))};
         tf::Taskflow      taskflow;
 
         taskflow.for_each_index(size_t{0}, books.size(), size_t{1}, [&books, &entries](const size_t index)

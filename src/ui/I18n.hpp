@@ -12,9 +12,7 @@ namespace ui
 
     struct i18n_result
     {
-        bool        app_catalog_loaded{};
-        bool        std_catalog_loaded{};
-        std::string language;
+        bool app_catalog_loaded{};
     };
 
     i18n_result init_i18n(const i18n_options& options);

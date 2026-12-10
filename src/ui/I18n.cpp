@@ -49,8 +49,7 @@ namespace ui
             translations->SetLanguage(language);
         }
 
-        result.language           = language.ToStdString();
-        result.std_catalog_loaded = translations->AddStdCatalog();
+        translations->AddStdCatalog();
         result.app_catalog_loaded = translations->AddCatalog("litrealm");
 
         return result;
