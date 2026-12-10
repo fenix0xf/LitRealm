@@ -254,7 +254,7 @@ namespace litrealm
                     break;
                 case inpx_field::libid:
                     libid_seen  = true;
-                    libid_valid = std::from_chars(value.data(), value.data() + value.size(), item.unique_id).ec == std::errc{};
+                    libid_valid = detail::parse_u32(value, item.unique_id);
                     break;
                 case inpx_field::del:
                     item.is_deleted = value.size() == 1 && value[0] == '1';
@@ -272,9 +272,7 @@ namespace litrealm
                 {
                     uint32_t rate{};
 
-                    item.rate = std::from_chars(value.data(), value.data() + value.size(), rate).ec == std::errc{}
-                                    ? static_cast<int32_t>(rate)
-                                    : -1;
+                    item.rate = detail::parse_u32(value, rate) && rate <= 5 ? static_cast<int32_t>(rate) : -1;
                     break;
                 }
                 case inpx_field::keywords:
@@ -388,12 +386,14 @@ namespace litrealm
         {
             book_collection* collection{};
             size_t           max_size{};
+            std::vector<std::string> worker_errors;
 
             for (auto& worker : workers)
             {
                 if (!worker.result)
                 {
                     std::println("{}: load error \"{}\"", worker.worker_name, worker.result.error());
+                    worker_errors.emplace_back(std::format("{}: {}", worker.worker_name, worker.result.error()));
                     continue;
                 }
 
@@ -430,6 +430,10 @@ namespace litrealm
                 collection->index.append(worker.result->index);
                 collection->failed_items.append_range(worker.result->failed_items);
             }
+
+            // A failed worker leaves a partial library; keep its reason next to the per-line failures so
+            // the caller can report that the load is incomplete.
+            collection->failed_items.append_range(worker_errors);
 
             if (!duplicates.empty())
             {
@@ -476,7 +480,16 @@ namespace litrealm
                 std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error().estring);
             }
 
-            const std::vector<inpx_field> structure_fields = parse_structure(structure_info);
+            std::vector<inpx_field> structure_fields = parse_structure(structure_info);
+
+            // An empty structure.info, or one without the AUTHOR column, parses no book at all; fall back
+            // to the default structure instead of loading an empty library.
+            if (std::ranges::find(structure_fields, inpx_field::author) == structure_fields.end())
+            {
+                std::println("{} has no AUTHOR column; the default structure will be used.", STRUCTURE_INFO);
+                structure_info   = DEFAULT_STRUCTURE_INFO;
+                structure_fields = parse_structure(structure_info);
+            }
 
             if (auto collection = arc.read(COLLECTION_INFO))
             {

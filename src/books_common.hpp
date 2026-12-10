@@ -12,28 +12,18 @@ namespace litrealm
 
     class u8trigram
     {
-        // UTF8 codepoints
-        union
-        {
-            uint64_t m_u64;
+        // Three 21-bit codepoints in one 64-bit word: [20..0], [41..21], [62..42].
+        static constexpr uint64_t codepoint_mask = (uint64_t{1} << 21) - 1;
 
-            struct
-            {
-                uint64_t m_codepoint0 : 21; // bits [20..0]
-                uint64_t m_codepoint1 : 21; // bits [41..21]
-                uint64_t m_codepoint2 : 21; // bits [62..42]
-                uint64_t m_unused     : 1;  // bits [63..63]
-            };
-        };
+        uint64_t m_u64{};
 
     public:
         static constexpr size_t size = 3;
 
         explicit u8trigram(const std::array<char32_t, size>& data) :
-                                                                   m_codepoint0{data[0]}
-                                                                 , m_codepoint1{data[1]}
-                                                                 , m_codepoint2{data[2]}
-                                                                 , m_unused{} {}
+            m_u64{(uint64_t{data[0]} & codepoint_mask) | ((uint64_t{data[1]} & codepoint_mask) << 21)
+                  | ((uint64_t{data[2]} & codepoint_mask) << 42)}
+        {}
 
         [[nodiscard]] uint64_t u64() const
         {
@@ -42,17 +32,17 @@ namespace litrealm
 
         [[nodiscard]] char32_t cp0() const
         {
-            return m_codepoint0;
+            return static_cast<char32_t>(m_u64 & codepoint_mask);
         }
 
         [[nodiscard]] char32_t cp1() const
         {
-            return m_codepoint1;
+            return static_cast<char32_t>((m_u64 >> 21) & codepoint_mask);
         }
 
         [[nodiscard]] char32_t cp2() const
         {
-            return m_codepoint2;
+            return static_cast<char32_t>((m_u64 >> 42) & codepoint_mask);
         }
 
         bool operator==(const u8trigram& rhs) const
@@ -82,6 +72,22 @@ namespace litrealm
         enum class parse_iso_date_error { invalid_format, invalid_date };
 
         std::expected<std::chrono::sys_days, parse_iso_date_error> parse_iso_date_fast(std::string_view s) noexcept;
+
+        // Parses the whole view as a decimal unsigned number; a partial match such as "123abc" is not a match.
+        // The value is written only on a full match, so a caller that ignores the result keeps its zero.
+        inline bool parse_u32(const std::string_view text, uint32_t& value) noexcept
+        {
+            uint32_t   parsed{};
+            const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+
+            if (result.ec != std::errc{} || result.ptr != text.data() + text.size())
+            {
+                return false;
+            }
+
+            value = parsed;
+            return true;
+        }
     }
 
     struct book_author
@@ -112,11 +118,10 @@ namespace litrealm
     {
         book_series() = default;
 
-        explicit book_series(std::string_view bs_name, std::string_view bs_num_in_series) :
-                                                                                          name{bs_name}
+        explicit book_series(std::string_view bs_name, std::string_view bs_num_in_series) : name{bs_name}
         {
-            // no error checking
-            std::from_chars(bs_num_in_series.data(), bs_num_in_series.data() + bs_num_in_series.size(), num_in_series);
+            // A value that is not a whole number leaves the number at zero.
+            detail::parse_u32(bs_num_in_series, num_in_series);
         }
 
         std::string name;
@@ -131,8 +136,8 @@ namespace litrealm
             name{bf_name}
           , ext{bf_ext}
         {
-            // no error checking
-            std::from_chars(bf_size.data(), bf_size.data() + bf_size.size(), size);
+            // A value that is not a whole number leaves the size at zero.
+            detail::parse_u32(bf_size, size);
         }
 
         std::string name;
@@ -182,7 +187,7 @@ namespace litrealm
         int32_t                  rate{-1}; // [0..5], (-1) - invalid
         std::vector<std::string> keywords;
 
-        bool rindex_text(std::string& out) const
+        void rindex_text(std::string& out) const
         {
             out.clear();
 
@@ -209,36 +214,6 @@ namespace litrealm
                 out.append(keyword);
                 out.append(" ");
             }
-
-            return !out.empty();
-        }
-
-        [[nodiscard]] size_t weight() const
-        {
-            size_t weight{};
-
-            for (const auto& author : authors)
-            {
-                weight += author.last_name.size() + author.first_name.size() + author.middle_name.size();
-            }
-
-            for (const auto& genre : genres)
-            {
-                weight += genre.size();
-            }
-
-            weight += title.size();
-            weight += series.name.size();
-            weight += file.name.size() + file.ext.size() + file.size ? 1 : 0;
-            weight += lang.size();
-            weight += rate >= 0 ? 1 : 0;
-
-            for (const auto& keyword : keywords)
-            {
-                weight += keyword.size();
-            }
-
-            return weight;
         }
     };
 
@@ -418,12 +393,9 @@ namespace litrealm
             return tokens;
         }
 
-        bool add(const book_item& book)
+        void add(const book_item& book)
         {
-            if (!book.rindex_text(m_buffer)) [[unlikely]]
-            {
-                return false;
-            }
+            book.rindex_text(m_buffer);
 
             std::array<char32_t, 3> cpw{space, space, space};
 
@@ -457,8 +429,6 @@ namespace litrealm
                     m_trigram_rindex[u8trigram{cpw}].add(book.unique_id);
                 }
             }
-
-            return true;
         }
 
         using book_ids = std::vector<book_item::book_id>;
@@ -666,11 +636,7 @@ namespace litrealm
             }
 
             // use book by const reference
-            if (!index.add(it->second)) [[unlikely]]
-            {
-                data.erase(it);
-                return std::unexpected{std::format("Can't create search index for book id: \"{}\"", unique_id)};
-            }
+            index.add(it->second);
 
             return {};
         }

@@ -33,15 +33,20 @@ namespace
 
         tests::expect(one == two, "equal trigrams compare equal");
         tests::expect(one.u64() == two.u64(), "equal trigrams share the packed value");
+
+        litrealm::u8trigram edges{std::array<char32_t, 3>{0, 0x10FFFF, 0x41}};
+
+        tests::expect(edges.cp0() == 0 && edges.cp1() == 0x10FFFF && edges.cp2() == 0x41,
+                      "codepoints at the 21-bit boundaries roundtrip");
     }};
 
     tests::test_adder trigram_no_false_negative{"trigram.no_false_negative", []
     {
         litrealm::book_index index;
 
-        tests::expect(index.add(make_book(1, "abcdef")), "add abcdef");
-        tests::expect(index.add(make_book(2, "Стругацкий")), "add Стругацкий");
-        tests::expect(index.add(make_book(3, "xyz")), "add xyz");
+        index.add(make_book(1, "abcdef"));
+        index.add(make_book(2, "Стругацкий"));
+        index.add(make_book(3, "xyz"));
 
         tests::expect(contains(index.search("bcd"), 1), "bcd must find book 1");
         tests::expect(contains(index.search("cde"), 1), "cde must find book 1");
@@ -54,7 +59,7 @@ namespace
     {
         litrealm::book_index index;
 
-        tests::expect(index.add(make_book(1, "Стругацкий")), "add");
+        index.add(make_book(1, "Стругацкий"));
 
         tests::expect(contains(index.search("СТРУГАЦКИЙ"), 1), "uppercase query must find book");
         tests::expect(contains(index.search("стругацкий"), 1), "lowercase query must find book");
@@ -64,7 +69,7 @@ namespace
     {
         litrealm::book_index index;
 
-        tests::expect(index.add(make_book(1, "abcdef")), "add");
+        index.add(make_book(1, "abcdef"));
 
         tests::expect(index.search("ab").empty(), "2-byte query returns empty");
         tests::expect(index.search("").empty(), "empty query returns empty");
@@ -74,8 +79,8 @@ namespace
     {
         litrealm::book_index index;
 
-        tests::expect(index.add(make_book(1, "abcdef")), "add abcdef");
-        tests::expect(index.add(make_book(2, "abcxxxdef")), "add abcxxxdef");
+        index.add(make_book(1, "abcdef"));
+        index.add(make_book(2, "abcxxxdef"));
 
         const auto ids = index.search("abcdef");
 

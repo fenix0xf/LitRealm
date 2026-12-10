@@ -124,7 +124,9 @@ namespace
 
         for (const auto& entry : collection->data)
         {
-            if (!entry.second.rindex_text(buffer) || litrealm::book_index::normalize(buffer).find(normalized_query) == std::string::npos)
+            entry.second.rindex_text(buffer);
+
+            if (litrealm::book_index::normalize(buffer).find(normalized_query) == std::string::npos)
             {
                 continue;
             }
@@ -168,10 +170,7 @@ namespace
 
         for (const auto& entry : collection->data)
         {
-            if (!entry.second.rindex_text(buffer))
-            {
-                continue;
-            }
+            entry.second.rindex_text(buffer);
 
             const std::string normalized_text = litrealm::book_index::normalize(buffer);
 

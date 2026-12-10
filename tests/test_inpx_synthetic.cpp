@@ -450,4 +450,240 @@ namespace
 
         std::filesystem::remove(path);
     }};
+
+    tests::test_adder inpx_structure_empty{"inpx.structure_empty", []
+    {
+        const auto path = tests::write_temp_inpx("structure_empty.inpx",
+        {
+            {"structure.info", ""},
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1017", "Empty structure")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.contains(1017), "an empty structure.info falls back to the default structure");
+            tests::expect(collection->failed_items.empty(), "no failed items");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_structure_bom{"inpx.structure_bom", []
+    {
+        const auto path = tests::write_temp_inpx("structure_bom.inpx",
+        {
+            {"structure.info", "\xEF\xBB\xBF"},
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1023", "BOM structure")) + "\n"},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            tests::expect(collection->data.contains(1023), "a structure.info without AUTHOR falls back to the default structure");
+        }
+
+        std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_numeric_fields{"inpx.numeric_fields", []
+    {
+        // A LIBID with trailing garbage is not a number.
+        {
+            const auto path = tests::write_temp_inpx("numeric_libid.inpx",
+            {
+                {"a.inp", tests::make_inp_line(tests::make_default_fields("123abc", "Bad libid")) + "\n"},
+            });
+
+            litrealm::inpx_loader loader;
+            auto                  collection = loader.load(path);
+
+            tests::expect(collection.has_value(), "load must succeed");
+
+            if (collection)
+            {
+                tests::expect(collection->data.empty(), "a partial LIBID is not accepted");
+                tests::expect(collection->failed_items.size() == 1, "the line is reported as a failed item");
+            }
+
+            std::filesystem::remove(path);
+        }
+
+        // SIZE and SERNO accept only whole numbers; LIBRATE is limited to 0..5.
+        {
+            auto fields  = tests::make_default_fields("1018", "Numbers");
+            fields[4]    = "28.6";   // SERNO
+            fields[6]    = "123abc"; // SIZE
+            fields[12]   = "6";      // LIBRATE
+
+            const auto path = tests::write_temp_inpx("numeric_fields.inpx",
+            {
+                {"a.inp", tests::make_inp_line(fields) + "\n"},
+            });
+
+            litrealm::inpx_loader loader;
+            auto                  collection = loader.load(path);
+
+            tests::expect(collection.has_value(), "load must succeed");
+
+            if (collection)
+            {
+                const auto it = collection->data.find(1018);
+
+                tests::expect(it != collection->data.end(), "book 1018 present");
+
+                if (it != collection->data.end())
+                {
+                    tests::expect(it->second.series.num_in_series == 0, "a partial series number is not accepted");
+                    tests::expect(it->second.file.size == 0, "a partial size is not accepted");
+                    tests::expect(it->second.rate == -1, "a rate above 5 is rejected");
+                }
+            }
+
+            std::filesystem::remove(path);
+        }
+
+        // A rate above INT32_MAX must not wrap into a valid value.
+        {
+            auto fields = tests::make_default_fields("1019", "Wrapped rate");
+            fields[12]  = "4294967295";
+
+            const auto path = tests::write_temp_inpx("numeric_rate.inpx",
+            {
+                {"a.inp", tests::make_inp_line(fields) + "\n"},
+            });
+
+            litrealm::inpx_loader loader;
+            auto                  collection = loader.load(path);
+
+            tests::expect(collection.has_value(), "load must succeed");
+
+            if (collection)
+            {
+                const auto it = collection->data.find(1019);
+
+                tests::expect(it != collection->data.end(), "book 1019 present");
+                tests::expect(it != collection->data.end() && it->second.rate == -1, "a huge rate is invalid, not wrapped");
+            }
+
+            std::filesystem::remove(path);
+        }
+
+        // Whole numbers are still accepted.
+        {
+            auto fields = tests::make_default_fields("1022", "Valid numbers");
+            fields[4]   = "2";
+            fields[6]   = "42";
+            fields[12]  = "5";
+
+            const auto path = tests::write_temp_inpx("numeric_valid.inpx",
+            {
+                {"a.inp", tests::make_inp_line(fields) + "\n"},
+            });
+
+            litrealm::inpx_loader loader;
+            auto                  collection = loader.load(path);
+
+            tests::expect(collection.has_value(), "load must succeed");
+
+            if (collection)
+            {
+                const auto it = collection->data.find(1022);
+
+                tests::expect(it != collection->data.end(), "book 1022 present");
+
+                if (it != collection->data.end())
+                {
+                    tests::expect(it->second.series.num_in_series == 2, "a whole series number is accepted");
+                    tests::expect(it->second.file.size == 42, "a whole size is accepted");
+                    tests::expect(it->second.rate == 5, "rate 5 is accepted");
+                }
+            }
+
+            std::filesystem::remove(path);
+        }
+    }};
+
+    // Flips one byte of a member's data, so reading that member fails its CRC check.
+    void corrupt_member_data(const std::filesystem::path& archive_path, const std::string_view member)
+    {
+        mzip::zip_file zip;
+        const auto     loaded = zip.load(archive_path);
+        tests::expect(loaded.has_value(), "reload the archive for corruption");
+
+        if (!loaded)
+        {
+            return;
+        }
+
+        const auto info = zip.getinfo(member);
+        tests::expect(info.has_value(), "member info for corruption");
+
+        if (!info)
+        {
+            return;
+        }
+
+        std::fstream stream{archive_path, std::ios::in | std::ios::out | std::ios::binary};
+        tests::expect(stream.is_open(), "open the archive for corruption");
+
+        if (!stream.is_open())
+        {
+            return;
+        }
+
+        std::array<unsigned char, 30> header{};
+        stream.seekg(static_cast<std::streamoff>(info->header_offset));
+        stream.read(reinterpret_cast<char*>(header.data()), static_cast<std::streamsize>(header.size()));
+
+        const auto name_len    = static_cast<std::streamoff>(header[26] | (header[27] << 8));
+        const auto extra_len   = static_cast<std::streamoff>(header[28] | (header[29] << 8));
+        const auto data_offset = static_cast<std::streamoff>(info->header_offset) + 30 + name_len + extra_len;
+
+        char byte{};
+        stream.seekg(data_offset);
+        stream.read(&byte, 1);
+        byte ^= static_cast<char>(0xFF);
+        stream.seekp(data_offset);
+        stream.write(&byte, 1);
+        stream.close();
+    }
+
+    tests::test_adder inpx_partial_worker_failure{"inpx.partial_worker_failure", []
+    {
+        if (std::thread::hardware_concurrency() < 2)
+        {
+            tests::skip("needs at least two load workers");
+            return;
+        }
+
+        const auto path = tests::write_temp_inpx("partial_worker.inpx",
+        {
+            {"a.inp", tests::make_inp_line(tests::make_default_fields("1020", "Survivor")) + "\n"},
+            {"b.inp", tests::make_inp_line(tests::make_default_fields("1021", "Corrupted")) + "\n"},
+        });
+
+        corrupt_member_data(path, "b.inp");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "a partial load still succeeds");
+
+        if (collection)
+        {
+            tests::expect(collection->data.contains(1020), "the intact file is loaded");
+            tests::expect(!collection->failed_items.empty(), "the failed worker is reported in failed_items");
+        }
+
+        std::filesystem::remove(path);
+    }};
 }
