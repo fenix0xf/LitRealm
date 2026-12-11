@@ -13,7 +13,37 @@ namespace ui
             return {};
         }
 
-        return wxString::FromUTF8(text.data(), text.size());
+        wxString result = wxString::FromUTF8(text.data(), text.size());
+
+        if (!result.empty())
+        {
+            return result;
+        }
+
+        // Lossy fallback: replace invalid UTF-8 bytes with U+FFFD so malformed metadata still renders.
+        std::string sanitized;
+        sanitized.reserve(text.size() + 8);
+
+        auto       u8data = reinterpret_cast<const utf8proc_uint8_t*>(text.data());
+        const auto size   = static_cast<utf8proc_ssize_t>(text.size());
+
+        for (utf8proc_ssize_t pos = 0; pos < size;)
+        {
+            utf8proc_int32_t codepoint{-1};
+            const auto       step = utf8proc_iterate(u8data + pos, size - pos, &codepoint);
+
+            if (step <= 0 || codepoint < 0)
+            {
+                sanitized.append("\xEF\xBF\xBD");
+                ++pos;
+                continue;
+            }
+
+            sanitized.append(text.data() + pos, static_cast<size_t>(step));
+            pos += step;
+        }
+
+        return wxString::FromUTF8(sanitized.data(), sanitized.size());
     }
 
     std::filesystem::path to_fs_path(const wxString& text)
@@ -133,7 +163,7 @@ namespace ui
 
     wxString format_count(const size_t value)
     {
-        return wxNumberFormatter::ToString(static_cast<long>(value));
+        return wxNumberFormatter::ToString(static_cast<wxLongLong_t>(value));
     }
 
     wxString html_escape(const wxString& text)

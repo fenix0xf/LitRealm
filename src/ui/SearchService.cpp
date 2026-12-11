@@ -59,6 +59,7 @@ namespace ui
             m_stop = true;
             m_generation.fetch_add(1);
             m_cancel.store(true);
+            m_pending.reset();
             m_condition.notify_all();
         }
 
@@ -117,7 +118,7 @@ namespace ui
                     books.push_back(&book.get());
                 }
 
-                sort_books(books);
+                sort_books(books, &m_cancel);
 
                 if (m_cancel.load() || current.generation != m_generation.load())
                 {
@@ -131,9 +132,12 @@ namespace ui
                 result->elapsed_ms =
                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
 
-                auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
-                event->SetPayload(result);
-                wxQueueEvent(m_sink, event);
+                if (m_sink)
+                {
+                    auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
+                    event->SetPayload(result);
+                    wxQueueEvent(m_sink, event);
+                }
             }
             catch (const std::exception& e)
             {
@@ -143,9 +147,26 @@ namespace ui
                 result->query      = current.query;
                 result->error      = e.what();
 
-                auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
-                event->SetPayload(result);
-                wxQueueEvent(m_sink, event);
+                if (m_sink)
+                {
+                    auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
+                    event->SetPayload(result);
+                    wxQueueEvent(m_sink, event);
+                }
+            }
+            catch (...)
+            {
+                auto result        = std::make_shared<search_result>();
+                result->generation = current.generation;
+                result->query      = current.query;
+                result->error      = "unknown search error";
+
+                if (m_sink)
+                {
+                    auto* event = new wxThreadEvent{EVT_SEARCH_RESULTS};
+                    event->SetPayload(result);
+                    wxQueueEvent(m_sink, event);
+                }
             }
         }
     }

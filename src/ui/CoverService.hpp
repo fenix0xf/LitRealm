@@ -44,12 +44,12 @@ namespace ui
 
         void run();
 
-        wxEvtHandler*               m_sink;
-        std::jthread                m_thread;
-        mutable std::mutex          m_mutex;
-        std::condition_variable_any m_condition;
-        std::optional<cover_request>      m_pending;
-        std::atomic<uint64_t>       m_generation{};
-        bool                        m_stop{};
+        wxEvtHandler*                m_sink;
+        mutable std::mutex           m_mutex;
+        std::condition_variable_any  m_condition;
+        std::optional<cover_request> m_pending;
+        std::atomic<uint64_t>        m_generation{};
+        bool                         m_stop{};
+        std::jthread                 m_thread;
     };
 }

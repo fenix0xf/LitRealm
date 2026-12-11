@@ -132,5 +132,8 @@ namespace
         tests::expect(ui::html_escape(R"(<a href="x">'&'</a>)") == "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;",
                       "markup characters are escaped");
         tests::expect(ui::from_utf8("Привет") == wxString::FromUTF8("Привет"), "UTF-8 text survives the conversion");
+        const wxString lossy = ui::from_utf8("Иван\xFF Книга");
+        tests::expect(!lossy.empty() && lossy.Contains(wxString::FromUTF8("Книга")),
+                      "invalid UTF-8 byte falls back to lossy decoding instead of empty string");
     }};
 }

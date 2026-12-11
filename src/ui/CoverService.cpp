@@ -103,15 +103,22 @@ namespace ui
             {
                 result->error = e.what();
             }
+            catch (...)
+            {
+                result->error = "unknown cover error";
+            }
 
             if (current.generation != m_generation.load())
             {
                 continue;
             }
 
-            auto* event = new wxThreadEvent{EVT_COVER_READY};
-            event->SetPayload(result);
-            wxQueueEvent(m_sink, event);
+            if (m_sink)
+            {
+                auto* event = new wxThreadEvent{EVT_COVER_READY};
+                event->SetPayload(result);
+                wxQueueEvent(m_sink, event);
+            }
         }
     }
 }

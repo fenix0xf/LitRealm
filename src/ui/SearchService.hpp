@@ -50,12 +50,12 @@ namespace ui
         void run();
 
         wxEvtHandler*                                          m_sink;
-        std::jthread                                           m_thread;
         mutable std::mutex                                     m_mutex;
         std::condition_variable_any                            m_condition;
         std::optional<request>                                 m_pending;
         std::atomic<uint64_t>                                  m_generation{};
         std::atomic<bool>                                      m_cancel{};
         bool                                                   m_stop{};
+        std::jthread                                           m_thread;
     };
 }

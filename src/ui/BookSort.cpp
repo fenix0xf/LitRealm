@@ -15,15 +15,20 @@ namespace ui
         {
             const litrealm::book_author* author = book.authors.empty() ? nullptr : &book.authors.front();
 
-            std::string text;
+            const std::string_view last   = author ? std::string_view{author->last_name} : std::string_view{};
+            const std::string_view first  = author ? std::string_view{author->first_name} : std::string_view{};
+            const std::string_view middle = author ? std::string_view{author->middle_name} : std::string_view{};
 
-            text += author ? author->last_name : std::string{};
-            text += '\n';
-            text += author ? author->first_name : std::string{};
-            text += '\n';
-            text += author ? author->middle_name : std::string{};
-            text += '\n';
-            text += book.title;
+            std::string text;
+            text.reserve(last.size() + first.size() + middle.size() + book.title.size() + 3);
+
+            text.append(last);
+            text.push_back('\n');
+            text.append(first);
+            text.push_back('\n');
+            text.append(middle);
+            text.push_back('\n');
+            text.append(book.title);
 
             return litrealm::book_index::normalize(text);
         }
@@ -35,26 +40,53 @@ namespace ui
         };
     }
 
-    void sort_books(std::vector<const litrealm::book_item*>& books)
+    void sort_books(std::vector<const litrealm::book_item*>& books, const std::atomic<bool>* cancel)
     {
-        if (books.empty())
+        if (books.empty() || (cancel && cancel->load(std::memory_order_relaxed)))
         {
             return;
         }
 
         std::vector<sort_entry> entries(books.size());
 
-        // One executor for the process: sort_books runs for every debounced search, and creating the
-        // worker threads again on each call costs more than the small sorts they run.
-        static tf::Executor executor{std::max<size_t>(1, static_cast<size_t>(std::thread::hardware_concurrency()))};
-        tf::Taskflow      taskflow;
+        constexpr size_t parallel_threshold = 1000;
 
-        taskflow.for_each_index(size_t{0}, books.size(), size_t{1}, [&books, &entries](const size_t index)
+        if (books.size() < parallel_threshold)
         {
-            entries[index] = sort_entry{make_sort_key(*books[index]), books[index]};
-        });
+            for (size_t index = 0; index < books.size(); ++index)
+            {
+                if (((index & 0xFFu) == 0) && cancel && cancel->load(std::memory_order_relaxed))
+                {
+                    return;
+                }
 
-        executor.run(taskflow).get();
+                entries[index] = sort_entry{make_sort_key(*books[index]), books[index]};
+            }
+        }
+        else
+        {
+            // One executor for the process: sort_books runs for every debounced search, and creating the
+            // worker threads again on each call costs more than the small sorts they run.
+            static tf::Executor executor{std::max<size_t>(1, static_cast<size_t>(std::thread::hardware_concurrency()))};
+            tf::Taskflow        taskflow;
+
+            taskflow.for_each_index(size_t{0}, books.size(), size_t{1}, [&books, &entries, cancel](const size_t index)
+            {
+                if (cancel && cancel->load(std::memory_order_relaxed))
+                {
+                    return;
+                }
+
+                entries[index] = sort_entry{make_sort_key(*books[index]), books[index]};
+            });
+
+            executor.run(taskflow).get();
+        }
+
+        if (cancel && cancel->load(std::memory_order_relaxed))
+        {
+            return;
+        }
 
         std::ranges::sort(entries, [](const sort_entry& lhs, const sort_entry& rhs)
         {
@@ -72,8 +104,14 @@ namespace ui
         }
     }
 
-    std::vector<const litrealm::book_item*> make_sorted_catalog(const litrealm::book_collection& collection)
+    std::vector<const litrealm::book_item*> make_sorted_catalog(const litrealm::book_collection& collection,
+                                                                const std::atomic<bool>*         cancel)
     {
+        if (cancel && cancel->load(std::memory_order_relaxed))
+        {
+            return {};
+        }
+
         std::vector<const litrealm::book_item*> catalog;
         catalog.reserve(collection.data.size());
 
@@ -82,7 +120,13 @@ namespace ui
             catalog.push_back(&entry.second);
         }
 
-        sort_books(catalog);
+        sort_books(catalog, cancel);
+
+        if (cancel && cancel->load(std::memory_order_relaxed))
+        {
+            return {};
+        }
+
         return catalog;
     }
 }

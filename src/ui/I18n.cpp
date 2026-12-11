@@ -2,23 +2,14 @@
 
 #include "ui/I18n.hpp"
 
+#include "books_common.hpp"
+#include "ui/Format.hpp"
+
 #include <wx/intl.h>
 #include <wx/translation.h>
 
 namespace ui
 {
-    namespace
-    {
-        wxString to_wx_string(const std::filesystem::path& path)
-        {
-#ifdef _WIN32
-            return wxString{path.wstring()};
-#else
-            return wxString::FromUTF8(path.string().c_str());
-#endif
-        }
-    }
-
     i18n_result init_i18n(const i18n_options& options)
     {
         i18n_result result;
@@ -65,16 +56,32 @@ namespace ui
             return result;
         }
 
-        for (const auto& entry : std::filesystem::directory_iterator{catalog_dir, ec})
+        std::filesystem::directory_iterator it{catalog_dir, ec};
+
+        if (ec)
         {
-            if (ec || !entry.is_directory())
+            return result;
+        }
+
+        const std::filesystem::directory_iterator end;
+
+        while (it != end)
+        {
+            std::error_code entry_ec;
+
+            if (it->is_directory(entry_ec) && !entry_ec)
             {
-                continue;
+                if (std::filesystem::exists(it->path() / "LC_MESSAGES" / "litrealm.mo", entry_ec) && !entry_ec)
+                {
+                    result.emplace_back(litrealm::path_to_utf8(it->path().filename()));
+                }
             }
 
-            if (std::filesystem::exists(entry.path() / "LC_MESSAGES" / "litrealm.mo", ec))
+            it.increment(ec);
+
+            if (ec)
             {
-                result.emplace_back(entry.path().filename().string());
+                break;
             }
         }
 
