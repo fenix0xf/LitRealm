@@ -296,4 +296,50 @@ namespace
             }
         }
     }};
+
+    tests::test_adder cover_non_fb2_and_cdata{"cover.non_fb2_and_cdata", []
+    {
+        // Non-FB2 extensions return empty bytes without touching any archive.
+        litrealm::book_collection empty_collection;
+        empty_collection.inpx_path = std::filesystem::temp_directory_path() / "missing.inpx";
+        empty_collection.source_archives.emplace_back("nonexistent.zip");
+
+        litrealm::book_item pdf_book;
+        pdf_book.unique_id = 5010;
+        pdf_book.file.name = "doc";
+        pdf_book.file.ext  = "pdf";
+
+        const auto pdf_cover = litrealm::extract_cover(empty_collection, pdf_book);
+        tests::expect(pdf_cover.has_value() && pdf_cover->empty(), "pdf book skips cover extraction");
+
+        pdf_book.file.ext = "EPUB";
+        const auto epub_cover = litrealm::extract_cover(empty_collection, pdf_book);
+        tests::expect(epub_cover.has_value() && epub_cover->empty(), "epub book skips cover extraction");
+
+        // Whitespace around CDATA inside <binary> still decodes.
+        const std::string fb2 = std::format(R"(<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><book-title>Test</book-title><coverpage><image l:href="#cover.png"/></coverpage></title-info></description>
+<body><section><p>Текст книги</p></section></body>
+<binary id="cover.png" content-type="image/png">
+  <![CDATA[{}]]>
+</binary>
+</FictionBook>)",
+                                            png_base64);
+
+        auto collection = load_fb2_book("cover_cdata_ws.inpx", "5011", fb2);
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5011);
+            tests::expect(it != collection->data.end(), "book 5011 present");
+
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+                tests::expect(cover.has_value() && is_png(*cover), "whitespace-padded CDATA cover decodes as PNG");
+            }
+        }
+    }};
 }

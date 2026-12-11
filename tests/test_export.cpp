@@ -6,6 +6,7 @@
 #include "test_support.hpp"
 
 #include "books_export.hpp"
+#include "inpx/book_source.hpp"
 #include "inpx/inpx_loader.hpp"
 
 namespace
@@ -341,6 +342,43 @@ namespace
         const auto trailing = litrealm::make_export_filename(book, "{title}");
 
         tests::expect(trailing.has_value() && *trailing == "book.fb2", "trailing dot is removed");
+
+        // Windows reserved name with trailing space before dot.
+        book.title = "CON .foo";
+        const auto reserved_space = litrealm::make_export_filename(book, "{title}");
+        tests::expect(reserved_space.has_value() && *reserved_space == "_CON .foo.fb2",
+                      "reserved Windows name with space before dot is prefixed");
+
+        // Trailing dots and overly long extension.
+        book.title    = "book";
+        book.file.ext = "fb2...";
+        const auto trailing_ext = litrealm::make_export_filename(book, "{title}");
+        tests::expect(trailing_ext.has_value() && *trailing_ext == "book.fb2", "trailing dots in extension are stripped");
+
+        book.file.ext = std::string(64, 'a');
+        const auto long_ext = litrealm::make_export_filename(book, "{title}");
+        tests::expect(long_ext.has_value() && *long_ext == "book.fb2", "overly long extension falls back to fb2");
+
+        // Invalid UTF-8 byte in title does not truncate the rest of the filename.
+        book.file.ext = "fb2";
+        book.title    = "Привет\xFFМир";
+        const auto bad_utf8 = litrealm::make_export_filename(book, "{title}-{libid}");
+        tests::expect(bad_utf8.has_value() && *bad_utf8 == "Привет_Мир-4003.fb2",
+                      "invalid UTF-8 byte is sanitized without truncating");
+
+        // Author without middle name has no trailing space in export filename.
+        book.authors.clear();
+        book.authors.emplace_back("Tolkien,John,", ',');
+        book.title = "Hobbit";
+        const auto western = litrealm::make_export_filename(book, "{author}-{title}");
+        tests::expect(western.has_value() && *western == "Tolkien John-Hobbit.fb2",
+                      "author without middle name has no trailing space");
+
+        // Empty file.name with non-empty file.ext is rejected by book_member_name().
+        book.file.name.clear();
+        book.file.ext = "fb2";
+        const auto empty_member = litrealm::book_member_name(book);
+        tests::expect(!empty_member.has_value(), "empty file.name is rejected even when ext is non-empty");
     }};
 
     tests::test_adder export_fb2_zip{"export.fb2_zip", []

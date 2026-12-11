@@ -21,6 +21,16 @@ namespace litrealm
             std::string_view content;
         };
 
+        constexpr char to_ascii_lower(const unsigned char c) noexcept
+        {
+            return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c);
+        }
+
+        constexpr char to_ascii_upper(const unsigned char c) noexcept
+        {
+            return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : static_cast<char>(c);
+        }
+
         bool is_space(const char c)
         {
             return c == ' ' || c == '\t' || c == '\r' || c == '\n';
@@ -35,13 +45,28 @@ namespace litrealm
 
             for (size_t i = 0; i < lhs.size(); ++i)
             {
-                if (std::tolower(static_cast<unsigned char>(lhs[i])) != std::tolower(static_cast<unsigned char>(rhs[i])))
+                if (to_ascii_lower(static_cast<unsigned char>(lhs[i])) != to_ascii_lower(static_cast<unsigned char>(rhs[i])))
                 {
                     return false;
                 }
             }
 
             return true;
+        }
+
+        bool ends_with_ascii_ci(std::string_view text, std::string_view suffix)
+        {
+            return text.size() >= suffix.size() && ascii_equal_ci(text.substr(text.size() - suffix.size()), suffix);
+        }
+
+        bool is_fb2_extension(std::string_view ext)
+        {
+            while (!ext.empty() && ext.front() == '.')
+            {
+                ext.remove_prefix(1);
+            }
+
+            return ext.empty() || ascii_equal_ci(ext, "fb2") || ascii_equal_ci(ext, "fb2.zip");
         }
 
         size_t find_ci(std::string_view text, std::string_view needle, size_t start = 0)
@@ -51,11 +76,16 @@ namespace litrealm
                 return start;
             }
 
-            for (size_t pos = text.find(needle.front(), start); pos != std::string_view::npos; pos = text.find(needle.front(), pos + 1))
+            const char first_lo = to_ascii_lower(static_cast<unsigned char>(needle.front()));
+            const char first_hi = to_ascii_upper(static_cast<unsigned char>(needle.front()));
+
+            for (size_t pos = start; pos + needle.size() <= text.size(); ++pos)
             {
-                if (pos + needle.size() > text.size())
+                const char c = text[pos];
+
+                if (c != first_lo && c != first_hi)
                 {
-                    return std::string_view::npos;
+                    continue;
                 }
 
                 if (ascii_equal_ci(text.substr(pos, needle.size()), needle))
@@ -238,7 +268,19 @@ namespace litrealm
                     continue;
                 }
 
-                const auto close = find_ci(data, "</binary", tag_end + 1);
+                auto close = find_ci(data, "</binary", tag_end + 1);
+
+                while (close != std::string_view::npos)
+                {
+                    const size_t close_end = close + 8;
+
+                    if (close_end < data.size() && is_tag_boundary(data[close_end]))
+                    {
+                        break;
+                    }
+
+                    close = find_ci(data, "</binary", close_end);
+                }
 
                 if (close == std::string_view::npos)
                 {
@@ -247,13 +289,19 @@ namespace litrealm
 
                 auto content = data.substr(tag_end + 1, close - tag_end - 1);
 
-                if (content.starts_with("<![CDATA["))
+                while (!content.empty() && is_space(content.front()))
                 {
-                    content.remove_prefix(9);
+                    content.remove_prefix(1);
                 }
 
-                if (content.ends_with("]]>"))
+                while (!content.empty() && is_space(content.back()))
                 {
+                    content.remove_suffix(1);
+                }
+
+                if (content.starts_with("<![CDATA[") && content.ends_with("]]>"))
+                {
+                    content.remove_prefix(9);
                     content.remove_suffix(3);
                 }
 
@@ -323,7 +371,13 @@ namespace litrealm
                         href.remove_prefix(1);
                     }
 
-                    return href;
+                    if (!href.empty())
+                    {
+                        return href;
+                    }
+
+                    image = find_ci(data, "<image", image_end + 1);
+                    continue;
                 }
 
                 image = find_ci(data, "<image", image + 1);
@@ -354,7 +408,7 @@ namespace litrealm
                 return std::unexpected{to_utf8(_("cover image is empty"))};
             }
 
-            if (binary.content.size() > max_encoded_bytes || wxBase64DecodedSize(binary.content.size()) > max_cover_bytes)
+            if (binary.content.size() > max_encoded_bytes)
             {
                 return std::unexpected{to_utf8(_("cover image is too large"))};
             }
@@ -365,6 +419,11 @@ namespace litrealm
             if (buffer.IsEmpty())
             {
                 return std::unexpected{to_utf8(_("can not decode cover image"))};
+            }
+
+            if (buffer.GetDataLen() > max_cover_bytes)
+            {
+                return std::unexpected{to_utf8(_("cover image is too large"))};
             }
 
             std::vector<std::byte> result(buffer.GetDataLen());
@@ -392,7 +451,7 @@ namespace litrealm
 
             for (const auto& name : reader.namelist())
             {
-                if (name.ends_with(".fb2"))
+                if (ends_with_ascii_ci(name, ".fb2"))
                 {
                     return reader.read_member(name);
                 }
@@ -414,16 +473,20 @@ namespace litrealm
             std::string cover_error;
             std::string fallback_error;
 
+            std::optional<size_t> tried_index;
+
             if (!href.empty())
             {
-                for (const auto& binary : binaries)
+                for (size_t i = 0; i < binaries.size(); ++i)
                 {
-                    if (binary.id != href)
+                    if (binaries[i].id != href)
                     {
                         continue;
                     }
 
-                    if (auto cover = decode_binary(binary); cover)
+                    tried_index = i;
+
+                    if (auto cover = decode_binary(binaries[i]); cover)
                     {
                         return cover;
                     }
@@ -437,12 +500,14 @@ namespace litrealm
                 }
             }
 
-            for (const auto& binary : binaries)
+            for (size_t i = 0; i < binaries.size(); ++i)
             {
-                if (binary.id == href)
+                if (tried_index && *tried_index == i)
                 {
                     continue;
                 }
+
+                const auto& binary = binaries[i];
 
                 if (is_image_type(binary.content_type) || looks_like_image_id(binary.id))
                 {
@@ -473,6 +538,11 @@ namespace litrealm
 
     std::expected<std::vector<std::byte>, std::string> extract_cover(const book_collection& collection, const book_item& book)
     {
+        if (!is_fb2_extension(book.file.ext))
+        {
+            return std::vector<std::byte>{};
+        }
+
         const auto archive_path = book_archive_path(collection, book);
 
         if (!archive_path)
@@ -498,7 +568,7 @@ namespace litrealm
 
         if (!data)
         {
-            return std::unexpected{std::format("{}: {}", archive_path->string(), data.error())};
+            return std::unexpected{std::format("{}: {}", path_to_utf8(*archive_path), data.error())};
         }
 
         if (looks_like_zip(*data))

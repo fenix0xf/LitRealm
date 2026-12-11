@@ -26,6 +26,17 @@ namespace litrealm
         // four-byte name from filling the filesystem limit.
         constexpr size_t max_filename_codepoints = 120;
         constexpr size_t max_filename_bytes      = 200;
+        constexpr size_t max_extension_bytes     = 32;
+
+        constexpr char to_ascii_upper(const unsigned char c) noexcept
+        {
+            return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : static_cast<char>(c);
+        }
+
+        constexpr bool is_ascii_alnum(const unsigned char c) noexcept
+        {
+            return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+        }
 
         // Creates the file exclusively, so an existing path, a symlink or a hard link is never
         // truncated or written through. On failure the platform error code goes to `error`.
@@ -153,7 +164,9 @@ namespace litrealm
 
             if (name == "{serno}")
             {
-                return book.series.name.empty() ? std::string{} : std::to_string(book.series.num_in_series);
+                return (book.series.name.empty() || book.series.num_in_series == 0)
+                           ? std::string{}
+                           : std::to_string(book.series.num_in_series);
             }
 
             if (name == "{libid}")
@@ -219,14 +232,19 @@ namespace litrealm
         bool is_reserved_windows_name(std::string_view stem)
         {
             const auto dot  = stem.find('.');
-            const auto base = dot == std::string_view::npos ? stem : stem.substr(0, dot);
+            auto       base = dot == std::string_view::npos ? stem : stem.substr(0, dot);
+
+            while (!base.empty() && base.back() == ' ')
+            {
+                base.remove_suffix(1);
+            }
 
             std::string upper;
             upper.reserve(base.size());
 
             for (unsigned char c : base)
             {
-                upper.push_back(static_cast<char>(std::toupper(c)));
+                upper.push_back(to_ascii_upper(c));
             }
 
             if (upper == "CON" || upper == "PRN" || upper == "AUX" || upper == "NUL")
@@ -240,6 +258,33 @@ namespace litrealm
             }
 
             return false;
+        }
+
+        std::string sanitize_utf8(std::string_view text)
+        {
+            std::string out;
+            out.reserve(text.size());
+
+            auto       u8data = reinterpret_cast<const utf8proc_uint8_t*>(text.data());
+            const auto size   = static_cast<utf8proc_ssize_t>(text.size());
+
+            for (utf8proc_ssize_t pos = 0; pos < size;)
+            {
+                utf8proc_int32_t codepoint{-1};
+                const auto       step = utf8proc_iterate(u8data + pos, size - pos, &codepoint);
+
+                if (step <= 0 || codepoint < 0)
+                {
+                    out.push_back('_');
+                    ++pos;
+                    continue;
+                }
+
+                out.append(text.data() + pos, static_cast<size_t>(step));
+                pos += step;
+            }
+
+            return out;
         }
 
         std::string trim_filename(std::string value)
@@ -263,6 +308,8 @@ namespace litrealm
 
         std::string sanitize_stem(std::string stem)
         {
+            stem = sanitize_utf8(stem);
+
             for (char& c : stem)
             {
                 if (is_forbidden_filename_char(static_cast<unsigned char>(c)))
@@ -293,7 +340,12 @@ namespace litrealm
                 extension.remove_prefix(1);
             }
 
-            if (extension.empty())
+            while (!extension.empty() && extension.back() == '.')
+            {
+                extension.remove_suffix(1);
+            }
+
+            if (extension.empty() || extension.size() > max_extension_bytes)
             {
                 return "fb2";
             }
@@ -302,7 +354,7 @@ namespace litrealm
 
             for (unsigned char c : result)
             {
-                if (!std::isalnum(c) && c != '.' && c != '-' && c != '_')
+                if (!is_ascii_alnum(c) && c != '.' && c != '-' && c != '_')
                 {
                     return "fb2";
                 }
@@ -325,7 +377,9 @@ namespace litrealm
 
                 if (step <= 0)
                 {
-                    break;
+                    ++pos;
+                    ++count;
+                    continue;
                 }
 
                 pos += static_cast<size_t>(step);
@@ -473,7 +527,7 @@ namespace litrealm
         if (!std::filesystem::exists(output_dir, ec) || !std::filesystem::is_directory(output_dir, ec))
         {
             return std::unexpected{to_utf8(wxString::Format(_("output directory does not exist: \"%s\""),
-                                                            wxString::FromUTF8(output_dir.string())))};
+                                                            wxString::FromUTF8(path_to_utf8(output_dir))))};
         }
 
         const auto archive_path = book_archive_path(collection, book);
@@ -486,7 +540,7 @@ namespace litrealm
         if (!std::filesystem::exists(*archive_path, ec))
         {
             return std::unexpected{to_utf8(wxString::Format(_("source archive does not exist: \"%s\""),
-                                                            wxString::FromUTF8(archive_path->string())))};
+                                                            wxString::FromUTF8(path_to_utf8(*archive_path))))};
         }
 
         const auto member = book_member_name(book);
@@ -507,10 +561,10 @@ namespace litrealm
 
         if (!data)
         {
-            return std::unexpected{std::format("{}: {}", archive_path->string(), data.error())};
+            return std::unexpected{std::format("{}: {}", path_to_utf8(*archive_path), data.error())};
         }
 
-        const auto target = output_dir / *filename;
+        const auto target = output_dir / path_from_utf8(*filename);
         auto       temp   = target;
         temp += ".part";
 
@@ -521,10 +575,10 @@ namespace litrealm
         {
             const wxString reason = error == EEXIST
                                         ? _("the temporary file already exists")
-                                        : wxString::FromUTF8(std::error_code{error, std::generic_category()}.message());
+                                        : error_message_to_wx(std::error_code{error, std::generic_category()}.message());
 
             return std::unexpected{to_utf8(wxString::Format(_("can not create file \"%s\": %s"),
-                                                            wxString::FromUTF8(temp.string()),
+                                                            wxString::FromUTF8(path_to_utf8(temp)),
                                                             reason))};
         }
 
@@ -535,7 +589,7 @@ namespace litrealm
         {
             std::filesystem::remove(temp, ec);
             return std::unexpected{to_utf8(wxString::Format(_("can not write file: \"%s\""),
-                                                            wxString::FromUTF8(temp.string())))};
+                                                            wxString::FromUTF8(path_to_utf8(temp))))};
         }
 
         std::filesystem::rename(temp, target, ec);
@@ -567,8 +621,8 @@ namespace litrealm
                 std::filesystem::remove(temp, backup_ec);
                 return std::unexpected{to_utf8(wxString::Format(
                     _("can not replace file \"%s\": \"%s\" already exists or can not be checked"),
-                    wxString::FromUTF8(target.string()),
-                    wxString::FromUTF8(backup.string())))};
+                    wxString::FromUTF8(path_to_utf8(target)),
+                    wxString::FromUTF8(path_to_utf8(backup))))};
             }
 
             std::filesystem::rename(target, backup, backup_ec);
@@ -595,15 +649,15 @@ namespace litrealm
                         std::filesystem::remove(temp, cleanup_ec);
                         return std::unexpected{to_utf8(wxString::Format(
                             _("can not replace file \"%s\": %s; restoring the previous file failed (%s), it is kept as \"%s\""),
-                            wxString::FromUTF8(target.string()),
-                            wxString::FromUTF8(ec.message()),
-                            wxString::FromUTF8(restore_error),
-                            wxString::FromUTF8(backup.string())))};
+                            wxString::FromUTF8(path_to_utf8(target)),
+                            error_message_to_wx(ec.message()),
+                            error_message_to_wx(restore_error),
+                            wxString::FromUTF8(path_to_utf8(backup))))};
                     }
                 }
                 else if (std::filesystem::remove(backup, backup_ec); backup_ec)
                 {
-                    std::println("Can not remove backup \"{}\": {}", backup.string(), backup_ec.message());
+                    std::println("Can not remove backup \"{}\": {}", path_to_utf8(backup), backup_ec.message());
                 }
             }
         }
@@ -613,8 +667,8 @@ namespace litrealm
             const auto error = ec.message();
             std::filesystem::remove(temp, ec);
             return std::unexpected{to_utf8(wxString::Format(_("can not replace file \"%s\": %s"),
-                                                            wxString::FromUTF8(target.string()),
-                                                            wxString::FromUTF8(error)))};
+                                                            wxString::FromUTF8(path_to_utf8(target)),
+                                                            error_message_to_wx(error)))};
         }
 
         return target;
