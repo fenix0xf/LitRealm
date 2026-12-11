@@ -3,6 +3,7 @@
 #include "test_framework.hpp"
 #include "test_support.hpp"
 
+#include "inpx/book_source.hpp"
 #include "inpx/inpx_loader.hpp"
 
 namespace
@@ -685,5 +686,58 @@ namespace
         }
 
         std::filesystem::remove(path);
+    }};
+
+    tests::test_adder inpx_structure_bom_and_traversal{"inpx.structure_bom_and_traversal", []
+    {
+        // Custom structure.info with UTF-8 BOM and a second line, plus uppercase .INP member.
+        const std::string line = tests::make_inp_line({"Custom Title", "Иванов,Иван,Иванович", "9001"}) + "\n";
+        const auto        path = tests::write_temp_inpx("bom_custom_upper.inpx",
+        {
+            {"structure.info", "\xEF\xBB\xBF" "TITLE;AUTHOR;LIBID\nignored second line\n"},
+            {"UPPER.INP", line},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load with BOM custom structure and uppercase .INP must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(9001);
+            tests::expect(it != collection->data.end() && it->second.title == "Custom Title",
+                          "custom structure with BOM parses TITLE and LIBID");
+        }
+
+        std::filesystem::remove(path);
+
+        // Path traversal in .inp entry names cannot escape inpx_path.parent_path().
+        const auto trav_path = tests::write_temp_inpx("traversal.inpx",
+        {
+            {"../outside.inp", tests::make_inp_line(tests::make_default_fields("9002", "Outside")) + "\n"},
+        });
+
+        auto trav = loader.load(trav_path);
+        tests::expect(trav.has_value(), "traversal archive loads metadata");
+
+        if (trav)
+        {
+            if (const auto it = trav->data.find(9002); it != trav->data.end())
+            {
+                tests::expect(!litrealm::book_archive_path(*trav, it->second).has_value(),
+                              "parent traversal source archive path is rejected");
+            }
+
+            // Absolute source archive path is also rejected by book_archive_path().
+            trav->source_archives.emplace_back("/tmp/abs.zip");
+            litrealm::book_item abs_book;
+            abs_book.unique_id = 9003;
+            abs_book.source    = static_cast<uint32_t>(trav->source_archives.size() - 1);
+            tests::expect(!litrealm::book_archive_path(*trav, abs_book).has_value(),
+                          "absolute source archive path is rejected");
+        }
+
+        std::filesystem::remove(trav_path);
     }};
 }

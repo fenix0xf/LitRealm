@@ -158,4 +158,15 @@ namespace
 
         tests::expect(after.size() == 1, "search works after cancellation is cleared");
     }};
+
+    tests::test_adder search_invalid_utf8{"search.invalid_utf8", []
+    {
+        litrealm::book_collection collection;
+
+        add_book(collection, make_book(50, "Иван\xFF,Петр,", "Галактика"));
+
+        const auto found = collection.search("Галактика", {.filter = litrealm::books_filter::all});
+
+        tests::expect(contains(found, 50), "invalid UTF-8 byte in author does not hide the book title from search");
+    }};
 }

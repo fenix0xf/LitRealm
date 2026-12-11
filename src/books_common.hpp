@@ -10,6 +10,26 @@ namespace litrealm
         return text.utf8_string();
     }
 
+    inline std::string path_to_utf8(const std::filesystem::path& path)
+    {
+        const auto u8 = path.u8string();
+        return std::string{reinterpret_cast<const char*>(u8.data()), u8.size()};
+    }
+
+    inline std::filesystem::path path_from_utf8(const std::string_view text)
+    {
+        return std::filesystem::path{std::u8string_view{reinterpret_cast<const char8_t*>(text.data()), text.size()}};
+    }
+
+    inline wxString error_message_to_wx(const std::string& message)
+    {
+#ifdef _WIN32
+        return wxString{message};
+#else
+        return wxString::FromUTF8(message.data(), message.size());
+#endif
+    }
+
     class u8trigram
     {
         // Three 21-bit codepoints in one 64-bit word: [20..0], [41..21], [62..42].
@@ -110,7 +130,25 @@ namespace litrealm
 
         std::string full_name() const
         {
-            return std::format("{} {} {}", last_name, first_name, middle_name);
+            std::string result;
+            result.reserve(last_name.size() + first_name.size() + middle_name.size() + 2);
+
+            for (const std::string_view part : {std::string_view{last_name}, std::string_view{first_name}, std::string_view{middle_name}})
+            {
+                if (part.empty())
+                {
+                    continue;
+                }
+
+                if (!result.empty())
+                {
+                    result.push_back(' ');
+                }
+
+                result.append(part);
+            }
+
+            return result;
         }
     };
 
@@ -193,26 +231,41 @@ namespace litrealm
 
             for (const auto& author : authors)
             {
-                out.append(author.full_name());
-                out.append(" ");
+                if (!author.last_name.empty())
+                {
+                    out.append(author.last_name);
+                    out.push_back(' ');
+                }
+
+                if (!author.first_name.empty())
+                {
+                    out.append(author.first_name);
+                    out.push_back(' ');
+                }
+
+                if (!author.middle_name.empty())
+                {
+                    out.append(author.middle_name);
+                    out.push_back(' ');
+                }
             }
 
             for (const auto& genre : genres)
             {
                 out.append(genre);
-                out.append(" ");
+                out.push_back(' ');
             }
 
             out.append(title);
-            out.append(" ");
+            out.push_back(' ');
 
             out.append(series.name);
-            out.append(" ");
+            out.push_back(' ');
 
             for (const auto& keyword : keywords)
             {
                 out.append(keyword);
-                out.append(" ");
+                out.push_back(' ');
             }
         }
     };
@@ -250,15 +303,22 @@ namespace litrealm
         // utf8proc_decompose_char() writes a truncated decomposition and returns the required size when
         // the value does not fit, so decomp_buffer_size has to cover the shipped data; a value that does
         // not fit is sized again without a buffer and written once more.
-        [[nodiscard]] static utf8proc_ssize_t decompose(const utf8proc_int32_t ucp, std::vector<utf8proc_int32_t>& dst)
+        [[nodiscard]] static std::span<const utf8proc_int32_t> decompose(const utf8proc_int32_t                        ucp,
+                                                                         std::array<utf8proc_int32_t, decomp_buffer_size>& stack_dst,
+                                                                         std::vector<utf8proc_int32_t>&                    heap_dst)
         {
             int boundclass{UTF8PROC_BOUNDCLASS_START};
 
-            const auto result = utf8proc_decompose_char(ucp, dst.data(), static_cast<utf8proc_ssize_t>(dst.size()), utf8proc_opt, &boundclass);
+            const auto result = utf8proc_decompose_char(ucp,
+                                                        stack_dst.data(),
+                                                        static_cast<utf8proc_ssize_t>(stack_dst.size()),
+                                                        utf8proc_opt,
+                                                        &boundclass);
 
-            if (result <= static_cast<utf8proc_ssize_t>(dst.size())) [[likely]]
+            if (result <= static_cast<utf8proc_ssize_t>(stack_dst.size())) [[likely]]
             {
-                return result < 0 ? 0 : result;
+                return result <= 0 ? std::span<const utf8proc_int32_t>{}
+                                   : std::span<const utf8proc_int32_t>{stack_dst.data(), static_cast<size_t>(result)};
             }
 
             // The value did not fit, and utf8proc formed pointers past the end of the buffer while
@@ -269,13 +329,15 @@ namespace litrealm
 
             if (required <= 0) [[unlikely]]
             {
-                return 0;
+                return {};
             }
 
-            dst.resize(static_cast<size_t>(required));
+            heap_dst.resize(static_cast<size_t>(required));
             boundclass = UTF8PROC_BOUNDCLASS_START;
 
-            return utf8proc_decompose_char(ucp, dst.data(), required, utf8proc_opt, &boundclass);
+            const auto written = utf8proc_decompose_char(ucp, heap_dst.data(), required, utf8proc_opt, &boundclass);
+            return written <= 0 ? std::span<const utf8proc_int32_t>{}
+                                : std::span<const utf8proc_int32_t>{heap_dst.data(), static_cast<size_t>(written)};
         }
 
     public:
@@ -284,39 +346,54 @@ namespace litrealm
             m_buffer.reserve(init_buffer_size);
         }
 
-        // Applies the same Unicode normalization used for indexing and searching.
-        [[nodiscard]] static std::string normalize(const std::string_view u8text)
+        // Applies the same Unicode normalization used for indexing and searching, reusing `out`.
+        static void normalize_into(const std::string_view u8text, std::string& out)
         {
-            std::string out;
-            out.reserve(u8text.size());
+            out.clear();
+            if (out.capacity() < u8text.size())
+            {
+                out.reserve(u8text.size());
+            }
 
             auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(u8text.data());
             const auto u8data_size = static_cast<utf8proc_ssize_t>(u8text.size());
             auto       cpos        = utf8proc_ssize_t{};
 
-            std::vector<utf8proc_int32_t> dst(decomp_buffer_size);
+            std::array<utf8proc_int32_t, decomp_buffer_size> stack_dst;
+            std::vector<utf8proc_int32_t>                    heap_dst;
 
             while (cpos < u8data_size)
             {
                 utf8proc_int32_t ucp{-1};
-                cpos += utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
+                const auto       step = utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
 
-                if (ucp < 0) [[unlikely]]
+                if (step <= 0 || ucp < 0) [[unlikely]]
                 {
-                    break;
+                    ++cpos;
+                    out.push_back(' ');
+                    continue;
                 }
 
-                const auto decomp_size = decompose(ucp, dst);
+                cpos += step;
 
-                for (utf8proc_ssize_t i = 0; i < decomp_size; i++)
+                for (const utf8proc_int32_t cp : decompose(ucp, stack_dst, heap_dst))
                 {
                     std::array<utf8proc_uint8_t, 4> encoded;
-                    const auto                      encoded_size = utf8proc_encode_char(dst[i], encoded.data());
+                    const auto                      encoded_size = utf8proc_encode_char(cp, encoded.data());
 
-                    out.append(reinterpret_cast<const char*>(encoded.data()), static_cast<size_t>(encoded_size));
+                    if (encoded_size > 0)
+                    {
+                        out.append(reinterpret_cast<const char*>(encoded.data()), static_cast<size_t>(encoded_size));
+                    }
                 }
             }
+        }
 
+        // Applies the same Unicode normalization used for indexing and searching.
+        [[nodiscard]] static std::string normalize(const std::string_view u8text)
+        {
+            std::string out;
+            normalize_into(u8text, out);
             return out;
         }
 
@@ -334,7 +411,8 @@ namespace litrealm
 
                 if (step <= 0) [[unlikely]]
                 {
-                    break;
+                    ++cpos;
+                    continue;
                 }
 
                 cpos += step;
@@ -360,7 +438,14 @@ namespace litrealm
 
                 if (step <= 0) [[unlikely]]
                 {
-                    break;
+                    if (token_start != std::string_view::npos)
+                    {
+                        tokens.emplace_back(normalized_text.substr(token_start, pos - token_start));
+                        token_start = std::string_view::npos;
+                    }
+
+                    ++pos;
+                    continue;
                 }
 
                 const auto category = utf8proc_category(codepoint);
@@ -403,23 +488,26 @@ namespace litrealm
             const auto u8data_size = static_cast<utf8proc_ssize_t>(m_buffer.size());
             auto       cpos        = utf8proc_ssize_t{};
 
-            std::vector<utf8proc_int32_t> dst(decomp_buffer_size);
+            std::array<utf8proc_int32_t, decomp_buffer_size> stack_dst;
+            std::vector<utf8proc_int32_t>                    heap_dst;
 
             while (cpos < u8data_size)
             {
                 utf8proc_int32_t ucp{-1};
-                cpos += utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
+                const auto       step = utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
 
-                if (ucp < 0) [[unlikely]]
+                if (step <= 0 || ucp < 0) [[unlikely]]
                 {
-                    break;
+                    ++cpos;
+                    cpw_push_back(cpw, space);
+                    continue;
                 }
 
-                const auto decomp_size = decompose(ucp, dst);
+                cpos += step;
 
-                for (utf8proc_ssize_t i = 0; i < decomp_size; i++)
+                for (const utf8proc_int32_t cp : decompose(ucp, stack_dst, heap_dst))
                 {
-                    cpw_push_back(cpw, static_cast<char32_t>(dst[i]));
+                    cpw_push_back(cpw, static_cast<char32_t>(cp));
 
                     if (!cpw_is_valid(cpw)) [[unlikely]]
                     {
@@ -433,58 +521,84 @@ namespace litrealm
 
         using book_ids = std::vector<book_item::book_id>;
 
-        book_ids search(const std::string_view u8text) const
+        book_ids search_normalized_tokens(const std::span<const std::string_view> tokens,
+                                          const std::atomic<bool>*                cancel = nullptr) const
         {
-            const std::string normalized = normalize(u8text);
+            std::vector<const roaring::Roaring*> postings;
 
-            if (normalized.size() < u8trigram::size)
+            for (const std::string_view token : tokens)
+            {
+                if (cancel && cancel->load(std::memory_order_relaxed))
+                {
+                    return book_ids{};
+                }
+
+                std::array<char32_t, 3> cpw{space, space, space};
+
+                auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(token.data());
+                const auto u8data_size = static_cast<utf8proc_ssize_t>(token.size());
+                auto       cpos        = utf8proc_ssize_t{};
+
+                while (cpos < u8data_size)
+                {
+                    utf8proc_int32_t ucp{-1};
+                    const auto       step = utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
+
+                    if (step <= 0 || ucp < 0) [[unlikely]]
+                    {
+                        ++cpos;
+                        cpw_push_back(cpw, space);
+                        continue;
+                    }
+
+                    cpos += step;
+                    cpw_push_back(cpw, static_cast<char32_t>(ucp));
+
+                    if (!cpw_is_valid(cpw)) [[unlikely]]
+                    {
+                        continue;
+                    }
+
+                    const auto it = m_trigram_rindex.find(u8trigram{cpw});
+
+                    if (it == m_trigram_rindex.end())
+                    {
+                        // A required trigram is absent, so the intersection is empty.
+                        return book_ids{};
+                    }
+
+                    postings.push_back(&it->second);
+                }
+            }
+
+            if (postings.empty())
             {
                 return book_ids{};
             }
 
-            roaring::Roaring acc{};
-            bool            first{true};
-
-            std::array<char32_t, 3> cpw{space, space, space};
-
-            auto       u8data      = reinterpret_cast<const utf8proc_uint8_t*>(normalized.data());
-            const auto u8data_size = static_cast<utf8proc_ssize_t>(normalized.size());
-            auto       cpos        = utf8proc_ssize_t{};
-
-            while (cpos < u8data_size)
+            std::ranges::sort(postings, [](const roaring::Roaring* lhs, const roaring::Roaring* rhs)
             {
-                utf8proc_int32_t ucp{-1};
-                cpos += utf8proc_iterate(u8data + cpos, u8data_size - cpos, &ucp);
+                const auto lhs_card = lhs->cardinality();
+                const auto rhs_card = rhs->cardinality();
+                return lhs_card != rhs_card ? lhs_card < rhs_card : lhs < rhs;
+            });
+            postings.erase(std::unique(postings.begin(), postings.end()), postings.end());
 
-                if (ucp < 0) [[unlikely]]
+            roaring::Roaring acc = *postings.front();
+
+            for (size_t i = 1; i < postings.size() && !acc.isEmpty(); ++i)
+            {
+                if (cancel && cancel->load(std::memory_order_relaxed))
                 {
-                    break;
-                }
-
-                cpw_push_back(cpw, static_cast<char32_t>(ucp));
-
-                if (!cpw_is_valid(cpw)) [[unlikely]]
-                {
-                    continue;
-                }
-
-                const auto it = m_trigram_rindex.find(u8trigram{cpw});
-
-                if (it == m_trigram_rindex.end())
-                {
-                    // A required trigram is absent, so the intersection is empty.
                     return book_ids{};
                 }
 
-                if (first)
-                {
-                    acc   = it->second;
-                    first = false;
-                }
-                else
-                {
-                    acc &= it->second;
-                }
+                acc &= *postings[i];
+            }
+
+            if (acc.isEmpty())
+            {
+                return book_ids{};
             }
 
             static_assert(std::is_same_v<book_ids::value_type, uint32_t>);
@@ -496,12 +610,30 @@ namespace litrealm
             return result;
         }
 
-        void append(const book_index& index)
+        book_ids search(const std::string_view u8text) const
         {
-            for (const auto& [trigram, roaring] : index.m_trigram_rindex)
+            const std::string normalized = normalize(u8text);
+
+            if (normalized.size() < u8trigram::size)
             {
-                m_trigram_rindex[trigram] |= roaring;
+                return book_ids{};
             }
+
+            const std::array<std::string_view, 1> single{normalized};
+            return search_normalized_tokens(single);
+        }
+
+        void append(book_index&& index)
+        {
+            for (auto& [trigram, roaring] : index.m_trigram_rindex)
+            {
+                if (auto [it, inserted] = m_trigram_rindex.try_emplace(trigram, std::move(roaring)); !inserted)
+                {
+                    it->second |= roaring;
+                }
+            }
+
+            index.m_trigram_rindex.clear();
         }
 
         void remove_ids(const std::span<const book_item::book_id> ids)
@@ -513,9 +645,18 @@ namespace litrealm
                 excluded.add(id);
             }
 
-            for (auto& [trigram, roaring] : m_trigram_rindex)
+            for (auto it = m_trigram_rindex.begin(); it != m_trigram_rindex.end();)
             {
-                roaring -= excluded;
+                it->second -= excluded;
+
+                if (it->second.isEmpty())
+                {
+                    it = m_trigram_rindex.erase(it);
+                }
+                else
+                {
+                    ++it;
+                }
             }
         }
     };
@@ -668,21 +809,11 @@ namespace litrealm
                 return books{};
             }
 
-            book_index::book_ids ids = index.search(tokens.front());
-
-            for (size_t i = 1; i < tokens.size() && !ids.empty(); ++i)
-            {
-                const auto           next = index.search(tokens[i]);
-                book_index::book_ids intersection;
-                intersection.resize(std::min(ids.size(), next.size()));
-
-                const auto end = std::set_intersection(ids.begin(), ids.end(), next.begin(), next.end(), intersection.begin());
-                intersection.resize(static_cast<size_t>(end - intersection.begin()));
-                ids.swap(intersection);
-            }
+            const book_index::book_ids ids = index.search_normalized_tokens(tokens, options.cancel);
 
             books       result{};
             std::string buffer{};
+            std::string normalized_text{};
             size_t      checked{};
 
             for (auto book_id : ids)
@@ -713,8 +844,8 @@ namespace litrealm
 
                 // The trigram index is only a prefilter; confirm every token on normalized text.
                 book.rindex_text(buffer);
-                const std::string normalized_text = book_index::normalize(buffer);
-                bool              matches         = true;
+                book_index::normalize_into(buffer, normalized_text);
+                bool matches = true;
 
                 for (auto token : tokens)
                 {

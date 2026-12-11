@@ -23,16 +23,6 @@ namespace litrealm
         {
             close();
 
-            std::error_code ec;
-            const auto      file_size = std::filesystem::file_size(path, ec);
-
-            if (ec)
-            {
-                return std::unexpected{to_utf8(wxString::Format(_("can not stat archive \"%s\": %s"),
-                                                                wxString::FromUTF8(path.string()),
-                                                                wxString::FromUTF8(ec.message())))};
-            }
-
 #ifdef _WIN32
             std::FILE* file = ::_wfopen(path.c_str(), L"rb");
 #else
@@ -42,16 +32,16 @@ namespace litrealm
             if (!file)
             {
                 return std::unexpected{to_utf8(wxString::Format(_("can not open archive \"%s\""),
-                                                                wxString::FromUTF8(path.string())))};
+                                                                wxString::FromUTF8(path_to_utf8(path))))};
             }
 
-            if (!mz_zip_reader_init_cfile(&m_archive, file, static_cast<mz_uint64>(file_size), 0))
+            if (!mz_zip_reader_init_cfile(&m_archive, file, 0, 0))
             {
                 const auto error = last_error();
                 std::fclose(file);
                 std::memset(&m_archive, 0, sizeof(m_archive));
                 return std::unexpected{to_utf8(wxString::Format(_("can not read archive \"%s\": %s"),
-                                                                wxString::FromUTF8(path.string()),
+                                                                wxString::FromUTF8(path_to_utf8(path)),
                                                                 wxString::FromUTF8(error)))};
             }
 
@@ -86,6 +76,11 @@ namespace litrealm
 
         [[nodiscard]] std::vector<std::string> namelist()
         {
+            if (!m_open)
+            {
+                return {};
+            }
+
             std::vector<std::string> names;
 
             const auto count = mz_zip_reader_get_num_files(&m_archive);

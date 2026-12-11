@@ -4,6 +4,7 @@
 
 #include "books_common.hpp"
 #include "books_loader.hpp"
+#include "inpx/zip_reader.hpp"
 
 namespace litrealm
 {
@@ -21,14 +22,44 @@ namespace litrealm
         static constexpr auto INPX_SUBITEM_DELIMITER   = ',';
         static constexpr auto INPX_STRUCTURE_DELIMITER = ';';
 
+        static constexpr bool is_ascii_space(const unsigned char c) noexcept
+        {
+            return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\v';
+        }
+
+        static constexpr char to_ascii_upper(const unsigned char c) noexcept
+        {
+            return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : static_cast<char>(c);
+        }
+
+        static bool ends_with_ascii_ci(const std::string_view text, const std::string_view suffix) noexcept
+        {
+            if (text.size() < suffix.size())
+            {
+                return false;
+            }
+
+            const auto tail = text.substr(text.size() - suffix.size());
+
+            for (size_t i = 0; i < suffix.size(); ++i)
+            {
+                if (to_ascii_upper(static_cast<unsigned char>(tail[i])) != to_ascii_upper(static_cast<unsigned char>(suffix[i])))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         static std::string trim(std::string_view text)
         {
-            while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front())))
+            while (!text.empty() && is_ascii_space(static_cast<unsigned char>(text.front())))
             {
                 text.remove_prefix(1);
             }
 
-            while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back())))
+            while (!text.empty() && is_ascii_space(static_cast<unsigned char>(text.back())))
             {
                 text.remove_suffix(1);
             }
@@ -40,7 +71,7 @@ namespace litrealm
         {
             if (text.starts_with("\xEF\xBB\xBF"sv))
             {
-                text.remove_prefix(3); // UTF-8 BOM in collection.info
+                text.remove_prefix(3); // UTF-8 BOM
             }
 
             if (const auto pos = text.find('\n'); pos != std::string_view::npos)
@@ -49,6 +80,96 @@ namespace litrealm
             }
 
             return trim(text);
+        }
+
+        static std::string_view bytes_to_sv(const std::vector<std::byte>& bytes) noexcept
+        {
+            return std::string_view{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+        }
+
+        static std::expected<std::vector<std::byte>, std::string> read_file_bytes(const std::filesystem::path& path)
+        {
+            std::error_code ec;
+            const auto      size = std::filesystem::file_size(path, ec);
+
+            if (ec)
+            {
+                return std::unexpected{to_utf8(wxString::Format(_("can not stat archive \"%s\": %s"),
+                                                                wxString::FromUTF8(path_to_utf8(path)),
+                                                                error_message_to_wx(ec.message())))};
+            }
+
+#ifdef _WIN32
+            std::FILE* file = ::_wfopen(path.c_str(), L"rb");
+#else
+            std::FILE* file = std::fopen(path.c_str(), "rb");
+#endif
+
+            if (!file)
+            {
+                return std::unexpected{to_utf8(wxString::Format(_("can not open archive \"%s\""),
+                                                                wxString::FromUTF8(path_to_utf8(path))))};
+            }
+
+            std::vector<std::byte> bytes(static_cast<size_t>(size));
+            const size_t           read_count = bytes.empty() ? 0 : std::fread(bytes.data(), 1, bytes.size(), file);
+            const bool             had_error  = std::ferror(file) != 0;
+            std::fclose(file);
+
+            if (had_error || read_count != bytes.size())
+            {
+                return std::unexpected{to_utf8(wxString::Format(_("can not read archive \"%s\""),
+                                                                wxString::FromUTF8(path_to_utf8(path))))};
+            }
+
+            return bytes;
+        }
+
+        // Converts an .inp entry name inside an .inpx archive into a safe relative .zip path.
+        // Absolute paths, drive prefixes, and parent-directory traversal ("..") are rejected
+        // (returning an empty path so book_archive_path() refuses to escape the library directory).
+        static std::filesystem::path sanitize_source_archive_path(std::string_view inp_name)
+        {
+            std::string normalized{inp_name};
+            std::ranges::replace(normalized, '\\', '/');
+
+            if (normalized.empty() || normalized.front() == '/')
+            {
+                return {};
+            }
+
+            // Reject Windows drive prefixes (e.g. "C:foo.inp") on all platforms.
+            if (normalized.size() >= 2 && normalized[1] == ':')
+            {
+                return {};
+            }
+
+            std::filesystem::path rel;
+
+            for (auto part_range : normalized | std::views::split('/'))
+            {
+                const std::string_view part{part_range};
+
+                if (part.empty() || part == ".")
+                {
+                    continue;
+                }
+
+                if (part == "..")
+                {
+                    return {};
+                }
+
+                rel /= path_from_utf8(part);
+            }
+
+            if (rel.empty() || rel.is_absolute() || rel.has_root_name() || rel.has_root_directory())
+            {
+                return {};
+            }
+
+            rel.replace_extension(".zip");
+            return rel;
         }
 
         enum class inpx_field
@@ -72,12 +193,12 @@ namespace litrealm
 
         static inpx_field parse_field(std::string_view token)
         {
-            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.front())))
+            while (!token.empty() && is_ascii_space(static_cast<unsigned char>(token.front())))
             {
                 token.remove_prefix(1);
             }
 
-            while (!token.empty() && std::isspace(static_cast<unsigned char>(token.back())))
+            while (!token.empty() && is_ascii_space(static_cast<unsigned char>(token.back())))
             {
                 token.remove_suffix(1);
             }
@@ -87,7 +208,7 @@ namespace litrealm
 
             for (unsigned char c : token)
             {
-                upper.push_back(static_cast<char>(std::toupper(c)));
+                upper.push_back(to_ascii_upper(c));
             }
 
             if (upper == "AUTHOR") return inpx_field::author;
@@ -122,12 +243,13 @@ namespace litrealm
 
         struct thread_worker_data
         {
-            const std::string                  worker_name;
-            const std::filesystem::path        inpx_path;
-            const uint32_t                     source_base;
-            const std::span<std::string>       inp_namelist;
-            const std::span<const inpx_field>  structure;
-            load_progress*                     progress;
+            const std::string                   worker_name;
+            const std::filesystem::path         inpx_path;
+            const std::span<const std::byte>    archive_bytes;
+            const uint32_t                      source_base;
+            const std::span<std::string>        inp_namelist;
+            const std::span<const inpx_field>   structure;
+            load_progress*                      progress;
             std::expected<book_collection, std::string> result;
         };
 
@@ -317,6 +439,11 @@ namespace litrealm
                               std::string_view                  inp_data,
                               const std::string&                inp_name)
         {
+            if (inp_data.starts_with("\xEF\xBB\xBF"sv))
+            {
+                inp_data.remove_prefix(3); // UTF-8 BOM at the start of an .inp file
+            }
+
             for (auto line : inp_split_lines(inp_data))
             {
                 if (line.empty()) [[unlikely]]
@@ -335,11 +462,11 @@ namespace litrealm
         {
             thread_worker_finalizer finalizer{data.result, std::format("inp_namelist: {}", data.inp_namelist)};
 
-            mzip::zip_file arc;
+            zip_reader arc;
 
-            if (auto result = arc.load(data.inpx_path); !result)
+            if (auto result = arc.open_memory(data.archive_bytes); !result)
             {
-                finalizer.set_error(std::format("{}: inpx load error \"{}\"", data.inpx_path.string(), result.error().estring));
+                finalizer.set_error(std::format("{}: inpx load error \"{}\"", path_to_utf8(data.inpx_path), result.error()));
                 return;
             }
 
@@ -356,11 +483,11 @@ namespace litrealm
                 }
 
                 const auto& inp_name = data.inp_namelist[i];
-                auto        inp_data = arc.read(inp_name);
+                auto        inp_data = arc.read_member(inp_name);
 
                 if (!inp_data)
                 {
-                    finalizer.set_error(std::format("{}: inpx read error \"{}\"", inp_name, inp_data.error().estring));
+                    finalizer.set_error(std::format("{}: inpx read error \"{}\"", inp_name, inp_data.error()));
                     return;
                 }
 
@@ -369,7 +496,7 @@ namespace litrealm
                 inp_parse(collection,
                           data.structure,
                           data.source_base + static_cast<uint32_t>(i),
-                          *inp_data,
+                          bytes_to_sv(*inp_data),
                           inp_name);
 
                 if (data.progress)
@@ -384,8 +511,8 @@ namespace litrealm
 
         static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
         {
-            book_collection* collection{};
-            size_t           max_size{};
+            book_collection*         collection{};
+            size_t                   total_books{};
             std::vector<std::string> worker_errors;
 
             for (auto& worker : workers)
@@ -397,10 +524,13 @@ namespace litrealm
                     continue;
                 }
 
-                if (!collection || worker.result->data.size() > max_size)
+                total_books += worker.result->data.size();
+
+                // Pick the first valid worker in order so duplicate LIBID resolution is deterministic
+                // regardless of thread count.
+                if (!collection)
                 {
                     collection = &*worker.result;
-                    max_size   = worker.result->data.size();
                 }
             }
 
@@ -408,6 +538,8 @@ namespace litrealm
             {
                 return std::unexpected{to_utf8(_("All thread workers failed to load"))};
             }
+
+            collection->data.reserve(total_books);
 
             std::vector<book_item::book_id> duplicates;
 
@@ -427,7 +559,7 @@ namespace litrealm
                     }
                 }
 
-                collection->index.append(worker.result->index);
+                collection->index.append(std::move(worker.result->index));
                 collection->failed_items.append_range(worker.result->failed_items);
             }
 
@@ -459,65 +591,79 @@ namespace litrealm
     public:
         std::expected<book_collection, std::string> load(const std::filesystem::path& path, load_progress* progress = nullptr) override
         {
-            mzip::zip_file arc;
+            auto archive_bytes = read_file_bytes(path);
 
-            if (auto result = arc.load(path); !result)
+            if (!archive_bytes)
             {
                 return std::unexpected{to_utf8(wxString::Format(_("Can not read the INPX archive: %s"),
-                                                                wxString::FromUTF8(result.error().estring)))};
+                                                                wxString::FromUTF8(archive_bytes.error())))};
+            }
+
+            zip_reader arc;
+
+            if (auto result = arc.open_memory(*archive_bytes); !result)
+            {
+                return std::unexpected{to_utf8(wxString::Format(_("Can not read the INPX archive: %s"),
+                                                                wxString::FromUTF8(result.error())))};
             }
 
             std::string structure_info{DEFAULT_STRUCTURE_INFO};
             std::string collection_info = to_utf8(_("Unknown collection info"));
             std::string version_info    = to_utf8(_("Unknown version info"));
 
-            if (auto structure = arc.read(STRUCTURE_INFO))
+            if (auto structure = arc.read_member(STRUCTURE_INFO))
             {
-                structure_info = *structure;
+                structure_info = first_line(bytes_to_sv(*structure));
             }
             else
             {
-                std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error().estring);
+                std::println("Can not read {}: {}. Default structure will be used.", STRUCTURE_INFO, structure.error());
             }
 
             std::vector<inpx_field> structure_fields = parse_structure(structure_info);
 
-            // An empty structure.info, or one without the AUTHOR column, parses no book at all; fall back
-            // to the default structure instead of loading an empty library.
-            if (std::ranges::find(structure_fields, inpx_field::author) == structure_fields.end())
+            // An empty structure.info, or one missing a required column (AUTHOR, TITLE, LIBID),
+            // parses no book at all; fall back to the default structure instead of loading an empty library.
+            const bool has_author = std::ranges::find(structure_fields, inpx_field::author) != structure_fields.end();
+            const bool has_title  = std::ranges::find(structure_fields, inpx_field::title) != structure_fields.end();
+            const bool has_libid  = std::ranges::find(structure_fields, inpx_field::libid) != structure_fields.end();
+
+            if (!has_author || !has_title || !has_libid)
             {
-                std::println("{} has no AUTHOR column; the default structure will be used.", STRUCTURE_INFO);
+                std::println("{} is missing required columns; the default structure will be used.", STRUCTURE_INFO);
                 structure_info   = DEFAULT_STRUCTURE_INFO;
                 structure_fields = parse_structure(structure_info);
             }
 
-            if (auto collection = arc.read(COLLECTION_INFO))
+            if (auto collection = arc.read_member(COLLECTION_INFO))
             {
-                collection_info = *collection;
+                collection_info = std::string{bytes_to_sv(*collection)};
             }
             else
             {
-                std::println("Can not read {}: {}", COLLECTION_INFO, collection.error().estring);
+                std::println("Can not read {}: {}", COLLECTION_INFO, collection.error());
             }
 
-            if (auto version = arc.read(VERSION_INFO))
+            if (auto version = arc.read_member(VERSION_INFO))
             {
-                version_info = *version;
+                version_info = std::string{bytes_to_sv(*version)};
             }
             else
             {
-                std::println("Can not read {}: {}", VERSION_INFO, version.error().estring);
+                std::println("Can not read {}: {}", VERSION_INFO, version.error());
             }
 
-            auto inp_namelist = arc.namelist(".inp"sv);
+            std::vector<std::string> inp_namelist;
 
-            if (!inp_namelist)
+            for (auto& name : arc.namelist())
             {
-                return std::unexpected{to_utf8(wxString::Format(_("Can not list the INPX archive contents: %s"),
-                                                                wxString::FromUTF8(inp_namelist.error().estring)))};
+                if (ends_with_ascii_ci(name, ".inp"sv))
+                {
+                    inp_namelist.push_back(std::move(name));
+                }
             }
 
-            if (inp_namelist->empty())
+            if (inp_namelist.empty())
             {
                 return std::unexpected{to_utf8(_("Can not find inp files in inpx archive"))};
             }
@@ -526,7 +672,7 @@ namespace litrealm
             {
                 progress->files_done.store(0, std::memory_order_relaxed);
                 progress->books.store(0, std::memory_order_relaxed);
-                progress->files_total.store(inp_namelist->size(), std::memory_order_relaxed);
+                progress->files_total.store(inp_namelist.size(), std::memory_order_relaxed);
             }
 
             const auto is_cancelled = [progress]
@@ -540,13 +686,13 @@ namespace litrealm
             }
 
             const size_t                    thread_count = std::max<size_t>(1, std::thread::hardware_concurrency());
-            const std::span                 inp_files{*inp_namelist};
+            const std::span                 inp_files{inp_namelist};
             std::vector<thread_worker_data> workers;
 
             workers.reserve(thread_count);
 
-            const size_t chunk     = inp_namelist->size() / thread_count;
-            const size_t remainder = inp_namelist->size() % thread_count;
+            const size_t chunk     = inp_namelist.size() / thread_count;
+            const size_t remainder = inp_namelist.size() % thread_count;
 
             for (size_t offset = 0, i = 0; i < thread_count; i++)
             {
@@ -554,6 +700,7 @@ namespace litrealm
                 {
                     workers.emplace_back(std::format("Thread {}, files {}", i, size),
                                          path,
+                                         std::span<const std::byte>{*archive_bytes},
                                          static_cast<uint32_t>(offset),
                                          inp_files.subspan(offset, size),
                                          std::span<const inpx_field>{structure_fields},
@@ -577,7 +724,7 @@ namespace litrealm
             }
             else
             {
-                tf::Executor executor{thread_count};
+                tf::Executor executor{std::min(thread_count, workers.size())};
                 tf::Taskflow taskflow;
 
                 taskflow.for_each(std::begin(workers), std::end(workers), thread_worker);
@@ -607,11 +754,11 @@ namespace litrealm
             loaded->collection_name = first_line(collection_info);
             loaded->version         = trim(version_info);
 
-            loaded->source_archives.reserve(inp_namelist->size());
+            loaded->source_archives.reserve(inp_namelist.size());
 
-            for (const auto& inp_name : *inp_namelist)
+            for (const auto& inp_name : inp_namelist)
             {
-                loaded->source_archives.emplace_back(std::filesystem::path{inp_name}.replace_extension(".zip"));
+                loaded->source_archives.emplace_back(sanitize_source_archive_path(inp_name));
             }
 
             return loaded;
