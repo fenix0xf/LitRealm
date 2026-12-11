@@ -19,19 +19,20 @@ namespace detail
             // Disable console output in case the parent process has no output tty, or it's the FAR Manager
             if (!AttachConsole(ATTACH_PARENT_PROCESS) || std::getenv("FARHOME"))
             {
-                freopen("NUL", "w", stdout);
-                freopen("NUL", "w", stderr);
+                if (!freopen("NUL", "w", stdout))
+                {
+                    return;
+                }
+                (void)freopen("NUL", "w", stderr);
             }
             else
             {
-                freopen("CONOUT$", "w", stdout);
-                freopen("CONOUT$", "w", stderr);
+                if (!freopen("CONOUT$", "w", stdout))
+                {
+                    return;
+                }
+                (void)freopen("CONOUT$", "w", stderr);
             }
-        }
-#else
-        if (!isatty(STDOUT_FILENO))
-        {
-            freopen("/dev/null", "w", stdout);
         }
 #endif
 
@@ -142,10 +143,12 @@ public:
         catch (const std::exception& e)
         {
             std::println("Unhandled exception: {}\nStacktrace: {}", e.what(), std::stacktrace::current());
+            return false;
         }
         catch (...)
         {
             std::println("Unhandled unknown exception\nStacktrace: {}", std::stacktrace::current());
+            return false;
         }
 
         return true;

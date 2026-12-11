@@ -55,8 +55,14 @@ namespace ui
         wxPersistentRegisterAndRestore(m_splitter, "MainSplitter");
 
         const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
-        const wxIcon     icon{to_wx_string(to_fs_path(executable.GetPath()) / "assets" / "LitRealm.ico"), wxBITMAP_TYPE_ANY};
-        SetIcon(icon);
+        {
+            wxLogNull    no_log;
+            const wxIcon icon{to_wx_string(to_fs_path(executable.GetPath()) / "assets" / "LitRealm.ico"), wxBITMAP_TYPE_ANY};
+            if (icon.IsOk())
+            {
+                SetIcon(icon);
+            }
+        }
 
         const int status_widths[] = {-3, -1};
         m_statusBar->SetStatusWidths(2, status_widths);
@@ -121,17 +127,10 @@ namespace ui
         set_save_enabled(false);
 
         Bind(wxEVT_MENU, &MainFrame::on_open_library, this, wxID_OPEN);
-        Bind(wxEVT_TOOL, &MainFrame::on_open_library, this, wxID_OPEN);
-
         Bind(wxEVT_MENU, &MainFrame::on_settings, this, ID_SETTINGS);
-        Bind(wxEVT_TOOL, &MainFrame::on_settings, this, ID_SETTINGS);
-
         Bind(wxEVT_MENU, &MainFrame::on_save_book, this, wxID_SAVE);
-        Bind(wxEVT_TOOL, &MainFrame::on_save_book, this, wxID_SAVE);
         Bind(wxEVT_BUTTON, &MainFrame::on_save_book, this, ID_SAVE_BOOK);
-
         Bind(wxEVT_MENU, &MainFrame::on_show_deleted, this, ID_SHOW_DELETED);
-        Bind(wxEVT_TOOL, &MainFrame::on_show_deleted, this, ID_SHOW_DELETED);
 
         Bind(wxEVT_MENU, &MainFrame::on_filter_active, this, ID_FILTER_ACTIVE);
         Bind(wxEVT_MENU, &MainFrame::on_filter_all, this, ID_FILTER_ALL);
@@ -140,9 +139,9 @@ namespace ui
         Bind(wxEVT_MENU, &MainFrame::on_about, this, wxID_ABOUT);
         Bind(wxEVT_MENU, &MainFrame::on_exit, this, wxID_EXIT);
 
-        Bind(wxEVT_TEXT, &MainFrame::on_search_text, this);
-        Bind(wxEVT_TEXT_ENTER, &MainFrame::on_search_enter, this);
-        Bind(wxEVT_SEARCHCTRL_CANCEL_BTN, &MainFrame::on_search_cancel, this);
+        Bind(wxEVT_TEXT, &MainFrame::on_search_text, this, m_searchCtrl->GetId());
+        Bind(wxEVT_TEXT_ENTER, &MainFrame::on_search_enter, this, m_searchCtrl->GetId());
+        Bind(wxEVT_SEARCHCTRL_CANCEL_BTN, &MainFrame::on_search_cancel, this, m_searchCtrl->GetId());
         Bind(wxEVT_TIMER, &MainFrame::on_search_timer, this, ID_SEARCH_TIMER);
         Bind(wxEVT_TIMER, &MainFrame::on_load_timer, this, ID_LOAD_TIMER);
         Bind(wxEVT_TIMER, &MainFrame::on_cover_timer, this, ID_COVER_TIMER);
@@ -359,6 +358,8 @@ namespace ui
         }
 
         m_loading = true;
+        m_search_timer.Stop();
+        m_search_service->cancel();
         clear_details();
         m_load_progress.cancel.store(false, std::memory_order_relaxed);
         m_load_progress.files_done.store(0);
@@ -400,12 +401,23 @@ namespace ui
                     else
                     {
                         result->collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
-                        result->catalog    = make_sorted_catalog(*result->collection);
+                        result->catalog    = make_sorted_catalog(*result->collection, &m_load_progress.cancel);
+
+                        if (m_load_progress.cancel.load(std::memory_order_relaxed))
+                        {
+                            result->collection.reset();
+                            result->catalog.clear();
+                            result->error = litrealm::load_cancelled;
+                        }
                     }
                 }
                 catch (const std::exception& e)
                 {
                     result->error = e.what();
+                }
+                catch (...)
+                {
+                    result->error = "unknown library load error";
                 }
 
                 auto* event = new wxThreadEvent{EVT_LIBRARY_LOADED};
@@ -448,8 +460,9 @@ namespace ui
     {
         if (m_loading || m_load_thread.joinable())
         {
-            // The running load owns the frame; apply the request when it finishes.
+            // Cancel the running load so the pending request takes effect promptly.
             m_pending_library_path = path;
+            m_load_progress.cancel.store(true, std::memory_order_relaxed);
             return;
         }
 
@@ -485,6 +498,7 @@ namespace ui
 
     void MainFrame::clear_library()
     {
+        m_search_timer.Stop();
         m_search_service->cancel();
         set_placeholder();
         m_library.reset();
@@ -579,6 +593,12 @@ namespace ui
 
         if (!result->error.empty())
         {
+            if (result->error == litrealm::load_cancelled && m_pending_library_path)
+            {
+                apply_pending_library();
+                return;
+            }
+
             std::println("Library load failed: {}", result->error);
             wxMessageBox(from_utf8(result->error), _("Library load failed"), wxOK | wxICON_ERROR, this);
             SetStatusText(_("Library load failed"), 0);
@@ -587,6 +607,7 @@ namespace ui
             {
                 m_searchCtrl->Enable(true);
                 m_list->Enable(true);
+                update_library_status();
                 apply_filter();
             }
             else
@@ -598,6 +619,7 @@ namespace ui
             return;
         }
 
+        m_search_timer.Stop();
         clear_details();
 
         // Cancel the search and empty the list before the collection they point into is released.
@@ -634,7 +656,7 @@ namespace ui
 
     void MainFrame::on_search_text(wxCommandEvent&)
     {
-        if (!m_library)
+        if (m_loading || !m_library)
         {
             return;
         }
@@ -644,12 +666,22 @@ namespace ui
 
     void MainFrame::on_search_enter(wxCommandEvent&)
     {
+        if (m_loading || !m_library)
+        {
+            return;
+        }
+
         m_search_timer.Stop();
         start_search();
     }
 
     void MainFrame::on_search_cancel(wxCommandEvent&)
     {
+        if (m_loading || !m_library)
+        {
+            return;
+        }
+
         m_search_timer.Stop();
         // Invalidate results of a running search: they belong to the query being dropped.
         m_search_service->cancel();
@@ -674,7 +706,7 @@ namespace ui
 
     void MainFrame::start_search()
     {
-        if (!m_library)
+        if (m_loading || !m_library)
         {
             return;
         }
@@ -775,8 +807,9 @@ namespace ui
         {
             set_result_label(wxString::Format(wxPLURAL("Found %s book", "Found %s books", static_cast<int>(count)),
                                               format_count(count)));
-            SetStatusText(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms), 0);
         }
+
+        SetStatusText(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms), 0);
     }
 
     void MainFrame::apply_filter()
@@ -1005,21 +1038,24 @@ namespace ui
         add_row(_("Keywords"), keywords);
 
         wxString file = from_utf8(book.file.name);
-        wxString extension = from_utf8(book.file.ext);
-
-        while (extension.StartsWith("."))
+        if (!file.empty())
         {
-            extension = extension.Mid(1);
-        }
+            wxString extension = from_utf8(book.file.ext);
 
-        if (!extension.empty())
-        {
-            if (!file.empty() && !file.EndsWith("."))
+            while (extension.StartsWith("."))
             {
-                file += ".";
+                extension = extension.Mid(1);
             }
 
-            file += extension;
+            if (!extension.empty())
+            {
+                if (!file.EndsWith("."))
+                {
+                    file += ".";
+                }
+
+                file += extension;
+            }
         }
 
         add_row(_("File"), file);
@@ -1121,8 +1157,12 @@ namespace ui
             return;
         }
 
-        wxMemoryInputStream stream{result->bytes.data(), result->bytes.size()};
-        wxImage           image{stream, wxBITMAP_TYPE_ANY};
+        wxImage image;
+        {
+            wxLogNull           no_log;
+            wxMemoryInputStream stream{result->bytes.data(), result->bytes.size()};
+            image.LoadFile(stream, wxBITMAP_TYPE_ANY);
+        }
 
         if (!image.IsOk())
         {
@@ -1186,6 +1226,11 @@ namespace ui
             return;
         }
 
+        // Snapshot before request_output_dir(): its modal wxDirDialog pumps events that may clear or
+        // replace m_selected_book or m_library while the dialog is open.
+        const auto  library = m_library;
+        const auto* book    = m_selected_book;
+
         const auto output_dir = request_output_dir();
 
         if (output_dir.empty())
@@ -1197,8 +1242,8 @@ namespace ui
         wxString      filename_template;
         config->Read("export/filename_template", &filename_template, from_utf8(litrealm::default_filename_template));
 
-        const auto exported = litrealm::export_book(*m_library,
-                                                    *m_selected_book,
+        const auto exported = litrealm::export_book(*library,
+                                                    *book,
                                                     output_dir,
                                                     filename_template.ToStdString(wxConvUTF8));
 
@@ -1292,7 +1337,11 @@ namespace ui
         const bool language_changed = values.language != current.language;
         const bool inpx_changed     = values.inpx_path != current.inpx_path;
 
-        config->Write("library/inpx_path", values.inpx_path);
+        if (inpx_changed)
+        {
+            config->Write("library/inpx_path", values.inpx_path);
+        }
+
         config->Write("library/output_dir", values.output_dir);
         config->Write("ui/language", values.language);
         config->Write("export/filename_template", values.filename_template);
@@ -1303,12 +1352,11 @@ namespace ui
         {
             m_filter = filter_mode::active;
         }
-        else if (m_filter == filter_mode::active)
+        else if (!current.show_deleted && m_filter == filter_mode::active)
         {
             m_filter = filter_mode::all;
         }
 
-        config->Flush();
         save_view_settings();
         set_show_deleted_ui();
 
@@ -1317,7 +1365,12 @@ namespace ui
             wxMessageBox(_("The language change takes effect after restart."), _("Settings"), wxOK | wxICON_INFORMATION, this);
         }
 
-        if (inpx_changed || (!m_library && !m_loading))
+        std::error_code inpx_ec;
+        const bool      can_open_saved =
+            !m_library && !m_loading && !values.inpx_path.empty()
+            && std::filesystem::is_regular_file(to_fs_path(values.inpx_path), inpx_ec);
+
+        if (inpx_changed || can_open_saved)
         {
             request_library(to_fs_path(values.inpx_path));
         }

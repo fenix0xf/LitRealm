@@ -59,12 +59,7 @@ namespace ui
 
         if (!current.output_dir.empty())
         {
-            std::error_code ec;
-
-            if (std::filesystem::is_directory(to_fs_path(current.output_dir), ec))
-            {
-                m_outputPicker->SetPath(current.output_dir);
-            }
+            m_outputPicker->SetPath(current.output_dir);
         }
 
         m_showDeletedCheck->SetValue(current.show_deleted);
@@ -88,15 +83,24 @@ namespace ui
             m_languages.push_back(code);
         }
 
-        int selection = 0;
+        int               selection       = 0;
+        const std::string current_lang    = current.language.ToStdString(wxConvUTF8);
 
         for (size_t i = 1; i < m_languages.size(); ++i)
         {
-            if (m_languages[i] == current.language.ToStdString(wxConvUTF8))
+            if (m_languages[i] == current_lang)
             {
                 selection = static_cast<int>(i);
                 break;
             }
+        }
+
+        if (selection == 0 && !current_lang.empty())
+        {
+            // Keep a configured language even if its .mo catalog is temporarily missing.
+            selection = static_cast<int>(m_languages.size());
+            m_languageChoice->Append(language_label(current_lang));
+            m_languages.push_back(current_lang);
         }
 
         m_languageChoice->SetSelection(selection);
@@ -167,7 +171,8 @@ namespace ui
 
         std::error_code output_ec;
 
-        if (!output_dir.empty() && !std::filesystem::is_directory(to_fs_path(output_dir), output_ec))
+        if (!output_dir.empty() && output_dir != m_values.output_dir
+            && !std::filesystem::is_directory(to_fs_path(output_dir), output_ec))
         {
             wxMessageBox(_("The selected output folder does not exist."), _("Settings"), wxOK | wxICON_ERROR, this);
             return;
@@ -178,12 +183,6 @@ namespace ui
         if (filename_template.empty())
         {
             filename_template = from_utf8(litrealm::default_filename_template);
-        }
-
-        if (const auto valid = litrealm::validate_filename_template(filename_template.ToStdString(wxConvUTF8)); !valid)
-        {
-            wxMessageBox(from_utf8(valid.error()), _("Settings"), wxOK | wxICON_ERROR, this);
-            return;
         }
 
         if (const auto filename = litrealm::make_export_filename(*m_sample, filename_template.ToStdString(wxConvUTF8)); !filename)

@@ -101,7 +101,6 @@ namespace ui
 
         std::unique_ptr<SearchService> m_search_service;
         std::unique_ptr<CoverService>  m_cover_service;
-        std::jthread                   m_load_thread;
         litrealm::load_progress        m_load_progress;
 
         // A library requested while a load runs; an engaged empty path means "clear the library".
@@ -115,5 +114,7 @@ namespace ui
         bool                       m_show_deleted{};
         bool                       m_loading{};
         filter_mode                m_filter{filter_mode::active};
+
+        std::jthread m_load_thread;
     };
 }
