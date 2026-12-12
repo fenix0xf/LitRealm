@@ -14,15 +14,24 @@ namespace
 namespace ui
 {
     BookListCtrl::BookListCtrl(wxWindow* parent) :
-        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL | wxLC_SINGLE_SEL)
+        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL)
     {
+        m_column_labels = {
+            _("Author"),
+            _("Title"),
+            _("Series"),
+            _("Year"),
+            _("Lang"),
+            _("Size"),
+        };
+
         // The widths here only hold until the first size event; afterwards the columns follow column_shares.
-        InsertColumn(0, _("Author"), wxLIST_FORMAT_LEFT, 220);
-        InsertColumn(1, _("Title"), wxLIST_FORMAT_LEFT, 340);
-        InsertColumn(2, _("Series"), wxLIST_FORMAT_LEFT, 180);
-        InsertColumn(3, _("Year"), wxLIST_FORMAT_RIGHT, 60);
-        InsertColumn(4, _("Lang"), wxLIST_FORMAT_LEFT, 55);
-        InsertColumn(5, _("Size"), wxLIST_FORMAT_RIGHT, 90);
+        InsertColumn(0, m_column_labels[0], wxLIST_FORMAT_LEFT, 220);
+        InsertColumn(1, m_column_labels[1], wxLIST_FORMAT_LEFT, 340);
+        InsertColumn(2, m_column_labels[2], wxLIST_FORMAT_LEFT, 180);
+        InsertColumn(3, m_column_labels[3], wxLIST_FORMAT_RIGHT, 60);
+        InsertColumn(4, m_column_labels[4], wxLIST_FORMAT_LEFT, 55);
+        InsertColumn(5, m_column_labels[5], wxLIST_FORMAT_RIGHT, 90);
 
         m_deletedAttr.SetTextColour(wxColour(128, 128, 128));
 
@@ -74,6 +83,28 @@ namespace ui
         Refresh();
     }
 
+    void BookListCtrl::SetSortIndicator(const sort_spec spec)
+    {
+        const int active = static_cast<int>(spec.column);
+
+        for (int i = 0; i < static_cast<int>(m_column_labels.size()); ++i)
+        {
+            wxListItem item;
+            item.SetMask(wxLIST_MASK_TEXT);
+
+            if (i == active)
+            {
+                item.SetText(m_column_labels[static_cast<size_t>(i)] + (spec.ascending ? wxString::FromUTF8(" ▲") : wxString::FromUTF8(" ▼")));
+            }
+            else
+            {
+                item.SetText(m_column_labels[static_cast<size_t>(i)]);
+            }
+
+            SetColumn(i, item);
+        }
+    }
+
     const litrealm::book_item* BookListCtrl::GetBook(const long index) const
     {
         if (index < 0 || static_cast<size_t>(index) >= m_books.size())
@@ -87,6 +118,36 @@ namespace ui
     long BookListCtrl::GetSelectedBookIndex() const
     {
         return GetFirstSelected();
+    }
+
+    size_t BookListCtrl::GetSelectedCount() const
+    {
+        return static_cast<size_t>(std::max(0, GetSelectedItemCount()));
+    }
+
+    void BookListCtrl::ClearSelection()
+    {
+        if (GetItemCount() > 0)
+        {
+            SetItemState(-1, 0, wxLIST_STATE_SELECTED);
+        }
+    }
+
+    std::vector<const litrealm::book_item*> BookListCtrl::GetSelectedBooks() const
+    {
+        std::vector<const litrealm::book_item*> result;
+        const size_t                            count = GetSelectedCount();
+        result.reserve(count);
+
+        for (long item = GetFirstSelected(); item != -1; item = GetNextSelected(item))
+        {
+            if (const auto* book = GetBook(item))
+            {
+                result.push_back(book);
+            }
+        }
+
+        return result;
     }
 
     wxString BookListCtrl::OnGetItemText(const long item, const long column) const

@@ -3,6 +3,7 @@
 #include "pch.hpp"
 
 #include "books_common.hpp"
+#include "ui/BookSort.hpp"
 
 #include <condition_variable>
 #include <mutex>
@@ -13,11 +14,13 @@ namespace ui
 {
     struct search_result
     {
-        uint64_t                              generation{};
-        std::string                           query;
+        uint64_t                                generation{};
+        std::string                             query;
         std::vector<const litrealm::book_item*> books;
-        double                                elapsed_ms{};
-        std::string                           error;
+        double                                  elapsed_ms{};
+        std::string                             error;
+        bool                                    catalog_sort{};
+        sort_spec                               sort{};
     };
 
     class SearchService
@@ -32,7 +35,9 @@ namespace ui
         void cancel();
         void search(std::shared_ptr<const litrealm::book_collection> collection,
                     std::string                                      query,
-                    litrealm::search_options                         options);
+                    litrealm::search_options                         options,
+                    sort_spec                                        sort = {});
+        void sort_catalog(std::shared_ptr<const litrealm::book_collection> collection, sort_spec sort);
         void stop();
 
         // Generation of the latest request; results carry the generation they were computed for.
@@ -44,7 +49,9 @@ namespace ui
             std::shared_ptr<const litrealm::book_collection> collection;
             std::string                                      query;
             litrealm::search_options                         options;
+            sort_spec                                        sort;
             uint64_t                                         generation{};
+            bool                                             catalog_sort{};
         };
 
         void run();

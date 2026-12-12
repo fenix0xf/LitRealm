@@ -31,7 +31,8 @@ namespace ui
 
     void SearchService::search(std::shared_ptr<const litrealm::book_collection> collection,
                                std::string                                      query,
-                               litrealm::search_options                         options)
+                               litrealm::search_options                         options,
+                               const sort_spec                                  sort)
     {
         if (!collection)
         {
@@ -43,10 +44,35 @@ namespace ui
 
         m_cancel.store(true);
         m_pending = request{
-            .collection = std::move(collection),
-            .query      = std::move(query),
-            .options    = options,
-            .generation = generation,
+            .collection   = std::move(collection),
+            .query        = std::move(query),
+            .options      = options,
+            .sort         = sort,
+            .generation   = generation,
+            .catalog_sort = false,
+        };
+
+        m_condition.notify_one();
+    }
+
+    void SearchService::sort_catalog(std::shared_ptr<const litrealm::book_collection> collection, const sort_spec sort)
+    {
+        if (!collection)
+        {
+            return;
+        }
+
+        std::lock_guard lock{m_mutex};
+        const auto      generation = m_generation.fetch_add(1) + 1;
+
+        m_cancel.store(true);
+        m_pending = request{
+            .collection   = std::move(collection),
+            .query        = {},
+            .options      = {},
+            .sort         = sort,
+            .generation   = generation,
+            .catalog_sort = true,
         };
 
         m_condition.notify_one();
@@ -99,38 +125,48 @@ namespace ui
 
             try
             {
-                auto options = current.options;
-                options.cancel = &m_cancel;
-
                 const auto started = std::chrono::steady_clock::now();
-                const auto found   = current.collection->search(current.query, options);
+                std::vector<const litrealm::book_item*> books;
+
+                if (current.catalog_sort)
+                {
+                    books = make_sorted_catalog(*current.collection, current.sort, &m_cancel);
+                }
+                else
+                {
+                    auto options   = current.options;
+                    options.cancel = &m_cancel;
+
+                    const auto found = current.collection->search(current.query, options);
+
+                    if (m_cancel.load() || current.generation != m_generation.load())
+                    {
+                        continue;
+                    }
+
+                    books.reserve(found.size());
+
+                    for (const auto& book : found)
+                    {
+                        books.push_back(&book.get());
+                    }
+
+                    sort_books(books, current.sort, &m_cancel);
+                }
 
                 if (m_cancel.load() || current.generation != m_generation.load())
                 {
                     continue;
                 }
 
-                auto books = std::vector<const litrealm::book_item*>{};
-                books.reserve(found.size());
-
-                for (const auto& book : found)
-                {
-                    books.push_back(&book.get());
-                }
-
-                sort_books(books, &m_cancel);
-
-                if (m_cancel.load() || current.generation != m_generation.load())
-                {
-                    continue;
-                }
-
-                auto result        = std::make_shared<search_result>();
-                result->generation = current.generation;
-                result->query      = current.query;
-                result->books      = std::move(books);
-                result->elapsed_ms =
+                auto result          = std::make_shared<search_result>();
+                result->generation   = current.generation;
+                result->query        = current.query;
+                result->books        = std::move(books);
+                result->elapsed_ms   =
                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+                result->catalog_sort = current.catalog_sort;
+                result->sort         = current.sort;
 
                 if (m_sink)
                 {

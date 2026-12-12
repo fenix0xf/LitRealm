@@ -146,4 +146,57 @@ namespace
         tests::expect(books.size() == 2 && books[0]->unique_id == 42 && books[1]->unique_id == 41,
                       "search results use the same order");
     }};
+
+    tests::test_adder sort_all_columns{"sort.all_columns", []
+    {
+        litrealm::book_item b1 = make_book(101, "Иванов,Иван,", "Альфа");
+        b1.series.name           = "Хроники";
+        b1.series.num_in_series  = 2;
+        b1.date                  = litrealm::book_date{"2010-01-01"};
+        b1.lang                  = "ru";
+        b1.file.size             = 500;
+
+        litrealm::book_item b2 = make_book(102, "Петров,Пётр,", "Бета");
+        b2.series.name           = "Хроники";
+        b2.series.num_in_series  = 1;
+        b2.date                  = litrealm::book_date{"1995-06-15"};
+        b2.lang                  = "en";
+        b2.file.size             = 2000;
+
+        litrealm::book_item b3 = make_book(103, "Абрамов,Антон,", "Гамма");
+        b3.lang                  = "";
+        b3.file.size             = 1000;
+
+        std::vector<const litrealm::book_item*> books{&b1, &b2, &b3};
+
+        // Year ASC: 1995, 2010, missing date last.
+        ui::sort_books(books, {.column = ui::sort_column::year, .ascending = true});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "year ASC puts missing dates last");
+
+        // Year DESC: 2010, 1995, missing date still last.
+        ui::sort_books(books, {.column = ui::sort_column::year, .ascending = false});
+        tests::expect(books[0]->unique_id == 101 && books[1]->unique_id == 102 && books[2]->unique_id == 103,
+                      "year DESC keeps missing dates last");
+
+        // Size DESC: 2000, 1000, 500.
+        ui::sort_books(books, {.column = ui::sort_column::size, .ascending = false});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 103 && books[2]->unique_id == 101,
+                      "size DESC orders by byte count");
+
+        // Series ASC: Хроники #1, Хроники #2, empty series last.
+        ui::sort_books(books, {.column = ui::sort_column::series, .ascending = true});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "series ASC orders by name then num_in_series, empty last");
+
+        // Title DESC: Гамма, Бета, Альфа.
+        ui::sort_books(books, {.column = ui::sort_column::title, .ascending = false});
+        tests::expect(books[0]->unique_id == 103 && books[1]->unique_id == 102 && books[2]->unique_id == 101,
+                      "title DESC reverses alphabetical order");
+
+        // Lang ASC: en, ru, empty last.
+        ui::sort_books(books, {.column = ui::sort_column::lang, .ascending = true});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "lang ASC puts empty lang last");
+    }};
 }
