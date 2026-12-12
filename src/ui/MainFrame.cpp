@@ -169,9 +169,6 @@ namespace ui
             }
         }
 
-        const int status_widths[] = {-3, -1};
-        m_statusBar->SetStatusWidths(2, status_widths);
-
         // wxFormBuilder generates the toolbar tools with empty help strings, so they get no tooltips.
         m_toolBar->SetToolShortHelp(wxID_OPEN, _("Open an INPX library"));
         m_toolBar->SetToolShortHelp(wxID_SAVE, _("Save the selected book"));
@@ -191,7 +188,8 @@ namespace ui
         m_coverPanel->SetSizer(cover_sizer);
         m_cover->Hide();
 
-        m_details->SetBorders(0);
+        m_details->SetBorders(12);
+        m_details->SetCanFocus(false);
 
         m_search_timer.SetOwner(this, ID_SEARCH_TIMER);
         m_load_timer.SetOwner(this, ID_LOAD_TIMER);
@@ -460,8 +458,8 @@ namespace ui
         set_details_html("<h2>" + html_escape(_("LitRealm")) + "</h2><p>" +
                          html_escape(_("Open an INPX library to browse and search books.")) + "</p>");
 
-        SetStatusText(_("Open a library to start"), 0);
-        SetStatusText(_("No library loaded"), 1);
+        set_status_message(_("Open a library to start"));
+        set_right_status(_("No library loaded"));
     }
 
     void MainFrame::on_open_library(wxCommandEvent&)
@@ -524,8 +522,8 @@ namespace ui
             item->Enable(false);
         }
 
-        SetStatusText(_("Loading library..."), 0);
-        SetStatusText(to_wx_string(path.filename()), 1);
+        set_status_message(_("Loading library..."));
+        set_right_status(to_wx_string(path.filename()));
         m_load_timer.Start(100);
 
         auto absolute_path = std::filesystem::absolute(path, ec);
@@ -628,7 +626,7 @@ namespace ui
             {
                 m_searchCtrl->Enable(true);
                 m_list->Enable(true);
-                SetStatusText(_("Library loaded"), 0);
+                set_status_message(_("Library loaded"));
                 update_library_status();
                 apply_filter();
             }
@@ -690,10 +688,14 @@ namespace ui
         {
             m_cover_service->clear_cache();
         }
-        set_placeholder();
+
+        // Drop raw book pointers from the list before releasing the collection, and clear m_library /
+        // m_catalog before set_placeholder() so update_status_left() shows no stale book count.
+        m_list->SetBooks({});
         m_library.reset();
         m_catalog.clear();
         m_current_query.clear();
+        set_placeholder();
 
         // A load that finishes after the request would write its own path; keep the cleared state.
         wxConfigBase* config = wxConfigBase::Get();
@@ -701,8 +703,62 @@ namespace ui
         config->Flush();
     }
 
+    void MainFrame::set_status_message(const wxString& text)
+    {
+        m_status_message = text;
+        update_status_left();
+    }
+
+    void MainFrame::set_right_status(const wxString& text)
+    {
+        const int text_width = m_statusBar->GetTextExtent(text).GetWidth();
+        const int min_width  = m_statusBar->FromDIP(80);
+        const int padding    = m_statusBar->FromDIP(40); // margins + wxSTB_SIZEGRIP
+        int       width      = std::max(min_width, text_width + padding);
+
+        const int bar_width = m_statusBar->GetClientSize().x;
+        if (bar_width > 0)
+        {
+            width = std::min(width, std::max(min_width, bar_width / 2));
+        }
+
+        const int widths[] = {-1, width};
+        m_statusBar->SetStatusWidths(2, widths);
+        SetStatusText(text, 1);
+    }
+
+    void MainFrame::update_status_left()
+    {
+        if (!m_library || m_loading)
+        {
+            SetStatusText(m_status_message, 0);
+            return;
+        }
+
+        const size_t shown = m_list ? static_cast<size_t>(std::max(0, m_list->GetItemCount())) : 0;
+        const size_t total = m_catalog.size();
+
+        wxString left = wxString::Format(wxPLURAL("%s of %s book selected", "%s of %s books selected", static_cast<int>(total)),
+                                         format_count(shown),
+                                         format_count(total));
+
+        if (!m_status_message.empty())
+        {
+            left += " | " + m_status_message;
+        }
+
+        SetStatusText(left, 0);
+    }
+
     void MainFrame::update_library_status()
     {
+        update_status_left();
+
+        if (!m_library)
+        {
+            return;
+        }
+
         wxString status = _("Library");
         if (!m_library->collection_name.empty())
         {
@@ -714,9 +770,6 @@ namespace ui
             status += " " + from_utf8(m_library->version);
         }
 
-        status += " | " + wxString::Format(wxPLURAL("%s book", "%s books", static_cast<int>(m_catalog.size())),
-                                           format_count(m_catalog.size()));
-
         if (!m_library->failed_items.empty())
         {
             // A failed worker or a bad line leaves the library incomplete; the count is the number of
@@ -727,7 +780,7 @@ namespace ui
                                        format_count(skipped));
         }
 
-        SetStatusText(status, 1);
+        set_right_status(status);
     }
 
     void MainFrame::on_load_timer(wxTimerEvent&)
@@ -744,15 +797,14 @@ namespace ui
 
         if (total > 0 && done >= total)
         {
-            SetStatusText(_("Preparing catalog..."), 0);
+            set_status_message(_("Preparing catalog..."));
         }
         else
         {
-            SetStatusText(wxString::Format(wxPLURAL("Loading %s/%s, %s book", "Loading %s/%s, %s books", static_cast<int>(books)),
-                                           format_count(done),
-                                           format_count(total),
-                                           format_count(books)),
-                          0);
+            set_status_message(wxString::Format(wxPLURAL("Loading %s/%s, %s book", "Loading %s/%s, %s books", static_cast<int>(books)),
+                                                format_count(done),
+                                                format_count(total),
+                                                format_count(books)));
         }
     }
 
@@ -791,7 +843,7 @@ namespace ui
 
             std::println("Library load failed: {}", result->error);
             wxMessageBox(from_utf8(result->error), _("Library load failed"), wxOK | wxICON_ERROR, this);
-            SetStatusText(_("Library load failed"), 0);
+            set_status_message(_("Library load failed"));
 
             if (m_library)
             {
@@ -831,7 +883,7 @@ namespace ui
         m_searchCtrl->Enable(true);
         m_list->Enable(true);
 
-        SetStatusText(_("Library loaded"), 0);
+        set_status_message(_("Library loaded"));
         update_library_status();
 
         wxString title = "LitRealm";
@@ -917,6 +969,7 @@ namespace ui
     {
         clear_details();
         m_list->SetBooks({});
+        update_status_left();
         set_result_label(_("Type at least 3 characters in each word"));
 
         set_details_html("<p>" + html_escape(_("Type at least 3 characters in each word to search.")) + "</p>");
@@ -991,7 +1044,7 @@ namespace ui
                 m_catalog           = std::move(result->books);
                 m_catalog_sort_spec = result->sort;
                 apply_filter();
-                SetStatusText(wxString::Format(_("Sorted in %.0f ms"), result->elapsed_ms), 0);
+                set_status_message(wxString::Format(_("Sorted in %.0f ms"), result->elapsed_ms));
             }
             return;
         }
@@ -1000,7 +1053,7 @@ namespace ui
         {
             std::println("Search \"{}\" failed: {}", result->query, result->error);
             set_result_label(_("Search failed"));
-            SetStatusText(_("Search failed") + ": " + from_utf8(result->error), 0);
+            set_status_message(_("Search failed") + ": " + from_utf8(result->error));
             // The list still shows the previous query; clear it so the label and the rows agree.
             set_book_list({});
             return;
@@ -1022,7 +1075,7 @@ namespace ui
                                               format_count(count)));
         }
 
-        SetStatusText(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms), 0);
+        set_status_message(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms));
     }
 
     void MainFrame::apply_filter()
@@ -1040,7 +1093,7 @@ namespace ui
 
         if (m_catalog_sort_spec != m_sort_spec)
         {
-            SetStatusText(_("Sorting..."), 0);
+            set_status_message(_("Sorting..."));
             m_search_service->sort_catalog(m_library, m_sort_spec);
             return;
         }
@@ -1132,6 +1185,7 @@ namespace ui
         }
 
         update_save_button();
+        update_status_left();
     }
 
     void MainFrame::set_details_html(wxString html)
@@ -1478,7 +1532,7 @@ namespace ui
         }
         else
         {
-            SetStatusText(_("Sorting..."), 0);
+            set_status_message(_("Sorting..."));
             m_search_service->sort_catalog(m_library, m_sort_spec);
         }
     }
@@ -1792,10 +1846,9 @@ namespace ui
         wxString      filename_template;
         config->Read("export/filename_template", &filename_template, from_utf8(litrealm::default_filename_template));
 
-        SetStatusText(books.size() == 1
-                          ? _("Saving book...")
-                          : wxString::Format(_("Exporting 0/%s..."), format_count(books.size())),
-                      0);
+        set_status_message(books.size() == 1
+                               ? _("Saving book...")
+                               : wxString::Format(_("Exporting 0/%s..."), format_count(books.size())));
 
         m_export_service->export_books(library, std::move(books), output_dir, filename_template.ToStdString(wxConvUTF8));
     }
@@ -1807,7 +1860,7 @@ namespace ui
             return;
         }
 
-        SetStatusText(_("Opening book..."), 0);
+        set_status_message(_("Opening book..."));
         m_export_service->open_book(m_library, *m_selected_book, user_cache_root() / "open");
     }
 
@@ -1820,7 +1873,7 @@ namespace ui
             return;
         }
 
-        SetStatusText(wxString::Format(_("Exporting %s/%s..."), format_count(progress->done), format_count(progress->total)), 0);
+        set_status_message(wxString::Format(_("Exporting %s/%s..."), format_count(progress->done), format_count(progress->total)));
     }
 
     void MainFrame::on_export_done(wxThreadEvent& event)
@@ -1838,7 +1891,7 @@ namespace ui
             {
                 if (wxLaunchDefaultApplication(to_wx_string(result->last_path)))
                 {
-                    SetStatusText(_("Opened:") + " " + to_wx_string(result->last_path.filename()), 0);
+                    set_status_message(_("Opened:") + " " + to_wx_string(result->last_path.filename()));
                 }
                 else
                 {
@@ -2132,9 +2185,8 @@ namespace ui
             return;
         }
 
-        // '/': focus search box when list or details pane has focus.
-        if (!ctrl && !alt && !shift && key == '/'
-            && (is_descendant_or_self(focus, m_list) || is_descendant_or_self(focus, m_details)))
+        // '/': focus search box when the book list has focus.
+        if (!ctrl && !alt && !shift && key == '/' && is_descendant_or_self(focus, m_list))
         {
             if (m_searchCtrl->IsEnabled())
             {

@@ -97,6 +97,9 @@ namespace ui
         void set_result_label(const wxString& text);
         void remember_book(const litrealm::book_item& book);
         void set_placeholder();
+        void set_status_message(const wxString& text);
+        void set_right_status(const wxString& text);
+        void update_status_left();
         void update_library_status();
         void show_short_query_hint();
         void save_view_settings();
@@ -127,6 +130,7 @@ namespace ui
         wxMenu*         m_recent_menu{};
         wxString        m_details_html;
         wxString        m_details_annotation;
+        wxString        m_status_message;
 
         std::shared_ptr<litrealm::book_collection> m_library;
         std::vector<const litrealm::book_item*>    m_catalog;
