@@ -227,11 +227,13 @@ add_executable(litrealm_tests
     src/books_common.cpp
     src/books_cover.cpp
     src/books_export.cpp
+    src/inpx/index_cache.cpp
     src/ui/I18n.cpp
     src/ui/BookSort.cpp
     src/ui/Format.cpp
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
+    src/ui/ExportService.cpp
     ${LITREALM_VENDOR_SOURCES}
 )
 

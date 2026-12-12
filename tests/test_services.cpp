@@ -3,6 +3,7 @@
 #include "test_framework.hpp"
 
 #include "ui/CoverService.hpp"
+#include "ui/ExportService.hpp"
 #include "ui/SearchService.hpp"
 
 #include <wx/init.h>
@@ -151,5 +152,35 @@ namespace
         service.stop();
 
         tests::expect(service.generation() != after_cancel, "stop moves the generation");
+    }};
+
+    tests::test_adder export_service_prune{"export.service_prune", []
+    {
+        std::error_code ec;
+        const auto      dir = std::filesystem::temp_directory_path() / "litrealm_tests" / "prune_open";
+
+        std::filesystem::remove_all(dir, ec);
+        std::filesystem::create_directories(dir, ec);
+
+        for (int i = 0; i < 5; ++i)
+        {
+            std::ofstream out{dir / std::format("file_{}.fb2", i), std::ios::binary};
+            out << std::string(100, 'x');
+        }
+
+        ui::ExportService::prune_open_dir(dir, 2, 1024 * 1024);
+
+        size_t remaining = 0;
+        for (const auto& entry : std::filesystem::directory_iterator{dir, ec})
+        {
+            if (entry.is_regular_file(ec))
+            {
+                ++remaining;
+            }
+        }
+
+        tests::expect(remaining == 2, "prune_open_dir trims files down to max_files");
+
+        std::filesystem::remove_all(dir, ec);
     }};
 }
