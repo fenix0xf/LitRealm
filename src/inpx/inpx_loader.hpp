@@ -172,6 +172,56 @@ namespace litrealm
             return rel;
         }
 
+        // Converts a FOLDER value inside an .inp row into a safe relative .zip path.
+        // Unlike sanitize_source_archive_path(), appends ".zip" unless already ending with ".zip"
+        // so dotted folder names (e.g. "books.v2") are preserved.
+        static std::filesystem::path sanitize_folder_archive_path(std::string_view folder_name)
+        {
+            std::string normalized{trim(folder_name)};
+            std::ranges::replace(normalized, '\\', '/');
+
+            if (normalized.empty() || normalized.front() == '/')
+            {
+                return {};
+            }
+
+            if (normalized.size() >= 2 && normalized[1] == ':')
+            {
+                return {};
+            }
+
+            std::filesystem::path rel;
+
+            for (auto part_range : normalized | std::views::split('/'))
+            {
+                const std::string_view part{part_range};
+
+                if (part.empty() || part == ".")
+                {
+                    continue;
+                }
+
+                if (part == "..")
+                {
+                    return {};
+                }
+
+                rel /= path_from_utf8(part);
+            }
+
+            if (rel.empty() || rel.is_absolute() || rel.has_root_name() || rel.has_root_directory())
+            {
+                return {};
+            }
+
+            if (!ends_with_ascii_ci(path_to_utf8(rel), ".zip"sv))
+            {
+                rel += ".zip";
+            }
+
+            return rel;
+        }
+
         enum class inpx_field
         {
             ignore,
@@ -189,6 +239,7 @@ namespace litrealm
             lang,
             librate,
             keywords,
+            folder,
         };
 
         static inpx_field parse_field(std::string_view token)
@@ -225,6 +276,7 @@ namespace litrealm
             if (upper == "LANG") return inpx_field::lang;
             if (upper == "LIBRATE") return inpx_field::librate;
             if (upper == "KEYWORDS") return inpx_field::keywords;
+            if (upper == "FOLDER") return inpx_field::folder;
 
             return inpx_field::ignore;
         }
@@ -241,12 +293,32 @@ namespace litrealm
             return fields;
         }
 
+        struct source_archive_table
+        {
+            std::vector<std::filesystem::path>             paths;
+            ankerl::unordered_dense::map<std::string, uint32_t> by_utf8;
+
+            uint32_t intern(std::filesystem::path path)
+            {
+                const std::string key = path_to_utf8(path);
+
+                if (const auto it = by_utf8.find(key); it != by_utf8.end())
+                {
+                    return it->second;
+                }
+
+                const auto id = static_cast<uint32_t>(paths.size());
+                paths.push_back(std::move(path));
+                by_utf8.emplace(key, id);
+                return id;
+            }
+        };
+
         struct thread_worker_data
         {
             const std::string                   worker_name;
             const std::filesystem::path         inpx_path;
             const std::span<const std::byte>    archive_bytes;
-            const uint32_t                      source_base;
             const std::span<std::string>        inp_namelist;
             const std::span<const inpx_field>   structure;
             load_progress*                      progress;
@@ -325,17 +397,19 @@ namespace litrealm
 
         static std::expected<void, std::string> inp_parse_line(book_collection&                    collection,
                                                               const std::span<const inpx_field> fields,
-                                                              const uint32_t                    source,
+                                                              const uint32_t                    default_source,
+                                                              source_archive_table&             sources,
                                                               std::string_view                  inp_line)
         {
             book_item item;
-            item.source = source;
+            item.source = default_source;
 
             std::string_view series_name{};
             std::string_view series_num{};
             std::string_view file_name{};
             std::string_view file_ext{};
             std::string_view file_size{};
+            std::string_view folder_name{};
 
             bool libid_seen{};
             bool libid_valid{};
@@ -400,6 +474,9 @@ namespace litrealm
                 case inpx_field::keywords:
                     inp_parse_items(item.keywords, value);
                     break;
+                case inpx_field::folder:
+                    folder_name = value;
+                    break;
                 case inpx_field::ignore:
                     break;
                 }
@@ -422,6 +499,13 @@ namespace litrealm
                 return std::unexpected{"Parse error, LIBID: empty or invalid"};
             }
 
+            if (!trim(folder_name).empty())
+            {
+                // A non-empty FOLDER overrides the .inp archive; if it fails sanitization,
+                // intern an empty path so book_archive_path() rejects it instead of falling back.
+                item.source = sources.intern(sanitize_folder_archive_path(folder_name));
+            }
+
             item.series = book_series{series_name, series_num};
             item.file   = book_file{file_name, file_ext, file_size};
 
@@ -435,7 +519,8 @@ namespace litrealm
 
         static void inp_parse(book_collection&                    collection,
                               const std::span<const inpx_field> fields,
-                              const uint32_t                    source,
+                              const uint32_t                    default_source,
+                              source_archive_table&             sources,
                               std::string_view                  inp_data,
                               const std::string&                inp_name)
         {
@@ -451,7 +536,7 @@ namespace litrealm
                     continue;
                 }
 
-                if (const auto result = inp_parse_line(collection, fields, source, line); !result) [[unlikely]]
+                if (const auto result = inp_parse_line(collection, fields, default_source, sources, line); !result) [[unlikely]]
                 {
                     collection.failed_items.emplace_back(std::format("{}; {} line: {}", result.error(), inp_name, line));
                 }
@@ -470,7 +555,8 @@ namespace litrealm
                 return;
             }
 
-            book_collection collection{};
+            book_collection      collection{};
+            source_archive_table sources{};
 
             for (size_t i = 0; i < data.inp_namelist.size(); ++i)
             {
@@ -482,8 +568,9 @@ namespace litrealm
                     return;
                 }
 
-                const auto& inp_name = data.inp_namelist[i];
-                auto        inp_data = arc.read_member(inp_name);
+                const auto&    inp_name       = data.inp_namelist[i];
+                const uint32_t default_source = sources.intern(sanitize_source_archive_path(inp_name));
+                auto           inp_data       = arc.read_member(inp_name);
 
                 if (!inp_data)
                 {
@@ -495,7 +582,8 @@ namespace litrealm
 
                 inp_parse(collection,
                           data.structure,
-                          data.source_base + static_cast<uint32_t>(i),
+                          default_source,
+                          sources,
                           bytes_to_sv(*inp_data),
                           inp_name);
 
@@ -506,7 +594,8 @@ namespace litrealm
                 }
             }
 
-            data.result = std::move(collection);
+            collection.source_archives = std::move(sources.paths);
+            data.result                = std::move(collection);
         }
 
         static std::expected<book_collection, std::string> join_results(std::vector<thread_worker_data>& workers)
@@ -541,6 +630,12 @@ namespace litrealm
 
             collection->data.reserve(total_books);
 
+            source_archive_table merged_sources;
+            for (auto& path : collection->source_archives)
+            {
+                merged_sources.intern(std::move(path));
+            }
+
             std::vector<book_item::book_id> duplicates;
 
             for (auto& worker : workers)
@@ -550,8 +645,21 @@ namespace litrealm
                     continue;
                 }
 
+                std::vector<uint32_t> source_remap;
+                source_remap.reserve(worker.result->source_archives.size());
+
+                for (auto& path : worker.result->source_archives)
+                {
+                    source_remap.push_back(merged_sources.intern(std::move(path)));
+                }
+
                 for (auto& [id, item] : worker.result->data)
                 {
+                    if (item.source < source_remap.size())
+                    {
+                        item.source = source_remap[item.source];
+                    }
+
                     if (auto [_, inserted] = collection->data.try_emplace(id, std::move(item)); !inserted)
                     {
                         duplicates.push_back(id);
@@ -562,6 +670,8 @@ namespace litrealm
                 collection->index.append(std::move(worker.result->index));
                 collection->failed_items.append_range(worker.result->failed_items);
             }
+
+            collection->source_archives = std::move(merged_sources.paths);
 
             // A failed worker leaves a partial library; keep its reason next to the per-line failures so
             // the caller can report that the load is incomplete.
@@ -701,7 +811,6 @@ namespace litrealm
                     workers.emplace_back(std::format("Thread {}, files {}", i, size),
                                          path,
                                          std::span<const std::byte>{*archive_bytes},
-                                         static_cast<uint32_t>(offset),
                                          inp_files.subspan(offset, size),
                                          std::span<const inpx_field>{structure_fields},
                                          progress);
@@ -753,13 +862,7 @@ namespace litrealm
             loaded->inpx_path       = path;
             loaded->collection_name = first_line(collection_info);
             loaded->version         = trim(version_info);
-
-            loaded->source_archives.reserve(inp_namelist.size());
-
-            for (const auto& inp_name : inp_namelist)
-            {
-                loaded->source_archives.emplace_back(sanitize_source_archive_path(inp_name));
-            }
+            loaded->index.optimize();
 
             return loaded;
         }

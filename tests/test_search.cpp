@@ -169,4 +169,59 @@ namespace
 
         tests::expect(contains(found, 50), "invalid UTF-8 byte in author does not hide the book title from search");
     }};
+
+    tests::test_adder search_operators{"search.operators", []
+    {
+        litrealm::book_collection collection;
+
+        auto b1 = make_book(60, "Стругацкий,Аркадий,Натанович", "Понедельник начинается в субботу");
+        b1.series.name = "Миры \"Стругацких\"";
+        b1.genres      = {"sf"};
+        b1.lang        = "ru";
+        b1.file.ext    = "fb2";
+        b1.date        = litrealm::book_date{"1965-01-01"};
+        b1.rate        = 5;
+        add_book(collection, std::move(b1));
+
+        auto b2 = make_book(61, "Стругацкий,Борис,Натанович", "Хроника: завтра");
+        b2.series.name = "Миры братьев";
+        b2.genres      = {"sf_history"};
+        b2.lang        = "en";
+        b2.file.ext    = "epub";
+        b2.date        = litrealm::book_date{"1985-05-10"};
+        b2.rate        = 3;
+        add_book(collection, std::move(b2));
+
+        // author: token-set match regardless of word order, and short initial matches at word boundary only.
+        const auto by_author = collection.search(R"(author:"аркадий стругацкий")");
+        tests::expect(by_author.size() == 1 && contains(by_author, 60), "author: matches first-last order");
+
+        const auto by_initial = collection.search(R"(author:"стругацкий а")");
+        tests::expect(by_initial.size() == 1 && contains(by_initial, 60),
+                      "author: short initial matches at word boundary only");
+
+        // series: with escaped quotes.
+        const auto by_series = collection.search(R"(series:"Миры \"Стругацких\"")");
+        tests::expect(by_series.size() == 1 && contains(by_series, 60), "series: handles escaped quotes");
+
+        // Exact genre: does not match sf_history.
+        const auto by_genre = collection.search("genre:sf");
+        tests::expect(by_genre.size() == 1 && contains(by_genre, 60), "genre:sf matches exact genre only");
+
+        // Metadata-only queries without 3-char text tokens.
+        const auto by_lang_year = collection.search("lang:en year:1980..1990 ext:.epub rate:3..4");
+        tests::expect(by_lang_year.size() == 1 && contains(by_lang_year, 61), "metadata-only range/exact filters work");
+
+        // Negation.
+        const auto negated = collection.search("стругацкий -понедельник");
+        tests::expect(negated.size() == 1 && contains(negated, 61), "negated clause excludes matching book");
+
+        // Unknown prefix falls back to plain text.
+        const auto colon_title = collection.search("хроника:завтра");
+        tests::expect(colon_title.size() == 1 && contains(colon_title, 61), "unknown prefix falls back to plain text");
+
+        // Short text-only and negated-only queries are not runnable.
+        tests::expect(!litrealm::parse_search_query("author:а").is_runnable(), "short author-only query is not runnable");
+        tests::expect(!litrealm::parse_search_query("-понедельник").is_runnable(), "negation-only query is not runnable");
+    }};
 }

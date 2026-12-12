@@ -740,4 +740,56 @@ namespace
 
         std::filesystem::remove(trav_path);
     }};
+
+    tests::test_adder inpx_folder_column{"inpx.folder_column", []
+    {
+        const std::string structure = "AUTHOR;TITLE;LIBID;FOLDER\n";
+        const std::string line_a =
+            tests::make_inp_line({"Иванов,Иван,", "Book A", "9101", "books.v2"}) + "\n"
+            + tests::make_inp_line({"Иванов,Иван,", "Book B", "9102", "sub\\pack.zip"}) + "\n"
+            + tests::make_inp_line({"Иванов,Иван,", "Book C", "9103", ""}) + "\n"
+            + tests::make_inp_line({"Иванов,Иван,", "Book D", "9104", "../escape.zip"}) + "\n";
+        const std::string line_b =
+            tests::make_inp_line({"Петров,Пётр,", "Book E", "9105", "books.v2"}) + "\n";
+
+        const auto path = tests::write_temp_inpx("folder_col.inpx",
+        {
+            {"structure.info", structure},
+            {"a.inp", line_a},
+            {"b.inp", line_b},
+        });
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(path);
+
+        tests::expect(collection.has_value(), "load with FOLDER column must succeed");
+
+        if (collection)
+        {
+            const auto check = [&](uint32_t id, const std::filesystem::path& expected_rel)
+            {
+                const auto it = collection->data.find(id);
+                tests::expect(it != collection->data.end(), std::format("book {} present", id));
+                if (it != collection->data.end())
+                {
+                    const auto arch = litrealm::book_archive_path(*collection, it->second);
+                    tests::expect(arch.has_value() && *arch == collection->inpx_path.parent_path() / expected_rel,
+                                  std::format("book {} archive matches {}", id, expected_rel.string()));
+                }
+            };
+
+            check(9101, "books.v2.zip");
+            check(9102, std::filesystem::path{"sub"} / "pack.zip");
+            check(9103, "a.zip");
+            check(9105, "books.v2.zip");
+
+            if (const auto it = collection->data.find(9104); it != collection->data.end())
+            {
+                tests::expect(!litrealm::book_archive_path(*collection, it->second).has_value(),
+                              "traversal FOLDER is rejected instead of falling back to .inp");
+            }
+        }
+
+        std::filesystem::remove(path);
+    }};
 }

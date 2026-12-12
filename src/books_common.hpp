@@ -45,6 +45,18 @@ namespace litrealm
                   | ((uint64_t{data[2]} & codepoint_mask) << 42)}
         {}
 
+        [[nodiscard]] static constexpr u8trigram from_u64(const uint64_t raw) noexcept
+        {
+            u8trigram tg;
+            tg.m_u64 = raw;
+            return tg;
+        }
+
+    private:
+        constexpr u8trigram() noexcept = default;
+
+    public:
+
         [[nodiscard]] uint64_t u64() const
         {
             return m_u64;
@@ -113,6 +125,12 @@ namespace litrealm
     struct book_author
     {
         book_author() = delete;
+
+        book_author(std::string last, std::string first, std::string middle) :
+            last_name{std::move(last)}
+          , first_name{std::move(first)}
+          , middle_name{std::move(middle)}
+        {}
 
         explicit book_author(std::string_view sep_lfm_name, const char sep)
         {
@@ -192,9 +210,21 @@ namespace litrealm
             m_date = detail::parse_iso_date_fast(s).value_or(std::chrono::sys_days::min());
         }
 
+        [[nodiscard]] static constexpr book_date from_sys_days(const std::chrono::sys_days d) noexcept
+        {
+            book_date bd;
+            bd.m_date = d;
+            return bd;
+        }
+
         [[nodiscard]] std::chrono::year_month_day get() const
         {
             return std::chrono::year_month_day{m_date};
+        }
+
+        [[nodiscard]] std::chrono::sys_days sys_days() const noexcept
+        {
+            return m_date;
         }
 
         [[nodiscard]] bool is_valid() const
@@ -636,6 +666,29 @@ namespace litrealm
             index.m_trigram_rindex.clear();
         }
 
+        void optimize() noexcept
+        {
+            for (auto& [trigram, roaring] : m_trigram_rindex)
+            {
+                roaring.runOptimize();
+            }
+        }
+
+        [[nodiscard]] const ankerl::unordered_dense::map<u8trigram, roaring::Roaring>& entries() const noexcept
+        {
+            return m_trigram_rindex;
+        }
+
+        void reserve_trigrams(const size_t count)
+        {
+            m_trigram_rindex.reserve(count);
+        }
+
+        void emplace_trigram(const u8trigram tg, roaring::Roaring&& roaring)
+        {
+            m_trigram_rindex.try_emplace(tg, std::move(roaring));
+        }
+
         void remove_ids(const std::span<const book_item::book_id> ids)
         {
             roaring::Roaring excluded;
@@ -738,6 +791,382 @@ namespace litrealm
         deleted,
     };
 
+    enum class query_field
+    {
+        plain,
+        author,
+        title,
+        series,
+        lang,
+        genre,
+        ext,
+        year,
+        rate,
+    };
+
+    struct query_range
+    {
+        std::optional<int32_t> min;
+        std::optional<int32_t> max;
+        bool                   valid{};
+
+        [[nodiscard]] bool contains(const int32_t value) const noexcept
+        {
+            if (!valid)
+            {
+                return false;
+            }
+
+            if (min && value < *min)
+            {
+                return false;
+            }
+
+            if (max && value > *max)
+            {
+                return false;
+            }
+
+            return true;
+        }
+    };
+
+    struct query_clause
+    {
+        query_field              field{query_field::plain};
+        bool                     negated{};
+        std::string              normalized_value;
+        std::vector<std::string> tokens;
+        query_range              range;
+    };
+
+    struct search_query
+    {
+        std::vector<query_clause> clauses;
+        std::vector<std::string>  trigram_tokens;
+        bool                      has_positive_metadata_filter{};
+        bool                      has_any_non_space{};
+
+        [[nodiscard]] bool is_runnable() const noexcept
+        {
+            return !trigram_tokens.empty() || has_positive_metadata_filter;
+        }
+    };
+
+    namespace detail
+    {
+        inline bool parse_i32(const std::string_view text, int32_t& value) noexcept
+        {
+            if (text.empty())
+            {
+                return false;
+            }
+
+            int32_t    parsed{};
+            const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+
+            if (result.ec != std::errc{} || result.ptr != text.data() + text.size())
+            {
+                return false;
+            }
+
+            value = parsed;
+            return true;
+        }
+
+        inline query_range parse_query_range(const std::string_view text) noexcept
+        {
+            query_range range{};
+
+            if (text.empty())
+            {
+                return range;
+            }
+
+            const auto dots = text.find("..");
+
+            if (dots == std::string_view::npos)
+            {
+                int32_t single{};
+
+                if (!parse_i32(text, single))
+                {
+                    return range;
+                }
+
+                range.min   = single;
+                range.max   = single;
+                range.valid = true;
+                return range;
+            }
+
+            const auto lhs = text.substr(0, dots);
+            const auto rhs = text.substr(dots + 2);
+
+            if (lhs.empty() && rhs.empty())
+            {
+                return range;
+            }
+
+            if (!lhs.empty())
+            {
+                int32_t lo{};
+
+                if (!parse_i32(lhs, lo))
+                {
+                    return range;
+                }
+
+                range.min = lo;
+            }
+
+            if (!rhs.empty())
+            {
+                int32_t hi{};
+
+                if (!parse_i32(rhs, hi))
+                {
+                    return range;
+                }
+
+                range.max = hi;
+            }
+
+            if (range.min && range.max && *range.min > *range.max)
+            {
+                return query_range{};
+            }
+
+            range.valid = true;
+            return range;
+        }
+
+        inline std::optional<query_field> parse_query_field_prefix(const std::string_view prefix) noexcept
+        {
+            std::string lower;
+            lower.reserve(prefix.size());
+
+            for (unsigned char c : prefix)
+            {
+                lower.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c));
+            }
+
+            if (lower == "author") return query_field::author;
+            if (lower == "title") return query_field::title;
+            if (lower == "series") return query_field::series;
+            if (lower == "lang") return query_field::lang;
+            if (lower == "genre") return query_field::genre;
+            if (lower == "ext") return query_field::ext;
+            if (lower == "year") return query_field::year;
+            if (lower == "rate") return query_field::rate;
+
+            return std::nullopt;
+        }
+
+        inline std::string unquote_query_value(const std::string_view raw, size_t& pos)
+        {
+            std::string out;
+
+            if (pos < raw.size() && raw[pos] == '"')
+            {
+                ++pos;
+
+                while (pos < raw.size())
+                {
+                    if (raw[pos] == '\\' && pos + 1 < raw.size())
+                    {
+                        out.push_back(raw[pos + 1]);
+                        pos += 2;
+                        continue;
+                    }
+
+                    if (raw[pos] == '"')
+                    {
+                        ++pos;
+                        break;
+                    }
+
+                    out.push_back(raw[pos++]);
+                }
+            }
+            else
+            {
+                while (pos < raw.size() && raw[pos] != ' ' && raw[pos] != '\t' && raw[pos] != '\r' && raw[pos] != '\n')
+                {
+                    out.push_back(raw[pos++]);
+                }
+            }
+
+            return out;
+        }
+    }
+
+    inline search_query parse_search_query(const std::string_view raw)
+    {
+        search_query query;
+        size_t       pos = 0;
+
+        while (pos < raw.size())
+        {
+            while (pos < raw.size() && (raw[pos] == ' ' || raw[pos] == '\t' || raw[pos] == '\r' || raw[pos] == '\n'))
+            {
+                ++pos;
+            }
+
+            if (pos >= raw.size())
+            {
+                break;
+            }
+
+            query.has_any_non_space = true;
+
+            bool negated = false;
+
+            if (raw[pos] == '-' && pos + 1 < raw.size()
+                && raw[pos + 1] != ' ' && raw[pos + 1] != '\t' && raw[pos + 1] != '\r' && raw[pos + 1] != '\n')
+            {
+                negated = true;
+                ++pos;
+            }
+
+            query_field field = query_field::plain;
+            std::string value;
+
+            if (raw[pos] == '"')
+            {
+                value = detail::unquote_query_value(raw, pos);
+            }
+            else
+            {
+                const size_t start = pos;
+
+                while (pos < raw.size() && raw[pos] != ' ' && raw[pos] != '\t' && raw[pos] != '\r' && raw[pos] != '\n'
+                       && raw[pos] != ':')
+                {
+                    ++pos;
+                }
+
+                if (pos < raw.size() && raw[pos] == ':')
+                {
+                    if (const auto parsed_field = detail::parse_query_field_prefix(raw.substr(start, pos - start)))
+                    {
+                        field = *parsed_field;
+                        ++pos; // consume ':'
+                        value = detail::unquote_query_value(raw, pos);
+                    }
+                    else
+                    {
+                        // Unknown prefix (e.g. "foo:bar"): keep as plain text token.
+                        pos   = start;
+                        value = detail::unquote_query_value(raw, pos);
+                    }
+                }
+                else
+                {
+                    value = std::string{raw.substr(start, pos - start)};
+                }
+            }
+
+            if (value.empty())
+            {
+                continue;
+            }
+
+            query_clause clause;
+            clause.field   = field;
+            clause.negated = negated;
+
+            if (field == query_field::year || field == query_field::rate)
+            {
+                clause.range = detail::parse_query_range(value);
+
+                if (!negated && clause.range.valid)
+                {
+                    query.has_positive_metadata_filter = true;
+                }
+
+                query.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::lang || field == query_field::genre || field == query_field::ext)
+            {
+                std::string_view sv = value;
+
+                if (field == query_field::ext)
+                {
+                    while (!sv.empty() && sv.front() == '.')
+                    {
+                        sv.remove_prefix(1);
+                    }
+                }
+
+                clause.normalized_value = book_index::normalize(sv);
+
+                if (!clause.normalized_value.empty())
+                {
+                    if (!negated)
+                    {
+                        query.has_positive_metadata_filter = true;
+                    }
+
+                    query.clauses.push_back(std::move(clause));
+                }
+
+                continue;
+            }
+
+            // Text fields: plain, author, title, series.
+            clause.normalized_value = book_index::normalize(value);
+            const auto all_tokens   = book_index::search_tokens(clause.normalized_value);
+
+            for (const auto token : all_tokens)
+            {
+                if (book_index::codepoint_count(token) >= u8trigram::size)
+                {
+                    clause.tokens.emplace_back(token);
+
+                    if (!negated)
+                    {
+                        query.trigram_tokens.emplace_back(token);
+                    }
+                }
+                else if (field == query_field::author && !token.empty())
+                {
+                    // Short initials in author: are still kept for verification when paired with other tokens.
+                    clause.tokens.emplace_back(token);
+                }
+            }
+
+            if (!clause.tokens.empty())
+            {
+                query.clauses.push_back(std::move(clause));
+            }
+        }
+
+        return query;
+    }
+
+    inline std::string quote_query_value(const std::string_view value)
+    {
+        std::string out;
+        out.reserve(value.size() + 2);
+        out.push_back('"');
+
+        for (const char c : value)
+        {
+            if (c == '"' || c == '\\')
+            {
+                out.push_back('\\');
+            }
+
+            out.push_back(c);
+        }
+
+        out.push_back('"');
+        return out;
+    }
+
     struct search_options
     {
         books_filter             filter{books_filter::active};
@@ -789,76 +1218,260 @@ namespace litrealm
                 return books{};
             }
 
-            const std::string normalized_query = book_index::normalize(u8text);
-            const auto        all_tokens       = book_index::search_tokens(normalized_query);
+            const search_query parsed = parse_search_query(u8text);
 
-            std::vector<std::string_view> tokens;
-            tokens.reserve(all_tokens.size());
-
-            for (auto token : all_tokens)
-            {
-                // Ignore punctuation-only fragments and short words (initials).
-                if (book_index::codepoint_count(token) >= u8trigram::size)
-                {
-                    tokens.push_back(token);
-                }
-            }
-
-            if (tokens.empty())
+            if (!parsed.is_runnable())
             {
                 return books{};
             }
 
-            const book_index::book_ids ids = index.search_normalized_tokens(tokens, options.cancel);
+            std::string buffer;
+            std::string normalized_text;
+            std::string field_buffer;
+            std::string normalized_field;
 
-            books       result{};
-            std::string buffer{};
-            std::string normalized_text{};
-            size_t      checked{};
-
-            for (auto book_id : ids)
+            const auto matches_clause = [&](const book_item& book, const query_clause& clause, bool& rindex_ready) -> bool
             {
-                if (((++checked & 0xFFu) == 0) && options.cancel && options.cancel->load())
+                switch (clause.field)
                 {
-                    return books{};
+                case query_field::year:
+                    if (!book.date.is_valid())
+                    {
+                        return false;
+                    }
+                    return clause.range.contains(static_cast<int32_t>(book.date.get().year()));
+
+                case query_field::rate:
+                    if (book.rate < 0)
+                    {
+                        return false;
+                    }
+                    return clause.range.contains(book.rate);
+
+                case query_field::lang:
+                    book_index::normalize_into(book.lang, normalized_field);
+                    return normalized_field == clause.normalized_value;
+
+                case query_field::ext:
+                {
+                    std::string_view ext = book.file.ext;
+                    while (!ext.empty() && ext.front() == '.')
+                    {
+                        ext.remove_prefix(1);
+                    }
+                    book_index::normalize_into(ext, normalized_field);
+                    return normalized_field == clause.normalized_value;
                 }
 
-                const auto it = data.find(book_id);
+                case query_field::genre:
+                    for (const auto& genre : book.genres)
+                    {
+                        book_index::normalize_into(genre, normalized_field);
+                        if (normalized_field == clause.normalized_value)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
 
-                if (it == data.end()) [[unlikely]]
-                {
-                    continue;
+                case query_field::author:
+                    for (const auto& author : book.authors)
+                    {
+                        field_buffer.clear();
+                        if (!author.last_name.empty())
+                        {
+                            field_buffer.append(author.last_name);
+                            field_buffer.push_back(' ');
+                        }
+                        if (!author.first_name.empty())
+                        {
+                            field_buffer.append(author.first_name);
+                            field_buffer.push_back(' ');
+                        }
+                        if (!author.middle_name.empty())
+                        {
+                            field_buffer.append(author.middle_name);
+                        }
+
+                        book_index::normalize_into(field_buffer, normalized_field);
+
+                        bool all_found = true;
+                        for (const auto& token : clause.tokens)
+                        {
+                            if (book_index::codepoint_count(token) < u8trigram::size)
+                            {
+                                // Match short initials at word boundaries so "А" does not match inside "Стругацкий".
+                                bool matched_word = false;
+                                for (size_t p = normalized_field.find(token); p != std::string::npos;
+                                     p        = normalized_field.find(token, p + 1))
+                                {
+                                    if (p == 0 || normalized_field[p - 1] == ' ')
+                                    {
+                                        matched_word = true;
+                                        break;
+                                    }
+                                }
+
+                                if (!matched_word)
+                                {
+                                    all_found = false;
+                                    break;
+                                }
+                            }
+                            else if (normalized_field.find(token) == std::string::npos)
+                            {
+                                all_found = false;
+                                break;
+                            }
+                        }
+
+                        if (all_found)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+
+                case query_field::title:
+                    book_index::normalize_into(book.title, normalized_field);
+                    for (const auto& token : clause.tokens)
+                    {
+                        if (normalized_field.find(token) == std::string::npos)
+                        {
+                            return false;
+                        }
+                    }
+                    return true;
+
+                case query_field::series:
+                    if (book.series.name.empty())
+                    {
+                        return false;
+                    }
+                    book_index::normalize_into(book.series.name, normalized_field);
+                    for (const auto& token : clause.tokens)
+                    {
+                        if (normalized_field.find(token) == std::string::npos)
+                        {
+                            return false;
+                        }
+                    }
+                    return true;
+
+                case query_field::plain:
+                    if (!rindex_ready)
+                    {
+                        book.rindex_text(buffer);
+                        book_index::normalize_into(buffer, normalized_text);
+                        rindex_ready = true;
+                    }
+                    for (const auto& token : clause.tokens)
+                    {
+                        if (normalized_text.find(token) == std::string::npos)
+                        {
+                            return false;
+                        }
+                    }
+                    return true;
                 }
 
-                const auto& book = it->second;
+                return false;
+            };
 
+            const auto matches_book = [&](const book_item& book) -> bool
+            {
                 if (options.filter == books_filter::active && book.is_deleted)
                 {
-                    continue;
+                    return false;
                 }
 
                 if (options.filter == books_filter::deleted && !book.is_deleted)
                 {
-                    continue;
+                    return false;
                 }
 
-                // The trigram index is only a prefilter; confirm every token on normalized text.
-                book.rindex_text(buffer);
-                book_index::normalize_into(buffer, normalized_text);
-                bool matches = true;
+                bool rindex_ready = false;
 
-                for (auto token : tokens)
+                // Evaluate cheap metadata filters first before normalizing full rindex text.
+                for (const auto& clause : parsed.clauses)
                 {
-                    if (normalized_text.find(token) == std::string::npos)
+                    if (clause.field == query_field::plain || clause.field == query_field::author
+                        || clause.field == query_field::title || clause.field == query_field::series)
                     {
-                        matches = false;
-                        break;
+                        continue;
+                    }
+
+                    const bool matched = matches_clause(book, clause, rindex_ready);
+                    if (clause.negated ? matched : !matched)
+                    {
+                        return false;
                     }
                 }
 
-                if (matches)
+                for (const auto& clause : parsed.clauses)
                 {
-                    result.emplace_back(book);
+                    if (clause.field != query_field::plain && clause.field != query_field::author
+                        && clause.field != query_field::title && clause.field != query_field::series)
+                    {
+                        continue;
+                    }
+
+                    const bool matched = matches_clause(book, clause, rindex_ready);
+                    if (clause.negated ? matched : !matched)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            };
+
+            books  result{};
+            size_t checked{};
+
+            if (!parsed.trigram_tokens.empty())
+            {
+                std::vector<std::string_view> trigram_views;
+                trigram_views.reserve(parsed.trigram_tokens.size());
+                for (const auto& token : parsed.trigram_tokens)
+                {
+                    trigram_views.emplace_back(token);
+                }
+
+                const book_index::book_ids ids = index.search_normalized_tokens(trigram_views, options.cancel);
+
+                for (auto book_id : ids)
+                {
+                    if (((++checked & 0xFFu) == 0) && options.cancel && options.cancel->load())
+                    {
+                        return books{};
+                    }
+
+                    const auto it = data.find(book_id);
+                    if (it == data.end()) [[unlikely]]
+                    {
+                        continue;
+                    }
+
+                    if (matches_book(it->second))
+                    {
+                        result.emplace_back(it->second);
+                    }
+                }
+            }
+            else
+            {
+                for (const auto& [id, book] : data)
+                {
+                    if (((++checked & 0xFFu) == 0) && options.cancel && options.cancel->load())
+                    {
+                        return books{};
+                    }
+
+                    if (matches_book(book))
+                    {
+                        result.emplace_back(book);
+                    }
                 }
             }
 
