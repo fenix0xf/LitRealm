@@ -26,6 +26,15 @@ namespace ui
         m_condition.notify_all();
     }
 
+    void CoverService::clear_cache()
+    {
+        std::lock_guard lock{m_mutex};
+        ++m_cache_epoch;
+        m_lru.clear();
+        m_lru_map.clear();
+        m_cache_bytes = 0;
+    }
+
     void CoverService::request(std::shared_ptr<const litrealm::book_collection> collection, const litrealm::book_item& book)
     {
         if (!collection)
@@ -86,26 +95,91 @@ namespace ui
             auto result        = std::make_shared<cover_result>();
             result->generation = current.generation;
 
-            try
-            {
-                auto bytes = litrealm::extract_cover(*current.collection, *current.book);
+            const auto book_id     = current.book->unique_id;
+            uint64_t   cache_epoch = 0;
+            bool       cached      = false;
 
-                if (!bytes)
+            {
+                std::lock_guard lock{m_mutex};
+                cache_epoch = m_cache_epoch;
+
+                if (const auto it = m_lru_map.find(book_id); it != m_lru_map.end())
                 {
-                    result->error = bytes.error();
-                }
-                else
-                {
-                    result->bytes = std::move(*bytes);
+                    m_lru.splice(m_lru.begin(), m_lru, it->second);
+                    result->bytes           = it->second->bytes;
+                    result->annotation_html = it->second->annotation_html;
+                    result->error           = it->second->cover_error;
+                    cached                  = true;
                 }
             }
-            catch (const std::exception& e)
+
+            if (!cached)
             {
-                result->error = e.what();
-            }
-            catch (...)
-            {
-                result->error = "unknown cover error";
+                bool cacheable = false;
+
+                try
+                {
+                    auto preview = litrealm::extract_preview(*current.collection, *current.book);
+
+                    if (!preview)
+                    {
+                        result->error = preview.error();
+                    }
+                    else
+                    {
+                        result->bytes           = std::move(preview->cover_bytes);
+                        result->annotation_html = std::move(preview->annotation_html);
+                        result->error           = std::move(preview->cover_error);
+                        cacheable               = true;
+                    }
+                }
+                catch (const std::exception& e)
+                {
+                    result->error = e.what();
+                }
+                catch (...)
+                {
+                    result->error = "unknown cover error";
+                }
+
+                if (cacheable)
+                {
+                    const size_t entry_bytes = result->bytes.size() + result->annotation_html.size();
+
+                    if (entry_bytes <= max_cache_bytes)
+                    {
+                        std::lock_guard lock{m_mutex};
+
+                        // Do not poison the new library's cache if clear_cache() ran during extraction.
+                        if (cache_epoch == m_cache_epoch)
+                        {
+                            if (const auto existing = m_lru_map.find(book_id); existing != m_lru_map.end())
+                            {
+                                m_cache_bytes -= existing->second->bytes.size() + existing->second->annotation_html.size();
+                                m_lru.erase(existing->second);
+                                m_lru_map.erase(existing);
+                            }
+
+                            while (!m_lru.empty()
+                                   && (m_lru.size() >= max_cache_entries || m_cache_bytes + entry_bytes > max_cache_bytes))
+                            {
+                                const auto& back = m_lru.back();
+                                m_cache_bytes -= back.bytes.size() + back.annotation_html.size();
+                                m_lru_map.erase(back.id);
+                                m_lru.pop_back();
+                            }
+
+                            m_lru.push_front(cache_entry{
+                                .id              = book_id,
+                                .bytes           = result->bytes,
+                                .annotation_html = result->annotation_html,
+                                .cover_error     = result->error,
+                            });
+                            m_lru_map.emplace(book_id, m_lru.begin());
+                            m_cache_bytes += entry_bytes;
+                        }
+                    }
+                }
             }
 
             if (current.generation != m_generation.load())

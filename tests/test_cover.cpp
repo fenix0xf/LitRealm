@@ -342,4 +342,69 @@ namespace
             }
         }
     }};
+
+    tests::test_adder cover_annotation_and_partial{"cover.annotation_and_partial", []
+    {
+        // UTF-8 annotation with XML entities, HTML-injection attempt, and broken cover binary.
+        const std::string fb2 = R"(<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">
+<description><title-info><book-title>Test</book-title>
+<annotation><p>Цитата &quot;Привет&quot; &#x2014; &lt;script&gt;alert(1)&lt;/script&gt;</p><p><emphasis>Курсив</emphasis></p></annotation>
+<coverpage><image l:href="#broken.png"/></coverpage>
+</title-info></description>
+<body><section><p>Текст</p></section></body>
+<binary id="broken.png" content-type="image/png"></binary>
+</FictionBook>)";
+
+        auto collection = load_fb2_book("cover_annot_utf8.inpx", "5020", fb2);
+        tests::expect(collection.has_value(), "load must succeed");
+
+        if (collection)
+        {
+            const auto it = collection->data.find(5020);
+            tests::expect(it != collection->data.end(), "book 5020 present");
+
+            if (it != collection->data.end())
+            {
+                const auto preview = litrealm::extract_preview(*collection, it->second);
+                tests::expect(preview.has_value(), "extract_preview succeeds with partial result");
+
+                if (preview)
+                {
+                    tests::expect(!preview->cover_error.empty(), "broken cover error is preserved");
+                    tests::expect(preview->annotation_html.find("&quot;Привет&quot;") != std::string::npos,
+                                  "XML entities decoded and re-escaped cleanly");
+                    tests::expect(preview->annotation_html.find("—") != std::string::npos,
+                                  "hex numeric entity decoded to UTF-8");
+                    tests::expect(preview->annotation_html.find("&lt;script&gt;") != std::string::npos,
+                                  "HTML injection inside XML entity is escaped");
+                    tests::expect(preview->annotation_html.find("<i>Курсив</i>") != std::string::npos,
+                                  "FB2 emphasis tag converted to italic HTML");
+                }
+            }
+        }
+
+        // windows-1251 encoded annotation.
+        const std::string utf8_cp = R"(<?xml version="1.0" encoding="windows-1251"?>
+<FictionBook><description><title-info><annotation><p>Описание книги</p></annotation></title-info></description></FictionBook>)";
+        const wxString    wx_cp   = wxString::FromUTF8(utf8_cp.data(), utf8_cp.size());
+        const wxCSConv    conv{wxFONTENCODING_CP1251};
+        const auto        encoded = wx_cp.mb_str(conv);
+        const std::string cp1251{encoded.data(), encoded.length()};
+
+        auto cp_col = load_fb2_book("cover_annot_cp1251.inpx", "5021", cp1251);
+        tests::expect(cp_col.has_value(), "cp1251 load must succeed");
+
+        if (cp_col)
+        {
+            const auto it = cp_col->data.find(5021);
+            if (it != cp_col->data.end())
+            {
+                const auto preview = litrealm::extract_preview(*cp_col, it->second);
+                tests::expect(preview.has_value()
+                                  && preview->annotation_html.find("Описание книги") != std::string::npos,
+                              "windows-1251 annotation converts to UTF-8");
+            }
+        }
+    }};
 }

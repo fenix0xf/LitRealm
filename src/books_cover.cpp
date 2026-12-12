@@ -6,13 +6,15 @@
 #include "inpx/zip_reader.hpp"
 
 #include <wx/base64.h>
+#include <wx/strconv.h>
 
 namespace litrealm
 {
     namespace
     {
-        constexpr size_t max_cover_bytes   = 16 * 1024 * 1024;
-        constexpr size_t max_encoded_bytes = 32 * 1024 * 1024;
+        constexpr size_t max_cover_bytes      = 16 * 1024 * 1024;
+        constexpr size_t max_encoded_bytes    = 32 * 1024 * 1024;
+        constexpr size_t max_annotation_bytes = 64 * 1024;
 
         struct binary_ref
         {
@@ -534,13 +536,412 @@ namespace litrealm
 
             return std::vector<std::byte>{};
         }
+        wxFontEncoding detect_xml_encoding(std::string_view data)
+        {
+            const auto header = data.substr(0, std::min<size_t>(data.size(), 256));
+            const auto decl   = find_ci(header, "<?xml");
+
+            if (decl == std::string_view::npos)
+            {
+                return wxFONTENCODING_UTF8;
+            }
+
+            const auto end = header.find("?>", decl + 5);
+
+            if (end == std::string_view::npos)
+            {
+                return wxFONTENCODING_UTF8;
+            }
+
+            const auto enc = attribute(header.substr(decl + 5, end - decl - 5), "encoding");
+
+            if (enc.empty() || ascii_equal_ci(enc, "utf-8") || ascii_equal_ci(enc, "utf8"))
+            {
+                return wxFONTENCODING_UTF8;
+            }
+
+            if (ascii_equal_ci(enc, "windows-1251") || ascii_equal_ci(enc, "cp1251"))
+            {
+                return wxFONTENCODING_CP1251;
+            }
+
+            if (ascii_equal_ci(enc, "koi8-r"))
+            {
+                return wxFONTENCODING_KOI8;
+            }
+
+            if (ascii_equal_ci(enc, "koi8-u"))
+            {
+                return wxFONTENCODING_KOI8_U;
+            }
+
+            if (ascii_equal_ci(enc, "iso-8859-1") || ascii_equal_ci(enc, "latin1"))
+            {
+                return wxFONTENCODING_ISO8859_1;
+            }
+
+            if (ascii_equal_ci(enc, "iso-8859-5"))
+            {
+                return wxFONTENCODING_ISO8859_5;
+            }
+
+            if (ascii_equal_ci(enc, "windows-1252") || ascii_equal_ci(enc, "cp1252"))
+            {
+                return wxFONTENCODING_CP1252;
+            }
+
+            return wxFONTENCODING_UTF8;
+        }
+
+        std::string to_utf8_from_encoding(std::string_view raw, const wxFontEncoding encoding)
+        {
+            if (raw.empty() || encoding == wxFONTENCODING_UTF8)
+            {
+                return std::string{raw};
+            }
+
+            // wxCSConv(wxFontEncoding) uses stateless built-in conversion tables (thread-safe).
+            const wxCSConv conv{encoding};
+            const wxString decoded{raw.data(), conv, raw.size()};
+
+            if (decoded.empty())
+            {
+                return std::string{raw};
+            }
+
+            return to_utf8(decoded);
+        }
+
+        void append_utf8_codepoint(std::string& out, const uint32_t cp)
+        {
+            if (cp == 0 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF))
+            {
+                return;
+            }
+
+            std::array<utf8proc_uint8_t, 4> encoded;
+            const auto                      len = utf8proc_encode_char(static_cast<utf8proc_int32_t>(cp), encoded.data());
+
+            if (len > 0)
+            {
+                out.append(reinterpret_cast<const char*>(encoded.data()), static_cast<size_t>(len));
+            }
+        }
+
+        std::string decode_xml_entities(std::string_view text)
+        {
+            std::string out;
+            out.reserve(text.size());
+
+            for (size_t i = 0; i < text.size();)
+            {
+                if (text[i] != '&')
+                {
+                    out.push_back(text[i++]);
+                    continue;
+                }
+
+                const auto semi = text.find(';', i + 1);
+
+                if (semi == std::string_view::npos || semi - i > 12)
+                {
+                    out.push_back(text[i++]);
+                    continue;
+                }
+
+                const auto entity = text.substr(i + 1, semi - i - 1);
+
+                if (entity == "amp")
+                {
+                    out.push_back('&');
+                }
+                else if (entity == "lt")
+                {
+                    out.push_back('<');
+                }
+                else if (entity == "gt")
+                {
+                    out.push_back('>');
+                }
+                else if (entity == "quot")
+                {
+                    out.push_back('"');
+                }
+                else if (entity == "apos")
+                {
+                    out.push_back('\'');
+                }
+                else if (entity == "nbsp")
+                {
+                    out.push_back(' ');
+                }
+                else if (entity.size() >= 2 && entity[0] == '#')
+                {
+                    uint32_t cp{};
+                    bool     ok = false;
+
+                    if ((entity[1] == 'x' || entity[1] == 'X') && entity.size() >= 3)
+                    {
+                        const auto res = std::from_chars(entity.data() + 2, entity.data() + entity.size(), cp, 16);
+                        ok             = res.ec == std::errc{} && res.ptr == entity.data() + entity.size();
+                    }
+                    else
+                    {
+                        const auto res = std::from_chars(entity.data() + 1, entity.data() + entity.size(), cp, 10);
+                        ok             = res.ec == std::errc{} && res.ptr == entity.data() + entity.size();
+                    }
+
+                    if (ok)
+                    {
+                        append_utf8_codepoint(out, cp);
+                    }
+                    else
+                    {
+                        out.append(text.substr(i, semi - i + 1));
+                    }
+                }
+                else
+                {
+                    out.append(text.substr(i, semi - i + 1));
+                }
+
+                i = semi + 1;
+            }
+
+            return out;
+        }
+
+        void append_html_escaped(std::string& out, std::string_view text)
+        {
+            for (const char c : text)
+            {
+                switch (c)
+                {
+                case '&':
+                    out.append("&amp;");
+                    break;
+                case '<':
+                    out.append("&lt;");
+                    break;
+                case '>':
+                    out.append("&gt;");
+                    break;
+                case '"':
+                    out.append("&quot;");
+                    break;
+                case '\'':
+                    out.append("&#39;");
+                    break;
+                default:
+                    out.push_back(c);
+                    break;
+                }
+            }
+        }
+
+        std::string extract_annotation_html(std::string_view data)
+        {
+            // Scope search to <title-info> if present to avoid picking up <src-title-info> or body tags.
+            std::string_view scope = data;
+            auto             ti    = find_ci(data, "<title-info");
+
+            while (ti != std::string_view::npos)
+            {
+                const size_t name_end = ti + 11;
+                if (name_end < data.size() && is_tag_boundary(data[name_end]))
+                {
+                    break;
+                }
+                ti = find_ci(data, "<title-info", name_end);
+            }
+
+            if (ti != std::string_view::npos)
+            {
+                const auto ti_end   = find_tag_end(data, ti + 11);
+                const auto ti_close = ti_end != std::string_view::npos ? find_ci(data, "</title-info", ti_end + 1) : std::string_view::npos;
+
+                if (ti_end != std::string_view::npos)
+                {
+                    const size_t end = ti_close == std::string_view::npos ? data.size() : ti_close;
+                    scope            = data.substr(ti_end + 1, end - ti_end - 1);
+                }
+            }
+
+            auto open = find_ci(scope, "<annotation");
+
+            while (open != std::string_view::npos)
+            {
+                const size_t name_end = open + 11;
+
+                if (name_end < scope.size() && is_tag_boundary(scope[name_end]))
+                {
+                    break;
+                }
+
+                open = find_ci(scope, "<annotation", name_end);
+            }
+
+            if (open == std::string_view::npos)
+            {
+                return {};
+            }
+
+            const auto tag_end = find_tag_end(scope, open + 11);
+
+            if (tag_end == std::string_view::npos || is_self_closing(scope.substr(open + 11, tag_end - open - 11)))
+            {
+                return {};
+            }
+
+            const auto close = find_ci(scope, "</annotation", tag_end + 1);
+
+            if (close == std::string_view::npos || close <= tag_end + 1)
+            {
+                return {};
+            }
+
+            auto raw = scope.substr(tag_end + 1, std::min<size_t>(close - tag_end - 1, max_annotation_bytes));
+
+            const wxFontEncoding encoding = detect_xml_encoding(data);
+            const std::string    utf8     = to_utf8_from_encoding(raw, encoding);
+
+            std::string html;
+            html.reserve(utf8.size() + 64);
+
+            bool has_text = false;
+
+            for (size_t pos = 0; pos < utf8.size();)
+            {
+                const auto lt = utf8.find('<', pos);
+                const auto text_chunk =
+                    std::string_view{utf8}.substr(pos, lt == std::string_view::npos ? utf8.size() - pos : lt - pos);
+
+                if (!text_chunk.empty())
+                {
+                    const std::string decoded = decode_xml_entities(text_chunk);
+
+                    for (const char c : decoded)
+                    {
+                        if (!is_space(c))
+                        {
+                            has_text = true;
+                            break;
+                        }
+                    }
+
+                    append_html_escaped(html, decoded);
+                }
+
+                if (lt == std::string_view::npos)
+                {
+                    break;
+                }
+
+                const auto gt = find_tag_end(utf8, lt + 1);
+
+                if (gt == std::string_view::npos)
+                {
+                    break;
+                }
+
+                std::string_view tag_content = std::string_view{utf8}.substr(lt + 1, gt - lt - 1);
+                pos                          = gt + 1;
+
+                while (!tag_content.empty() && is_space(tag_content.front()))
+                {
+                    tag_content.remove_prefix(1);
+                }
+
+                const bool closing = !tag_content.empty() && tag_content.front() == '/';
+
+                if (closing)
+                {
+                    tag_content.remove_prefix(1);
+                }
+
+                const bool self_closing = !closing && is_self_closing(tag_content);
+
+                size_t name_len = 0;
+                while (name_len < tag_content.size() && !is_tag_boundary(tag_content[name_len]))
+                {
+                    ++name_len;
+                }
+
+                const std::string_view name = tag_content.substr(0, name_len);
+
+                if (ascii_equal_ci(name, "empty-line"))
+                {
+                    if (!closing)
+                    {
+                        html.append("<br>");
+                    }
+                }
+                else if (self_closing)
+                {
+                    continue;
+                }
+                else if (ascii_equal_ci(name, "p") || ascii_equal_ci(name, "stanza"))
+                {
+                    html.append(closing ? "</p>" : "<p>");
+                }
+                else if (ascii_equal_ci(name, "strong"))
+                {
+                    html.append(closing ? "</b>" : "<b>");
+                }
+                else if (ascii_equal_ci(name, "emphasis"))
+                {
+                    html.append(closing ? "</i>" : "<i>");
+                }
+                else if (ascii_equal_ci(name, "subtitle"))
+                {
+                    html.append(closing ? "</b></p>" : "<p><b>");
+                }
+                else if (ascii_equal_ci(name, "cite") || ascii_equal_ci(name, "poem"))
+                {
+                    html.append(closing ? "</blockquote>" : "<blockquote>");
+                }
+                else if (ascii_equal_ci(name, "v"))
+                {
+                    if (closing)
+                    {
+                        html.append("<br>");
+                    }
+                }
+            }
+
+            return has_text ? html : std::string{};
+        }
+
+        std::expected<book_preview, std::string> extract_preview_from_fb2(std::string_view data)
+        {
+            if (data.empty())
+            {
+                return std::unexpected{to_utf8(_("FB2 is empty"))};
+            }
+
+            book_preview preview;
+            preview.annotation_html = extract_annotation_html(data);
+
+            auto cover = extract_from_fb2(data);
+
+            if (cover)
+            {
+                preview.cover_bytes = std::move(*cover);
+            }
+            else
+            {
+                preview.cover_error = std::move(cover.error());
+            }
+
+            return preview;
+        }
     }
 
-    std::expected<std::vector<std::byte>, std::string> extract_cover(const book_collection& collection, const book_item& book)
+    std::expected<book_preview, std::string> extract_preview(const book_collection& collection, const book_item& book)
     {
         if (!is_fb2_extension(book.file.ext))
         {
-            return std::vector<std::byte>{};
+            return book_preview{};
         }
 
         const auto archive_path = book_archive_path(collection, book);
@@ -583,6 +984,23 @@ namespace litrealm
             data = std::move(*fb2);
         }
 
-        return extract_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()});
+        return extract_preview_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()});
+    }
+
+    std::expected<std::vector<std::byte>, std::string> extract_cover(const book_collection& collection, const book_item& book)
+    {
+        auto preview = extract_preview(collection, book);
+
+        if (!preview)
+        {
+            return std::unexpected{preview.error()};
+        }
+
+        if (!preview->cover_error.empty() && preview->cover_bytes.empty())
+        {
+            return std::unexpected{preview->cover_error};
+        }
+
+        return std::move(preview->cover_bytes);
     }
 }
