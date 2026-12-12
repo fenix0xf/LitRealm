@@ -20,6 +20,9 @@
 #include <wx/dirdlg.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
+#ifdef __WXGTK__
+#include <wx/generic/msgdlgg.h>
+#endif
 #include <wx/settings.h>
 #include <wx/statbmp.h>
 #include <wx/stdpaths.h>
@@ -147,6 +150,18 @@ namespace
     {
         text.Replace("&", "&&");
         return text;
+    }
+
+    void show_message_with_icon(wxWindow* parent, const wxString& message, const wxString& caption, const long style)
+    {
+#ifdef __WXGTK__
+        // GTK 3.12+ GtkMessageDialog hides icons per GNOME HIG; wxGenericMessageDialog renders
+        // the standard theme icon via wxArtProvider::GetMessageBoxIcon().
+        wxGenericMessageDialog dialog{parent, message, caption, style};
+        dialog.ShowModal();
+#else
+        wxMessageBox(message, caption, style, parent);
+#endif
     }
 }
 
@@ -1899,50 +1914,149 @@ namespace ui
                                  _("Open book"),
                                  wxOK | wxICON_ERROR,
                                  this);
-                    SetStatusText(_("Open failed"), 0);
+                    set_status_message(_("Open failed"));
                 }
             }
             else
             {
                 std::println("Open book failed: {}", result->first_error);
                 wxMessageBox(from_utf8(result->first_error), _("Open book"), wxOK | wxICON_ERROR, this);
-                SetStatusText(_("Open failed"), 0);
+                set_status_message(_("Open failed"));
             }
 
+            return;
+        }
+
+        auto append_file_list = [](wxString& out, const std::vector<std::filesystem::path>& files)
+        {
+            constexpr size_t max_listed = 10;
+            const size_t     shown      = std::min(files.size(), max_listed);
+
+            for (size_t i = 0; i < shown; ++i)
+            {
+                out += "\n- " + to_wx_string(files[i].filename());
+            }
+
+            if (files.size() > max_listed)
+            {
+                out += "\n" + wxString::Format(_("... and %s more"), format_count(files.size() - max_listed));
+            }
+        };
+
+#ifdef __WXGTK__
+        // wxTextWrapper::Wrap() in wxGenericMessageDialog drops completely empty lines, so use a
+        // space-only line to render visual blank separators outside translatable strings.
+        constexpr const char* blank_line = "\n \n";
+#else
+        constexpr const char* blank_line = "\n\n";
+#endif
+
+        const wxString folder = to_wx_string(result->output_dir);
+
+        if (result->failed == 0 && result->skipped == 0)
+        {
+            if (result->succeeded == 1)
+            {
+                const wxString saved_path = to_wx_string(result->last_path);
+                set_status_message(_("Saved:") + " " + saved_path);
+                show_message_with_icon(this,
+                                       wxString::Format(_("Book saved to:\n%s"), saved_path),
+                                       _("Save book"),
+                                       wxOK | wxICON_INFORMATION);
+            }
+            else
+            {
+                set_status_message(wxString::Format(_("Saved %s books"), format_count(result->succeeded)));
+                wxString message = wxString::Format(_("Saved %s books to:\n%s"), format_count(result->succeeded), folder);
+                append_file_list(message, result->saved_files);
+                show_message_with_icon(this, message, _("Save books"), wxOK | wxICON_INFORMATION);
+            }
             return;
         }
 
         if (result->failed == 0)
         {
-            if (result->succeeded == 1)
+            // At least one file was skipped because it already exists.
+            wxString message = wxString::Format(_("Output folder:\n%s"), folder);
+
+            if (!result->saved_files.empty())
             {
-                SetStatusText(_("Saved:") + " " + to_wx_string(result->last_path), 0);
+                message += blank_line + wxString::Format(_("Saved (%s):"), format_count(result->saved_files.size()));
+                append_file_list(message, result->saved_files);
+            }
+
+            if (!result->skipped_files.empty())
+            {
+                message += blank_line
+                           + wxString::Format(wxPLURAL("Skipped (already exists, %s):",
+                                                       "Skipped (already exist, %s):",
+                                                       static_cast<int>(result->skipped_files.size())),
+                                              format_count(result->skipped_files.size()));
+                append_file_list(message, result->skipped_files);
+            }
+
+            if (result->succeeded == 0)
+            {
+                set_status_message(wxString::Format(_("Skipped %s existing"), format_count(result->skipped)));
             }
             else
             {
-                SetStatusText(wxString::Format(_("Saved %s books"), format_count(result->succeeded)), 0);
+                set_status_message(wxString::Format(_("Saved %s, skipped %s"),
+                                                    format_count(result->succeeded),
+                                                    format_count(result->skipped)));
             }
+
+            const wxString title = (result->succeeded + result->skipped) == 1 ? _("Save book") : _("Save books");
+            show_message_with_icon(this, message, title, wxOK | wxICON_WARNING);
             return;
         }
 
-        std::println("Export failed ({} succeeded, {} failed): {}", result->succeeded, result->failed, result->first_error);
+        std::println("Export failed ({} succeeded, {} skipped, {} failed): {}",
+                     result->succeeded,
+                     result->skipped,
+                     result->failed,
+                     result->first_error);
 
-        if (result->succeeded == 0)
+        if (result->succeeded == 0 && result->skipped == 0)
         {
-            wxMessageBox(from_utf8(result->first_error), _("Save book"), wxOK | wxICON_ERROR, this);
-            SetStatusText(_("Export failed"), 0);
+            const wxString title   = result->failed == 1 ? _("Save book") : _("Save books");
+            const wxString message = result->failed == 1
+                                         ? from_utf8(result->first_error)
+                                         : wxString::Format(_("Failed: %s\nFirst error: %s"),
+                                                            format_count(result->failed),
+                                                            from_utf8(result->first_error));
+            show_message_with_icon(this, message, title, wxOK | wxICON_ERROR);
+            set_status_message(_("Export failed"));
         }
         else
         {
-            wxMessageBox(wxString::Format(_("Saved %s books; %s failed.\nFirst error: %s"),
-                                          format_count(result->succeeded),
+            wxString message = wxString::Format(_("Output folder:\n%s"), folder);
+            message += blank_line
+                       + wxString::Format(_("Failed: %s\nFirst error: %s"),
                                           format_count(result->failed),
-                                          from_utf8(result->first_error)),
-                         _("Save books"),
-                         wxOK | wxICON_WARNING,
-                         this);
-            SetStatusText(wxString::Format(_("Saved %s, failed %s"), format_count(result->succeeded), format_count(result->failed)),
-                          0);
+                                          from_utf8(result->first_error));
+
+            if (!result->saved_files.empty())
+            {
+                message += blank_line + wxString::Format(_("Saved (%s):"), format_count(result->saved_files.size()));
+                append_file_list(message, result->saved_files);
+            }
+
+            if (!result->skipped_files.empty())
+            {
+                message += blank_line
+                           + wxString::Format(wxPLURAL("Skipped (already exists, %s):",
+                                                       "Skipped (already exist, %s):",
+                                                       static_cast<int>(result->skipped_files.size())),
+                                              format_count(result->skipped_files.size()));
+                append_file_list(message, result->skipped_files);
+            }
+
+            show_message_with_icon(this, message, _("Save books"), wxOK | wxICON_WARNING);
+            set_status_message(wxString::Format(_("Saved %s, skipped %s, failed %s"),
+                                                format_count(result->succeeded),
+                                                format_count(result->skipped),
+                                                format_count(result->failed)));
         }
     }
 

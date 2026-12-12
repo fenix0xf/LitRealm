@@ -21,11 +21,15 @@ namespace ui
 
     struct export_result
     {
-        bool                  open_in_reader{};
-        size_t                succeeded{};
-        size_t                failed{};
-        std::filesystem::path last_path;
-        std::string           first_error;
+        bool                               open_in_reader{};
+        size_t                             succeeded{};
+        size_t                             skipped{};
+        size_t                             failed{};
+        std::filesystem::path              output_dir;
+        std::filesystem::path              last_path;
+        std::vector<std::filesystem::path> saved_files;
+        std::vector<std::filesystem::path> skipped_files;
+        std::string                        first_error;
     };
 
     class ExportService

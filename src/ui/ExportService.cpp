@@ -173,6 +173,7 @@ namespace ui
 
             auto result            = std::make_shared<export_result>();
             result->open_in_reader = current.open_in_reader;
+            result->output_dir     = current.output_dir;
 
             try
             {
@@ -242,22 +243,45 @@ namespace ui
                             break;
                         }
 
-                        const auto exported = litrealm::export_book(*current.collection,
-                                                                    *current.books[i],
-                                                                    current.output_dir,
-                                                                    current.filename_template);
+                        bool skipped = false;
 
-                        if (exported)
+                        if (const auto name = litrealm::make_export_filename(*current.books[i], current.filename_template))
                         {
-                            ++result->succeeded;
-                            result->last_path = *exported;
-                        }
-                        else
-                        {
-                            ++result->failed;
-                            if (result->first_error.empty())
+                            const auto      target = current.output_dir / litrealm::path_from_utf8(*name);
+                            std::error_code status_ec;
+                            const auto      type = std::filesystem::symlink_status(target, status_ec).type();
+
+                            // Skip existing regular files and symlinks (including dangling symlinks);
+                            // directories fall through to export_book() so they are reported as errors.
+                            if (!status_ec
+                                && (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::symlink))
                             {
-                                result->first_error = exported.error();
+                                ++result->skipped;
+                                result->skipped_files.push_back(target);
+                                skipped = true;
+                            }
+                        }
+
+                        if (!skipped)
+                        {
+                            const auto exported = litrealm::export_book(*current.collection,
+                                                                        *current.books[i],
+                                                                        current.output_dir,
+                                                                        current.filename_template);
+
+                            if (exported)
+                            {
+                                ++result->succeeded;
+                                result->last_path = *exported;
+                                result->saved_files.push_back(*exported);
+                            }
+                            else
+                            {
+                                ++result->failed;
+                                if (result->first_error.empty())
+                                {
+                                    result->first_error = exported.error();
+                                }
                             }
                         }
 
