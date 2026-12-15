@@ -20,6 +20,7 @@
 #include <wx/dirdlg.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
+#include <wx/iconbndl.h>
 #ifdef __WXGTK__
 #include <wx/generic/msgdlgg.h>
 #endif
@@ -177,10 +178,26 @@ namespace ui
         const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
         {
             wxLogNull    no_log;
-            const wxIcon icon{to_wx_string(to_fs_path(executable.GetPath()) / "assets" / "LitRealm.ico"), wxBITMAP_TYPE_ANY};
-            if (icon.IsOk())
+            const auto   assets_dir = to_fs_path(executable.GetPath()) / "assets";
+            wxIconBundle icons;
+
+            for (const int size : {16, 32, 48, 64, 128, 256})
             {
-                SetIcon(icon);
+                const auto icon_path = assets_dir / std::format("LitRealm_{0}x{0}.png", size);
+                if (wxIcon icon{to_wx_string(icon_path), wxBITMAP_TYPE_PNG}; icon.IsOk())
+                {
+                    icons.AddIcon(icon);
+                }
+            }
+
+            if (icons.IsEmpty())
+            {
+                icons.AddIcon(to_wx_string(assets_dir / "LitRealm.ico"), wxBITMAP_TYPE_ANY);
+            }
+
+            if (!icons.IsEmpty())
+            {
+                SetIcons(icons);
             }
         }
 

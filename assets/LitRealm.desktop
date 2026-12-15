@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=LitRealm
+Comment=Fast offline INPX book library browser
+Exec=LitRealm %f
+Icon=LitRealm
+Terminal=false
+Categories=Office;Viewer;
+StartupWMClass=LitRealm

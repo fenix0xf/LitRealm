@@ -176,6 +176,19 @@ else ()
     )
 
     target_link_libraries(${TARGET_NAME} PRIVATE stdc++exp) # for std::stacktrace on GCC
+
+    include(GNUInstallDirs)
+    install(TARGETS ${TARGET_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets" DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm.desktop"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+            COMPONENT desktop)
+    foreach (icon_size 16 32 48 64 128 256)
+        install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm_${icon_size}x${icon_size}.png"
+                DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${icon_size}x${icon_size}/apps"
+                RENAME "LitRealm.png"
+                COMPONENT desktop)
+    endforeach ()
 endif ()
 
 
