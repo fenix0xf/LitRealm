@@ -2,8 +2,11 @@
 
 #include "books_export.hpp"
 
+#include "convert/epub_writer.hpp"
+#include "convert/fb2_parser.hpp"
+#include "convert/text_writer.hpp"
+#include "convert/zip_writer.hpp"
 #include "inpx/book_source.hpp"
-#include "inpx/zip_reader.hpp"
 
 #ifdef _WIN32
 #include <fcntl.h>
@@ -31,6 +34,147 @@ namespace litrealm
         constexpr char to_ascii_upper(const unsigned char c) noexcept
         {
             return (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : static_cast<char>(c);
+        }
+
+        constexpr char to_ascii_lower(const unsigned char c) noexcept
+        {
+            return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c);
+        }
+
+        constexpr std::array<export_format_info, 8> format_infos{{
+            {export_format::original, "original", "", wxTRANSLATE("Original format")},
+            {export_format::fb2_zip, "fb2.zip", "fb2.zip", wxTRANSLATE("FB2.ZIP")},
+            {export_format::epub2, "epub2", "epub", wxTRANSLATE("EPUB 2")},
+            {export_format::epub3, "epub3", "epub", wxTRANSLATE("EPUB 3 (Recommended / Send to Kindle)")},
+            {export_format::kepub2, "kepub", "kepub.epub", wxTRANSLATE("KEPUB (Kobo EPUB 2)")},
+            {export_format::kepub3, "kepub3", "kepub.epub", wxTRANSLATE("KEPUB 3 (Kobo EPUB 3)")},
+            {export_format::txt, "txt", "txt", wxTRANSLATE("TXT (UTF-8)")},
+            {export_format::markdown, "md", "md", wxTRANSLATE("Markdown (.md)")},
+        }};
+
+        bool ascii_equal_ci(const std::string_view lhs, const std::string_view rhs) noexcept
+        {
+            if (lhs.size() != rhs.size())
+            {
+                return false;
+            }
+            for (size_t i = 0; i < lhs.size(); ++i)
+            {
+                if (to_ascii_lower(static_cast<unsigned char>(lhs[i])) != to_ascii_lower(static_cast<unsigned char>(rhs[i])))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        std::string ascii_lower(std::string_view text)
+        {
+            std::string out;
+            out.reserve(text.size());
+            for (const unsigned char c : text)
+            {
+                out.push_back(to_ascii_lower(c));
+            }
+            return out;
+        }
+
+        bool ends_with_ascii_ci(std::string_view text, std::string_view suffix)
+        {
+            if (text.size() < suffix.size())
+            {
+                return false;
+            }
+            const auto tail = text.substr(text.size() - suffix.size());
+            for (size_t i = 0; i < suffix.size(); ++i)
+            {
+                if (to_ascii_lower(static_cast<unsigned char>(tail[i])) != to_ascii_lower(static_cast<unsigned char>(suffix[i])))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        std::string normalized_source_ext(const book_item& book)
+        {
+            std::string_view ext = book.file.ext;
+            while (!ext.empty() && ext.front() == '.')
+            {
+                ext.remove_prefix(1);
+            }
+            while (!ext.empty() && ext.back() == '.')
+            {
+                ext.remove_suffix(1);
+            }
+
+            if (ext.empty())
+            {
+                return "fb2";
+            }
+
+            std::string lower = ascii_lower(ext);
+            if (lower == "zip" && ends_with_ascii_ci(book.file.name, ".fb2"))
+            {
+                return "fb2.zip";
+            }
+            if (lower == "epub" && ends_with_ascii_ci(book.file.name, ".kepub"))
+            {
+                return "kepub.epub";
+            }
+
+            return lower;
+        }
+
+        const export_format_info& format_info_of(const export_format format) noexcept
+        {
+            for (const auto& info : format_infos)
+            {
+                if (info.format == format)
+                {
+                    return info;
+                }
+            }
+            return format_infos.front();
+        }
+
+        convert::fb2_fallback_metadata make_fallback_metadata(const book_item& book)
+        {
+            convert::fb2_fallback_metadata fb;
+            fb.title = book.title;
+            for (const auto& author : book.authors)
+            {
+                if (auto name = author.full_name(); !name.empty())
+                {
+                    fb.authors.push_back(std::move(name));
+                }
+            }
+            fb.genres = book.genres;
+            fb.series = book.series.name;
+            if (!book.series.name.empty() && book.series.num_in_series > 0)
+            {
+                fb.series_index = std::to_string(book.series.num_in_series);
+            }
+            if (book.date.is_valid())
+            {
+                const auto ymd = book.date.get();
+                fb.date        = std::format("{:04}-{:02}-{:02}",
+                                      static_cast<int>(ymd.year()),
+                                      static_cast<unsigned>(ymd.month()),
+                                      static_cast<unsigned>(ymd.day()));
+            }
+            fb.lang = book.lang;
+            fb.id   = std::format("urn:litrealm:book:{}", book.unique_id);
+            return fb;
+        }
+
+        std::string unsupported_conversion_error(const book_item& book, const export_format format)
+        {
+            const auto  src_ext = normalized_source_ext(book);
+            const auto& info    = format_info_of(format);
+            return to_utf8(wxString::Format(_("converting from .%s to %s is not supported"),
+                                            wxString::FromUTF8(src_ext.data(), src_ext.size()),
+                                            wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size()))));
         }
 
         constexpr bool is_ascii_alnum(const unsigned char c) noexcept
@@ -435,6 +579,70 @@ namespace litrealm
         }
     }
 
+    std::span<const export_format_info> export_formats()
+    {
+        return format_infos;
+    }
+
+    export_format parse_export_format(const std::string_view key) noexcept
+    {
+        for (const auto& info : format_infos)
+        {
+            if (ascii_equal_ci(info.key, key))
+            {
+                return info.format;
+            }
+        }
+        return export_format::original;
+    }
+
+    std::string_view export_format_key(const export_format format) noexcept
+    {
+        return format_info_of(format).key;
+    }
+
+    export_compatibility classify_export(const book_item& book, const export_format format)
+    {
+        if (format == export_format::original)
+        {
+            return export_compatibility::passthrough;
+        }
+
+        const auto src = normalized_source_ext(book);
+
+        if (src == "fb2")
+        {
+            return export_compatibility::convert_fb2;
+        }
+
+        if (src == "fb2.zip")
+        {
+            return format == export_format::fb2_zip ? export_compatibility::passthrough : export_compatibility::convert_fb2;
+        }
+
+        if (src == "epub" && (format == export_format::epub2 || format == export_format::epub3))
+        {
+            return export_compatibility::passthrough;
+        }
+
+        if (src == "kepub.epub" && (format == export_format::kepub2 || format == export_format::kepub3))
+        {
+            return export_compatibility::passthrough;
+        }
+
+        if (src == "txt" && format == export_format::txt)
+        {
+            return export_compatibility::passthrough;
+        }
+
+        if ((src == "md" || src == "markdown") && format == export_format::markdown)
+        {
+            return export_compatibility::passthrough;
+        }
+
+        return export_compatibility::unsupported;
+    }
+
     std::span<const filename_variable> filename_variables()
     {
         return variables;
@@ -480,42 +688,72 @@ namespace litrealm
         return {};
     }
 
-    std::expected<std::string, std::string> make_export_filename(const book_item& book, std::string_view filename_template)
+    namespace
     {
-        if (filename_template.empty())
+        std::expected<std::string, std::string> make_export_filename_checked(const book_item&           book,
+                                                                             std::string_view           filename_template,
+                                                                             const export_format        format,
+                                                                             const export_compatibility compat)
         {
-            filename_template = default_filename_template;
+            if (filename_template.empty())
+            {
+                filename_template = default_filename_template;
+            }
+
+            if (const auto valid = validate_filename_template(filename_template); !valid)
+            {
+                return std::unexpected{valid.error()};
+            }
+
+            if (compat == export_compatibility::unsupported)
+            {
+                return std::unexpected{unsupported_conversion_error(book, format)};
+            }
+
+            std::string extension;
+            if (format == export_format::original)
+            {
+                extension = normalize_extension(book.file.ext);
+            }
+            else
+            {
+                extension = std::string{format_info_of(format).extension};
+            }
+
+            auto stem = sanitize_stem(expand_template(book, filename_template));
+
+            if (stem.empty() && filename_template != default_filename_template)
+            {
+                stem = sanitize_stem(expand_template(book, default_filename_template));
+            }
+
+            stem = finalize_stem(std::move(stem), book_index::codepoint_count(extension), extension.size());
+
+            return std::format("{}.{}", stem, extension);
         }
+    }
 
-        if (const auto valid = validate_filename_template(filename_template); !valid)
-        {
-            return std::unexpected{valid.error()};
-        }
-
-        const auto extension = normalize_extension(book.file.ext);
-        auto       stem      = sanitize_stem(expand_template(book, filename_template));
-
-        if (stem.empty() && filename_template != default_filename_template)
-        {
-            stem = sanitize_stem(expand_template(book, default_filename_template));
-        }
-
-        stem = finalize_stem(std::move(stem), book_index::codepoint_count(extension), extension.size());
-
-        return std::format("{}.{}", stem, extension);
+    std::expected<std::string, std::string> make_export_filename(const book_item&    book,
+                                                                 std::string_view    filename_template,
+                                                                 const export_format format)
+    {
+        return make_export_filename_checked(book, filename_template, format, classify_export(book, format));
     }
 
     std::expected<std::filesystem::path, std::string> export_book(const book_collection&       collection,
                                                                   const book_item&             book,
                                                                   const std::filesystem::path& output_dir,
-                                                                  std::string_view             filename_template)
+                                                                  std::string_view             filename_template,
+                                                                  const export_format          format,
+                                                                  export_archive_cache*        archive_cache)
     {
         if (filename_template.empty())
         {
             filename_template = default_filename_template;
         }
 
-        const auto filename = make_export_filename(book, filename_template);
+        const auto compat   = classify_export(book, format);
+        const auto filename = make_export_filename_checked(book, filename_template, format, compat);
 
         if (!filename)
         {
@@ -550,18 +788,109 @@ namespace litrealm
             return std::unexpected{member.error()};
         }
 
-        zip_reader reader;
+        zip_reader  local_reader;
+        zip_reader* reader = &local_reader;
 
-        if (const auto opened = reader.open(*archive_path); !opened)
+        if (archive_cache)
+        {
+            if (archive_cache->archive_path != *archive_path)
+            {
+                archive_cache->archive_path.clear();
+                if (const auto opened = archive_cache->reader.open(*archive_path); !opened)
+                {
+                    return std::unexpected{opened.error()};
+                }
+                archive_cache->archive_path = *archive_path;
+            }
+            reader = &archive_cache->reader;
+        }
+        else if (const auto opened = local_reader.open(*archive_path); !opened)
         {
             return std::unexpected{opened.error()};
         }
 
-        auto data = reader.read_member(*member);
+        auto data = reader->read_member(*member);
 
         if (!data)
         {
             return std::unexpected{std::format("{}: {}", path_to_utf8(*archive_path), data.error())};
+        }
+
+        std::vector<std::byte> output_bytes;
+        if (compat == export_compatibility::passthrough)
+        {
+            output_bytes = std::move(*data);
+        }
+        else if (format == export_format::fb2_zip)
+        {
+            // Inner member name uses the sanitized export stem + ".fb2".
+            std::string_view stem_view = *filename;
+            if (ends_with_ascii_ci(stem_view, ".fb2.zip"))
+            {
+                stem_view.remove_suffix(8);
+            }
+            const std::string inner_name = std::format("{}.fb2", stem_view.empty() ? std::string_view{"book"} : stem_view);
+
+            convert::zip_writer zw;
+            if (const auto started = zw.begin(); !started)
+            {
+                return std::unexpected{started.error()};
+            }
+            if (const auto added = zw.add_deflated(inner_name, *data); !added)
+            {
+                return std::unexpected{added.error()};
+            }
+            auto zipped = zw.finish();
+            if (!zipped)
+            {
+                return std::unexpected{zipped.error()};
+            }
+            output_bytes = std::move(*zipped);
+        }
+        else if (format == export_format::txt || format == export_format::markdown)
+        {
+            const auto doc = convert::parse_fb2(*data, make_fallback_metadata(book));
+            if (!doc)
+            {
+                return std::unexpected{doc.error()};
+            }
+            const std::string rendered =
+                format == export_format::txt ? convert::render_txt(*doc) : convert::render_markdown(*doc);
+            output_bytes.resize(rendered.size());
+            if (!rendered.empty())
+            {
+                std::memcpy(output_bytes.data(), rendered.data(), rendered.size());
+            }
+        }
+        else if (format == export_format::epub2 || format == export_format::epub3
+                 || format == export_format::kepub2 || format == export_format::kepub3)
+        {
+            const auto doc = convert::parse_fb2(*data, make_fallback_metadata(book));
+            if (!doc)
+            {
+                return std::unexpected{doc.error()};
+            }
+
+            convert::epub_variant variant = convert::epub_variant::epub3;
+            switch (format)
+            {
+            case export_format::epub2:  variant = convert::epub_variant::epub2;  break;
+            case export_format::epub3:  variant = convert::epub_variant::epub3;  break;
+            case export_format::kepub2: variant = convert::epub_variant::kepub2; break;
+            case export_format::kepub3: variant = convert::epub_variant::kepub3; break;
+            default: break;
+            }
+
+            auto epub = convert::build_epub(*doc, variant);
+            if (!epub)
+            {
+                return std::unexpected{epub.error()};
+            }
+            output_bytes = std::move(*epub);
+        }
+        else
+        {
+            return std::unexpected{unsupported_conversion_error(book, format)};
         }
 
         const auto target = output_dir / path_from_utf8(*filename);
@@ -582,7 +911,7 @@ namespace litrealm
                                                             reason))};
         }
 
-        const bool written = write_all(fd, *data);
+        const bool written = write_all(fd, output_bytes);
         const bool closed  = close_file(fd);
 
         if (!written || !closed)

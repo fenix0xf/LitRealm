@@ -124,10 +124,18 @@ file(GLOB_RECURSE SRC_FILES_RGLOB RELATIVE ${CMAKE_SOURCE_DIR}
 
 set(LITREALM_VENDOR_SOURCES
     src/lib/miniz/miniz.c
+    src/lib/pugixml/pugixml.cpp
     src/lib/roaring/roaring.c
     src/lib/utf8proc/utf8proc.c
 )
-list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_VENDOR_SOURCES})
+set(LITREALM_CONVERT_SOURCES
+    src/convert/epub_writer.cpp
+    src/convert/fb2_parser.cpp
+    src/convert/text_writer.cpp
+    src/convert/zip_writer.cpp
+)
+set_source_files_properties(src/lib/pugixml/pugixml.cpp ${LITREALM_CONVERT_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_CONVERT_SOURCES} ${LITREALM_VENDOR_SOURCES})
 
 if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
@@ -247,6 +255,7 @@ add_executable(litrealm_tests
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
     src/ui/ExportService.cpp
+    ${LITREALM_CONVERT_SOURCES}
     ${LITREALM_VENDOR_SOURCES}
 )
 
