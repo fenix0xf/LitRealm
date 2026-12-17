@@ -3,6 +3,7 @@
 #include "pch.hpp"
 
 #include "books_common.hpp"
+#include "books_export.hpp"
 
 #include <condition_variable>
 #include <deque>
@@ -44,7 +45,8 @@ namespace ui
         void export_books(std::shared_ptr<const litrealm::book_collection> collection,
                           std::vector<const litrealm::book_item*>          books,
                           std::filesystem::path                            output_dir,
-                          std::string                                      filename_template);
+                          std::string                                      filename_template,
+                          litrealm::export_format                          format = litrealm::export_format::original);
 
         void open_book(std::shared_ptr<const litrealm::book_collection> collection,
                        const litrealm::book_item&                       book,
@@ -64,6 +66,7 @@ namespace ui
             std::vector<const litrealm::book_item*>          books;
             std::filesystem::path                            output_dir;
             std::string                                      filename_template;
+            litrealm::export_format                          format{litrealm::export_format::original};
             bool                                             open_in_reader{};
         };
 

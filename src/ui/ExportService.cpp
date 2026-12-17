@@ -4,11 +4,50 @@
 
 #include "books_export.hpp"
 
+#include <unordered_set>
+
 wxDEFINE_EVENT(EVT_EXPORT_PROGRESS, wxThreadEvent);
 wxDEFINE_EVENT(EVT_EXPORT_DONE, wxThreadEvent);
 
 namespace ui
 {
+    namespace
+    {
+        enum class outcome_status
+        {
+            pending,
+            saved,
+            skipped,
+            failed,
+        };
+
+        struct book_outcome
+        {
+            outcome_status        status{outcome_status::pending};
+            std::filesystem::path path;
+            std::string           error;
+        };
+
+        std::string dedup_target_key(const std::filesystem::path& target)
+        {
+            std::string key = litrealm::path_to_utf8(target);
+#ifdef _WIN32
+            utf8proc_uint8_t* folded = nullptr;
+            const auto        len    = utf8proc_map(reinterpret_cast<const utf8proc_uint8_t*>(key.data()),
+                                                    static_cast<utf8proc_ssize_t>(key.size()),
+                                                    &folded,
+                                                    static_cast<utf8proc_option_t>(UTF8PROC_CASEFOLD));
+            if (len >= 0 && folded)
+            {
+                std::unique_ptr<utf8proc_uint8_t, decltype(&std::free)> guard{folded, &std::free};
+                return std::string{reinterpret_cast<const char*>(folded), static_cast<size_t>(len)};
+            }
+            std::free(folded);
+#endif
+            return key;
+        }
+    }
+
     ExportService::ExportService(wxEvtHandler* sink) : m_sink{sink}
     {
         m_thread = std::jthread{[this] { run(); }};
@@ -22,7 +61,8 @@ namespace ui
     void ExportService::export_books(std::shared_ptr<const litrealm::book_collection> collection,
                                      std::vector<const litrealm::book_item*>          books,
                                      std::filesystem::path                            output_dir,
-                                     std::string                                      filename_template)
+                                     std::string                                      filename_template,
+                                     const litrealm::export_format                    format)
     {
         if (!collection || books.empty())
         {
@@ -35,6 +75,7 @@ namespace ui
             .books             = std::move(books),
             .output_dir        = std::move(output_dir),
             .filename_template = std::move(filename_template),
+            .format            = format,
             .open_in_reader    = false,
         });
         m_condition.notify_one();
@@ -55,6 +96,7 @@ namespace ui
             .books             = {&book},
             .output_dir        = std::move(open_dir),
             .filename_template = std::string{litrealm::default_filename_template},
+            .format            = litrealm::export_format::original,
             .open_in_reader    = true,
         });
         m_condition.notify_one();
@@ -190,7 +232,7 @@ namespace ui
                     else
                     {
                         const auto& book = *current.books.front();
-                        const auto  name = litrealm::make_export_filename(book, current.filename_template);
+                        const auto  name = litrealm::make_export_filename(book, current.filename_template, litrealm::export_format::original);
 
                         if (!name)
                         {
@@ -214,8 +256,11 @@ namespace ui
                             }
                             else
                             {
-                                const auto exported =
-                                    litrealm::export_book(*current.collection, book, current.output_dir, current.filename_template);
+                                const auto exported = litrealm::export_book(*current.collection,
+                                                                            book,
+                                                                            current.output_dir,
+                                                                            current.filename_template,
+                                                                            litrealm::export_format::original);
 
                                 if (exported)
                                 {
@@ -234,8 +279,17 @@ namespace ui
                 }
                 else
                 {
-                    const size_t total = current.books.size();
+                    const size_t                   total = current.books.size();
+                    std::vector<book_outcome>      outcomes(total);
+                    std::vector<size_t>            work_indices;
+                    std::unordered_set<std::string> seen_targets;
+                    size_t                         done_count = 0;
 
+                    work_indices.reserve(total);
+                    seen_targets.reserve(total);
+
+                    // Step 1: resolve filenames, classify compatibility, check existing files on disk,
+                    // and deduplicate identical target paths sequentially before parallel dispatch.
                     for (size_t i = 0; i < total; ++i)
                     {
                         if (m_stop.load())
@@ -243,57 +297,155 @@ namespace ui
                             break;
                         }
 
-                        bool skipped = false;
-
-                        if (const auto name = litrealm::make_export_filename(*current.books[i], current.filename_template))
+                        const auto name = litrealm::make_export_filename(*current.books[i], current.filename_template, current.format);
+                        if (!name)
                         {
-                            const auto      target = current.output_dir / litrealm::path_from_utf8(*name);
-                            std::error_code status_ec;
-                            const auto      type = std::filesystem::symlink_status(target, status_ec).type();
-
-                            // Skip existing regular files and symlinks (including dangling symlinks);
-                            // directories fall through to export_book() so they are reported as errors.
-                            if (!status_ec
-                                && (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::symlink))
-                            {
-                                ++result->skipped;
-                                result->skipped_files.push_back(target);
-                                skipped = true;
-                            }
+                            outcomes[i].status = outcome_status::failed;
+                            outcomes[i].error  = name.error();
+                            ++done_count;
+                            continue;
                         }
 
-                        if (!skipped)
-                        {
-                            const auto exported = litrealm::export_book(*current.collection,
-                                                                        *current.books[i],
-                                                                        current.output_dir,
-                                                                        current.filename_template);
+                        const auto        target = current.output_dir / litrealm::path_from_utf8(*name);
+                        const std::string key    = dedup_target_key(target);
+                        std::error_code   status_ec;
+                        const auto        type = std::filesystem::symlink_status(target, status_ec).type();
 
-                            if (exported)
-                            {
-                                ++result->succeeded;
-                                result->last_path = *exported;
-                                result->saved_files.push_back(*exported);
-                            }
-                            else
-                            {
-                                ++result->failed;
-                                if (result->first_error.empty())
-                                {
-                                    result->first_error = exported.error();
-                                }
-                            }
+                        // Skip existing regular files, symlinks (including dangling symlinks), or duplicate
+                        // targets within this batch. Directories fall through to export_book() as errors.
+                        const bool already_on_disk =
+                            !status_ec && (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::symlink);
+
+                        if (already_on_disk || !seen_targets.insert(key).second)
+                        {
+                            outcomes[i].status = outcome_status::skipped;
+                            outcomes[i].path   = target;
+                            ++done_count;
+                            continue;
                         }
 
-                        if (total > 1 && m_sink)
+                        work_indices.push_back(i);
+                    }
+
+                    std::mutex progress_mutex;
+                    auto emit_progress = [&](const size_t done)
+                    {
+                        if (total > 1 && m_sink && !m_stop.load())
                         {
                             auto progress   = std::make_shared<export_progress>();
-                            progress->done  = i + 1;
+                            progress->done  = done;
                             progress->total = total;
 
                             auto* event = new wxThreadEvent{EVT_EXPORT_PROGRESS};
                             event->SetPayload(progress);
                             wxQueueEvent(m_sink, event);
+                        }
+                    };
+
+                    if (done_count > 0 && !m_stop.load())
+                    {
+                        std::lock_guard lock{progress_mutex};
+                        emit_progress(done_count);
+                    }
+
+                    // Step 2: execute remaining exports (directly for 1 item, parallel via taskflow for >1).
+                    auto run_one = [&](const size_t idx, litrealm::export_archive_cache* cache)
+                    {
+                        if (m_stop.load())
+                        {
+                            return;
+                        }
+
+                        try
+                        {
+                            const auto exported = litrealm::export_book(*current.collection,
+                                                                        *current.books[idx],
+                                                                        current.output_dir,
+                                                                        current.filename_template,
+                                                                        current.format,
+                                                                        cache);
+
+                            if (exported)
+                            {
+                                outcomes[idx].status = outcome_status::saved;
+                                outcomes[idx].path   = *exported;
+                            }
+                            else
+                            {
+                                outcomes[idx].status = outcome_status::failed;
+                                outcomes[idx].error  = exported.error();
+                            }
+                        }
+                        catch (const std::exception& e)
+                        {
+                            outcomes[idx].status = outcome_status::failed;
+                            outcomes[idx].error  = e.what();
+                        }
+                        catch (...)
+                        {
+                            outcomes[idx].status = outcome_status::failed;
+                            outcomes[idx].error  = "unknown export error";
+                        }
+
+                        std::lock_guard lock{progress_mutex};
+                        ++done_count;
+                        emit_progress(done_count);
+                    };
+
+                    if (work_indices.size() == 1)
+                    {
+                        run_one(work_indices.front(), nullptr);
+                    }
+                    else if (work_indices.size() > 1 && !m_stop.load())
+                    {
+                        const size_t hw           = std::max<size_t>(1, std::thread::hardware_concurrency());
+                        const size_t worker_count = std::min<size_t>({hw, size_t{8}, work_indices.size()});
+
+                        // Declare worker_caches before executor so worker threads are joined before
+                        // caches are destroyed even during stack unwinding.
+                        std::vector<litrealm::export_archive_cache> worker_caches(worker_count);
+                        tf::Executor                                executor{worker_count};
+                        tf::Taskflow                                taskflow;
+
+                        taskflow.for_each_index(size_t{0}, work_indices.size(), size_t{1}, [&](const size_t pos)
+                        {
+                            if (m_stop.load())
+                            {
+                                return;
+                            }
+                            const int                     wid   = executor.this_worker_id();
+                            litrealm::export_archive_cache* cache =
+                                (wid >= 0 && static_cast<size_t>(wid) < worker_caches.size()) ? &worker_caches[static_cast<size_t>(wid)]
+                                                                                              : nullptr;
+                            run_one(work_indices[pos], cache);
+                        });
+
+                        executor.run(taskflow).wait();
+                    }
+
+                    // Step 3: deterministically merge per-book outcomes in input order.
+                    for (const auto& outcome : outcomes)
+                    {
+                        switch (outcome.status)
+                        {
+                        case outcome_status::saved:
+                            ++result->succeeded;
+                            result->last_path = outcome.path;
+                            result->saved_files.push_back(outcome.path);
+                            break;
+                        case outcome_status::skipped:
+                            ++result->skipped;
+                            result->skipped_files.push_back(outcome.path);
+                            break;
+                        case outcome_status::failed:
+                            ++result->failed;
+                            if (result->first_error.empty())
+                            {
+                                result->first_error = outcome.error;
+                            }
+                            break;
+                        case outcome_status::pending:
+                            break;
                         }
                     }
                 }

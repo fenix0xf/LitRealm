@@ -1676,6 +1676,20 @@ namespace ui
             menu.Append(ID_CTX_SAVE, _("Save book"));
         }
 
+        auto*      save_as_menu = new wxMenu{};
+        const auto formats      = litrealm::export_formats();
+        for (size_t i = 0; i < formats.size(); ++i)
+        {
+            const auto& info = formats[i];
+            save_as_menu->Append(ID_CTX_SAVE_AS_FIRST + static_cast<int>(i),
+                                 wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size())));
+        }
+        menu.AppendSubMenu(save_as_menu,
+                           selected_count > 1
+                               ? wxString::Format(wxPLURAL("Save %s book as...", "Save %s books as...", static_cast<int>(selected_count)),
+                                                  format_count(selected_count))
+                               : _("Save as..."));
+
         menu.Append(ID_CTX_SAVE_SERIES, _("Save entire series"));
         menu.Enable(ID_CTX_SAVE_SERIES, has_series);
 
@@ -1696,7 +1710,15 @@ namespace ui
                 return;
             }
 
-            switch (cmd.GetId())
+            const int id = cmd.GetId();
+            if (id >= ID_CTX_SAVE_AS_FIRST && id < ID_CTX_SAVE_AS_FIRST + static_cast<int>(litrealm::export_formats().size()))
+            {
+                const auto format = litrealm::export_formats()[static_cast<size_t>(id - ID_CTX_SAVE_AS_FIRST)].format;
+                save_selected_book(format);
+                return;
+            }
+
+            switch (id)
             {
             case ID_CTX_OPEN:
                 open_selected_book();
@@ -1826,7 +1848,15 @@ namespace ui
         return to_fs_path(directory);
     }
 
-    void MainFrame::save_selected_book()
+    litrealm::export_format MainFrame::configured_export_format() const
+    {
+        wxConfigBase* config = wxConfigBase::Get();
+        wxString      format_key;
+        config->Read("export/format", &format_key, "original");
+        return litrealm::parse_export_format(format_key.ToStdString(wxConvUTF8));
+    }
+
+    void MainFrame::save_selected_book(const std::optional<litrealm::export_format> format_override)
     {
         if (!m_library)
         {
@@ -1840,10 +1870,11 @@ namespace ui
             books.push_back(m_selected_book);
         }
 
-        save_books_batch(std::move(books));
+        save_books_batch(std::move(books), format_override);
     }
 
-    void MainFrame::save_books_batch(std::vector<const litrealm::book_item*> books)
+    void MainFrame::save_books_batch(std::vector<const litrealm::book_item*>    books,
+                                     const std::optional<litrealm::export_format> format_override)
     {
         if (!m_library || books.empty())
         {
@@ -1878,11 +1909,13 @@ namespace ui
         wxString      filename_template;
         config->Read("export/filename_template", &filename_template, from_utf8(litrealm::default_filename_template));
 
+        const auto format = format_override.value_or(configured_export_format());
+
         set_status_message(books.size() == 1
                                ? _("Saving book...")
                                : wxString::Format(_("Exporting 0/%s..."), format_count(books.size())));
 
-        m_export_service->export_books(library, std::move(books), output_dir, filename_template.ToStdString(wxConvUTF8));
+        m_export_service->export_books(library, std::move(books), output_dir, filename_template.ToStdString(wxConvUTF8), format);
     }
 
     void MainFrame::open_selected_book()
@@ -2137,6 +2170,7 @@ namespace ui
         config->Read("library/output_dir", &current.output_dir);
         config->Read("ui/language", &current.language);
         config->Read("export/filename_template", &current.filename_template, from_utf8(litrealm::default_filename_template));
+        current.export_format = configured_export_format();
 
         long show_deleted = 0;
         config->Read("view/show_deleted", &show_deleted, 0);
@@ -2164,6 +2198,7 @@ namespace ui
         config->Write("library/output_dir", values.output_dir);
         config->Write("ui/language", values.language);
         config->Write("export/filename_template", values.filename_template);
+        config->Write("export/format", from_utf8(litrealm::export_format_key(values.export_format)));
 
         m_show_deleted = values.show_deleted;
 

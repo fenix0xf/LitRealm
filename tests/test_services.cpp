@@ -287,4 +287,203 @@ namespace
         std::filesystem::remove(zip_path, ec);
         std::filesystem::remove(inpx_path, ec);
     }};
+
+    tests::test_adder export_service_parallel_formats{"export.service_parallel_formats", []
+    {
+        wxInitializer initializer;
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize for the service tests");
+        if (!initializer.IsOk())
+        {
+            return;
+        }
+
+        // Build a synthetic library containing:
+        // - 4 FB2 books sharing one ZIP archive (2 of them share the same title for duplicate-target test),
+        // - 1 native EPUB book (passthrough for epub3),
+        // - 1 PDF book (unsupported for epub3).
+        auto f1 = tests::make_default_fields("7101", "Alpha");
+        f1[5]   = "b1";
+        auto f2 = tests::make_default_fields("7102", "Beta");
+        f2[5]   = "b2";
+        auto f3 = tests::make_default_fields("7103", "Gamma");
+        f3[5]   = "b3";
+        auto f4 = tests::make_default_fields("7104", "Alpha"); // duplicate title with 7101!
+        f4[5]   = "b4";
+        auto f5 = tests::make_default_fields("7105", "NativeEpub");
+        f5[5]   = "b5";
+        f5[9]   = "epub";
+        auto f6 = tests::make_default_fields("7106", "DocPdf");
+        f6[5]   = "b6";
+        f6[9]   = "pdf";
+
+        const auto inpx_path = tests::write_temp_inpx("export_parallel_formats.inpx",
+        {
+            {"a.inp",
+             tests::make_inp_line(f1) + "\n" + tests::make_inp_line(f3) + "\n" + tests::make_inp_line(f4) + "\n"
+                 + tests::make_inp_line(f6) + "\n"},
+            {"b.inp", tests::make_inp_line(f2) + "\n" + tests::make_inp_line(f5) + "\n"},
+        });
+
+        const std::string fb2_body =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+            "<FictionBook><description><title-info><book-title>Тест</book-title><lang>ru</lang></title-info></description>"
+            "<body><section><title><p>Глава</p></title><p>Первое предложение. Второе предложение!</p></section></body></FictionBook>";
+
+        const auto zip_path_a = inpx_path.parent_path() / "a.zip";
+        const auto zip_path_b = inpx_path.parent_path() / "b.zip";
+        {
+            mzip::zip_file zip_a;
+            tests::expect(zip_a.writestr("b1.fb2", fb2_body).has_value(), "write b1");
+            tests::expect(zip_a.writestr("b3.fb2", fb2_body).has_value(), "write b3");
+            tests::expect(zip_a.writestr("b4.fb2", fb2_body).has_value(), "write b4");
+            tests::expect(zip_a.writestr("b6.pdf", "%PDF-1.4").has_value(), "write b6.pdf");
+            tests::expect(zip_a.save(zip_path_a).has_value(), "save a.zip");
+
+            mzip::zip_file zip_b;
+            tests::expect(zip_b.writestr("b2.fb2", fb2_body).has_value(), "write b2");
+            tests::expect(zip_b.writestr("b5.epub", "RAW_EPUB_BYTES").has_value(), "write b5.epub");
+            tests::expect(zip_b.save(zip_path_b).has_value(), "save b.zip");
+        }
+
+        litrealm::inpx_loader loader;
+        auto                  loaded = loader.load(inpx_path);
+        tests::expect(loaded.has_value(), "load inpx");
+
+        const auto      out_dir  = std::filesystem::temp_directory_path() / "litrealm_tests" / "export_parallel_out";
+        const auto      open_dir = std::filesystem::temp_directory_path() / "litrealm_tests" / "export_parallel_open";
+        std::error_code ec;
+        std::filesystem::remove_all(out_dir, ec);
+        std::filesystem::remove_all(open_dir, ec);
+        std::filesystem::create_directories(out_dir, ec);
+
+        if (loaded)
+        {
+            auto collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
+            const auto& b1  = collection->data.at(7101);
+            const auto& b2  = collection->data.at(7102);
+            const auto& b3  = collection->data.at(7103);
+            const auto& b4  = collection->data.at(7104);
+            const auto& b5  = collection->data.at(7105);
+            const auto& b6  = collection->data.at(7106);
+
+            // Pre-create Gamma.epub to test skip-existing on disk in a parallel batch.
+            {
+                std::ofstream pre{out_dir / "Gamma.epub", std::ios::binary};
+                pre << "keep-existing-epub";
+            }
+
+            struct sink_type : wxEvtHandler
+            {
+                std::mutex                                       mtx;
+                std::vector<size_t>                              progress_done;
+                std::promise<std::shared_ptr<ui::export_result>> result;
+
+                void QueueEvent(wxEvent* event) override
+                {
+                    const std::unique_ptr<wxEvent> owned{event};
+                    if (owned->GetEventType() == EVT_EXPORT_PROGRESS)
+                    {
+                        const auto p = static_cast<wxThreadEvent&>(*owned).GetPayload<std::shared_ptr<ui::export_progress>>();
+                        std::lock_guard lock{mtx};
+                        progress_done.push_back(p->done);
+                    }
+                    else if (owned->GetEventType() == EVT_EXPORT_DONE)
+                    {
+                        result.set_value(
+                            static_cast<wxThreadEvent&>(*owned).GetPayload<std::shared_ptr<ui::export_result>>());
+                    }
+                }
+            };
+
+            // 1. Parallel mixed batch with "{title}" (triggers duplicate "Alpha.epub", existing "Gamma.epub",
+            //    native EPUB passthrough "NativeEpub.epub", and unsupported PDF error).
+            {
+                sink_type sink;
+                ui::ExportService service{&sink};
+                auto              future = sink.result.get_future();
+                service.export_books(collection, {&b1, &b2, &b3, &b4, &b5, &b6}, out_dir, "{title}", litrealm::export_format::epub3);
+
+                const bool ready = future.wait_for(std::chrono::seconds{10}) == std::future_status::ready;
+                tests::expect(ready, "parallel epub3 batch finished");
+                if (ready)
+                {
+                    const auto res = future.get();
+                    tests::expect(res->succeeded == 3, "b1 (Alpha), b2 (Beta), b5 (NativeEpub passthrough) saved");
+                    tests::expect(res->skipped == 2, "b3 (existing Gamma.epub) and b4 (duplicate Alpha.epub) skipped");
+                    tests::expect(res->failed == 1 && !res->first_error.empty(), "b6 (pdf -> epub3) failed with error");
+                    tests::expect(res->saved_files.size() == 3 && res->saved_files[0].filename() == "Alpha.epub"
+                                      && res->saved_files[1].filename() == "Beta.epub"
+                                      && res->saved_files[2].filename() == "NativeEpub.epub",
+                                  "saved_files merged in deterministic input order across multiple archives");
+                    tests::expect(res->skipped_files.size() == 2 && res->skipped_files[0].filename() == "Gamma.epub"
+                                      && res->skipped_files[1].filename() == "Alpha.epub",
+                                  "skipped_files merged in deterministic input order");
+
+                    // Verify native EPUB passthrough preserved raw bytes untouched.
+                    std::ifstream in_epub{out_dir / "NativeEpub.epub", std::ios::binary};
+                    std::string   raw_epub{std::istreambuf_iterator<char>{in_epub}, std::istreambuf_iterator<char>{}};
+                    tests::expect(raw_epub == "RAW_EPUB_BYTES", "native epub passed through verbatim");
+
+                    // Verify monotonic progress ordering.
+                    std::lock_guard lock{sink.mtx};
+                    tests::expect(!sink.progress_done.empty(), "progress events received");
+                    for (size_t i = 1; i < sink.progress_done.size(); ++i)
+                    {
+                        tests::expect(sink.progress_done[i] >= sink.progress_done[i - 1], "progress is strictly non-decreasing");
+                    }
+                    tests::expect(!sink.progress_done.empty() && sink.progress_done.back() == 6, "final progress reaches total");
+                }
+            }
+
+            // 2. Parallel KEPUB 3 batch.
+            {
+                sink_type sink;
+                ui::ExportService service{&sink};
+                auto              future = sink.result.get_future();
+                service.export_books(collection, {&b1, &b2}, out_dir, "{title}-{libid}", litrealm::export_format::kepub3);
+
+                const bool ready = future.wait_for(std::chrono::seconds{10}) == std::future_status::ready;
+                tests::expect(ready, "parallel kepub3 batch finished");
+                if (ready)
+                {
+                    const auto res = future.get();
+                    tests::expect(res->succeeded == 2 && res->failed == 0, "both kepub3 books exported");
+                    tests::expect(std::filesystem::is_regular_file(out_dir / "Alpha-7101.kepub.epub", ec), "Alpha kepub3 exists");
+                    tests::expect(std::filesystem::is_regular_file(out_dir / "Beta-7102.kepub.epub", ec), "Beta kepub3 exists");
+                }
+            }
+
+            // 3. open_book always exports original format (.fb2), never converted.
+            {
+                sink_type sink;
+                ui::ExportService service{&sink};
+                auto              future = sink.result.get_future();
+                service.open_book(collection, b1, open_dir);
+
+                const bool ready = future.wait_for(std::chrono::seconds{10}) == std::future_status::ready;
+                tests::expect(ready, "open_book finished");
+                if (ready)
+                {
+                    const auto res = future.get();
+                    tests::expect(res->open_in_reader && res->succeeded == 1, "open_book succeeded");
+                    tests::expect(res->last_path.extension() == ".fb2", "open_book keeps original .fb2 extension");
+                }
+            }
+
+            // 4. Mid-batch stop() returns cleanly without deadlock.
+            {
+                wxEvtHandler      discard_sink;
+                ui::ExportService service{&discard_sink};
+                service.export_books(collection, {&b1, &b2, &b3, &b4}, out_dir, "{title}-{libid}", litrealm::export_format::epub2);
+                service.stop();
+                tests::expect(true, "stop() completed cleanly");
+            }
+        }
+
+        std::filesystem::remove_all(out_dir, ec);
+        std::filesystem::remove_all(open_dir, ec);
+        std::filesystem::remove(zip_path_a, ec);
+        std::filesystem::remove(zip_path_b, ec);
+        std::filesystem::remove(inpx_path, ec);
+    }};
 }

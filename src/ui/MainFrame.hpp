@@ -3,6 +3,7 @@
 #include "pch.hpp"
 
 #include "books_common.hpp"
+#include "books_export.hpp"
 #include "books_loader.hpp"
 #include "gen/LitRealmFrames.h"
 #include "ui/BookSort.hpp"
@@ -48,7 +49,8 @@ namespace ui
             ID_CTX_FIND_SERIES,
             ID_CTX_COPY_INFO,
             ID_CTX_COPY_LIBID,
-            ID_RECENT_FIRST = wxID_HIGHEST + 200,
+            ID_CTX_SAVE_AS_FIRST = wxID_HIGHEST + 150,
+            ID_RECENT_FIRST      = wxID_HIGHEST + 200,
         };
 
         static constexpr size_t max_recent_libraries = 10;
@@ -108,8 +110,10 @@ namespace ui
         void set_details_html(wxString html);
         void render_details_html();
         void request_cover();
-        void save_selected_book();
-        void save_books_batch(std::vector<const litrealm::book_item*> books);
+        litrealm::export_format configured_export_format() const;
+        void save_selected_book(std::optional<litrealm::export_format> format_override = std::nullopt);
+        void save_books_batch(std::vector<const litrealm::book_item*> books,
+                              std::optional<litrealm::export_format>  format_override = std::nullopt);
         void open_selected_book();
         void update_save_button();
         void set_save_enabled(bool enabled);

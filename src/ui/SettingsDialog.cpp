@@ -62,6 +62,33 @@ namespace ui
             m_outputPicker->SetPath(current.output_dir);
         }
 
+        // Insert "Export format:" row dynamically right under "Output folder:" so generated
+        // wxFormBuilder files stay untouched, and keep keyboard Tab order consistent.
+        auto* format_sizer = new wxBoxSizer(wxHORIZONTAL);
+        auto* format_label = new wxStaticText(this, wxID_ANY, _("Export format:"));
+        format_sizer->Add(format_label, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+        m_formatChoice = new wxChoice(this, wxID_ANY);
+        int format_selection = 0;
+        const auto formats   = litrealm::export_formats();
+        for (size_t i = 0; i < formats.size(); ++i)
+        {
+            const auto& info = formats[i];
+            m_formatChoice->Append(wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size())));
+            if (info.format == current.export_format)
+            {
+                format_selection = static_cast<int>(i);
+            }
+        }
+        m_formatChoice->SetSelection(format_selection);
+        m_formatChoice->MoveAfterInTabOrder(m_outputPicker);
+        format_sizer->Add(m_formatChoice, 1, wxEXPAND | wxALL, 5);
+
+        if (wxSizer* root_sizer = GetSizer())
+        {
+            root_sizer->Insert(2, format_sizer, 0, wxEXPAND | wxALL, 5);
+        }
+
         m_showDeletedCheck->SetValue(current.show_deleted);
 
         const wxString template_value =
@@ -105,6 +132,7 @@ namespace ui
 
         m_languageChoice->SetSelection(selection);
 
+        m_formatChoice->Bind(wxEVT_CHOICE, &SettingsDialog::on_template_changed, this);
         m_templateText->Bind(wxEVT_TEXT, &SettingsDialog::on_template_changed, this);
         m_okButton->Bind(wxEVT_BUTTON, &SettingsDialog::on_ok, this);
         m_cancelButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
@@ -124,6 +152,17 @@ namespace ui
         update_preview();
     }
 
+    litrealm::export_format SettingsDialog::selected_format() const
+    {
+        const auto formats = litrealm::export_formats();
+        const int  sel     = m_formatChoice ? m_formatChoice->GetSelection() : 0;
+        if (sel >= 0 && static_cast<size_t>(sel) < formats.size())
+        {
+            return formats[static_cast<size_t>(sel)].format;
+        }
+        return litrealm::export_format::original;
+    }
+
     void SettingsDialog::update_preview()
     {
         wxString template_value = m_templateText->GetValue();
@@ -133,7 +172,15 @@ namespace ui
             template_value = from_utf8(litrealm::default_filename_template);
         }
 
-        const auto filename = litrealm::make_export_filename(*m_sample, template_value.ToStdString(wxConvUTF8));
+        const auto format = selected_format();
+        // If the currently selected book in the main list is incompatible with `format` (e.g. a .pdf),
+        // preview against the built-in FB2 sample so the chosen format's extension is still visible.
+        const auto& preview_book =
+            litrealm::classify_export(*m_sample, format) == litrealm::export_compatibility::unsupported
+                ? m_sample_storage
+                : *m_sample;
+
+        const auto filename = litrealm::make_export_filename(preview_book, template_value.ToStdString(wxConvUTF8), format);
 
         wxString preview = _("Preview:");
 
@@ -185,9 +232,11 @@ namespace ui
             filename_template = from_utf8(litrealm::default_filename_template);
         }
 
-        if (const auto filename = litrealm::make_export_filename(*m_sample, filename_template.ToStdString(wxConvUTF8)); !filename)
+        // Validate only the filename template so selecting a non-FB2 book in the main list
+        // never blocks saving Settings for an FB2 target format.
+        if (const auto valid = litrealm::validate_filename_template(filename_template.ToStdString(wxConvUTF8)); !valid)
         {
-            wxMessageBox(from_utf8(filename.error()), _("Settings"), wxOK | wxICON_ERROR, this);
+            wxMessageBox(from_utf8(valid.error()), _("Settings"), wxOK | wxICON_ERROR, this);
             return;
         }
 
@@ -195,6 +244,7 @@ namespace ui
         m_values.output_dir        = output_dir;
         m_values.language          = wxString::FromAscii(m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))].c_str());
         m_values.filename_template = filename_template;
+        m_values.export_format     = selected_format();
         m_values.show_deleted      = m_showDeletedCheck->GetValue();
 
         EndModal(wxID_OK);
