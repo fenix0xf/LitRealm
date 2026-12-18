@@ -35,39 +35,64 @@ The GUI is built in C++23 with the pinned wxWidgets 3.3.4 submodule.
 
 ## Build
 
-Requirements: CMake 4.1 or newer and a C++23 compiler. `gettext` (`msgfmt`)
-is optional for compiling UI translations. Both Linux and Windows build
-against the pinned wxWidgets 3.3.4 submodule in `src/lib/wxWidgets`.
-
-### Linux (Arch)
-
-Install Git, Ninja, GTK 3 (`gtk3` on Arch), and the compiler toolchain.
-LitRealm builds the pinned wxWidgets 3.3.4 submodule in `src/lib/wxWidgets`
-as static wxGTK libraries.
-The first build in each build directory also compiles wxWidgets; subsequent
-builds reuse it. No system wxWidgets package is required, but GTK and other
-system libraries are still linked dynamically. Install `wayland-protocols`
-to enable wxGTK's Wayland session-management and toplevel-drag extensions.
+Requirements: CMake 4.1 or newer, Ninja, and GCC with C++23 support.
+`gettext` (`msgfmt`) is optional for compiling UI translations. Both Linux
+and Windows build the pinned wxWidgets 3.3.4 submodule in
+`src/lib/wxWidgets` as static libraries with bundled static codecs (`zlib`,
+`libpng`, `libjpeg`, `libtiff`, `libwebp`, `pcre2`).
 
 ```sh
 git submodule update --init --recursive
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j
-./build/LitRealm
+```
+
+### Linux (GCC)
+
+Install Git, Ninja, GCC, and GTK 3 (`gtk3` on Arch). The first build in
+each build directory compiles static wxGTK libraries; subsequent builds
+reuse them. `LitRealm` links `wxWidgets`, bundled codecs, `libgcc`, and
+`libstdc++` statically, leaving dynamic dependencies only on standard
+Linux/GTK 3 system libraries. Install `wayland-protocols` to enable
+wxGTK's Wayland session-management and toplevel-drag extensions.
+
+```sh
+cmake --preset linux-release
+cmake --build --preset linux-release -j
+./cmake-build-linux-release/LitRealm
 ```
 
 Debug:
 
 ```sh
-cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build cmake-build-debug -j
+cmake --preset linux-debug
+cmake --build --preset linux-debug -j
 ```
 
-### Windows (MSVC)
+### Windows (MinGW-w64 cross-compilation & Wine)
 
-Windows builds against the same pinned `src/lib/wxWidgets` (3.3.4) static
-submodule as Linux (`git submodule update --init --recursive`), using
-`_wfopen` for Unicode archive paths and static MSVC runtime (`/MT` / `/MTd`).
+Windows builds are cross-compiled from Linux using MinGW-w64 GCC
+(`mingw-w64-gcc` on Arch, `mingw64-gcc-c++` and `mingw64-winpthreads-static`
+on Fedora, or `g++-mingw-w64-x86-64-posix` on Debian/Ubuntu) via
+[cmake/toolchain-mingw64.cmake](cmake/toolchain-mingw64.cmake).
+Install `wine` to run the Windows unit test suite through CTest.
+
+`LitRealm.exe` links `wxWidgets` (wxMSW), bundled codecs, `libgcc`,
+`libstdc++`, and `libwinpthread` statically and embeds `winspec/manifest.xml`
+and `assets/LitRealm.ico`. The resulting executable imports only standard
+Windows OS DLLs and the Windows CRT (UCRT `api-ms-win-crt-*` or `msvcrt.dll`,
+depending on the MinGW-w64 toolchain).
+
+```sh
+cmake --preset win64-release
+cmake --build --preset win64-release -j
+```
+
+Debug (or configure manually without presets using
+`-DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake`):
+
+```sh
+cmake --preset win64-debug
+cmake --build --preset win64-debug -j
+```
 
 ## Run
 
@@ -75,7 +100,7 @@ Open a library from `File -> Open...`, or pass its path as the first command
 line argument:
 
 ```sh
-./build/LitRealm /path/to/library.inpx
+./cmake-build-linux-release/LitRealm /path/to/library.inpx
 ```
 
 The INPX directory must contain the matching `.zip` archives. The last opened
@@ -100,17 +125,26 @@ skipped instead of overwritten.
 
 ## Tests
 
+Linux:
+
 ```sh
-cmake --build build --target litrealm_tests -j
-./build/litrealm_tests
-ctest --test-dir build --output-on-failure
+cmake --build --preset linux-debug --target litrealm_tests -j
+ctest --preset linux-debug
 ```
 
+Windows (cross-compiled via MinGW-w64 and executed under Wine):
+
+```sh
+cmake --build --preset win64-debug --target litrealm_tests -j
+ctest --preset win64-debug
+```
+
+Release test presets (`linux-release`, `win64-release`) are also available.
 The real-INPX tests read a collection named by `LITREALM_TEST_INPX` and are
 reported as skipped when it is unset or missing:
 
 ```sh
-LITREALM_TEST_INPX=~/books/library/library.inpx ./build/litrealm_tests
+LITREALM_TEST_INPX=~/books/library/library.inpx ./cmake-build-linux-debug/litrealm_tests
 ```
 
 They verify the full load, exact
@@ -141,7 +175,9 @@ takes effect after a restart.
 - Exact diacritic search is not available; the search index is folded.
 - INPX variants with `FOLDER`, non-numeric LIBID, 7z archives, or non-FB2
   books are not supported.
-- Windows build and high-DPI appearance are not verified yet.
+- Native Windows GUI and high-DPI appearance are not verified yet
+  (Windows cross-compilation and unit tests are verified under MinGW-w64
+  and Wine).
 
 ## License
 
