@@ -1,12 +1,12 @@
 # LitRealm
 
-A fast desktop browser for local INPX libraries. The alpha
-opens an INPX collection, indexes all books, supports incremental full-text
-search over metadata, shows a detailed book card with an embedded cover, and
-exports the selected FB2 book to a configured folder.
+A fast desktop browser and converter for local INPX book libraries.
+LitRealm opens an INPX collection, indexes all books, supports fast
+full-text and field-operator search, shows a book inspector with an
+embedded cover and annotation, and exports books natively in Original,
+FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, TXT, or Markdown formats.
 
-The GUI is built with wxWidgets and generated from `src/ui/LitRealm.fbp` with
-wxFormBuilder 4.2.1.
+The GUI is built in C++23 with the pinned wxWidgets 3.3.4 submodule.
 
 ## Features
 
@@ -17,26 +17,27 @@ wxFormBuilder 4.2.1.
   - accent-insensitive: `ё/е`, `й/и`, `Brontë/Bronte` are folded;
   - punctuation is a separator: em dashes, commas, hyphens, initials;
   - all matches are available in the virtual list.
-- Filters: Active only, All, Deleted only (the last two require
-  `Show deleted books`).
-- Detailed card with authors, title, series, genres, date, language, rating,
-  keywords, file, source archive, size, LIBID, deleted flag, collection.
-- Cover extracted directly from the selected FB2 and shown asynchronously.
-- Save extracted book with `File -> Save book` (`Ctrl+S`), the toolbar, the
-  card button, or a double-click.
+- Filters: Active only, All books, Deleted only (available directly from
+  the toolbar segmented control and the `View` menu).
+- Book inspector with embedded cover (click for full-size preview),
+  annotation, clickable author/series/genre/keyword links, and file details.
+- Native export formats (Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB,
+  KEPUB 3, TXT, Markdown) via `File -> Save book` (`Ctrl+S`), `Save as...`,
+  the toolbar, the inspector split button, or double-click.
 - Configurable file name template, e.g.
-  `{author}-{title}-{libid}` plus the real extension; defaults are safe and
-  the template editor shows all variables and a live preview.
-- Settings persist the library path, output folder, language,
-  deleted-book visibility, and window geometry.
+  `{author}-{title}-{libid}` plus the target format extension, with
+  clickable variable chips and a live preview.
+- Settings persist the library path, output folder, export format, theme
+  (`System default`, `Classic Light`, `Classic Dark`), language,
+  double-click action, column widths, and window geometry.
 - Standard wxWidgets gettext catalogs; English source strings, `.pot` and a
   translation build script are included.
 
 ## Build
 
 Requirements: CMake 4.1 or newer and a C++23 compiler. `gettext` (`msgfmt`)
-is optional for compiling UI translations; wxFormBuilder 4.2.1 is needed
-only to change the `.fbp` UI files.
+is optional for compiling UI translations. Both Linux and Windows build
+against the pinned wxWidgets 3.3.4 submodule in `src/lib/wxWidgets`.
 
 ### Linux (Arch)
 
@@ -64,9 +65,9 @@ cmake --build cmake-build-debug -j
 
 ### Windows (MSVC)
 
-Windows is not verified yet. The code uses `_wfopen` for Unicode archive
-paths and a wxWidgets `html` component; build with a static wxWidgets 3.2.9
-as described in `CMakeLists.txt`.
+Windows builds against the same pinned `src/lib/wxWidgets` (3.3.4) static
+submodule as Linux (`git submodule update --init --recursive`), using
+`_wfopen` for Unicode archive paths and static MSVC runtime (`/MT` / `/MTd`).
 
 ## Run
 
@@ -83,18 +84,19 @@ folder and the save file name template.
 
 ### Search behavior
 
-A query is split into Unicode letter/digit tokens. Tokens shorter than three
-code points (initials, `—`, `С.`) are ignored; at least one usable token is
-required. All usable tokens must be present in the normalized metadata text.
-Two-letter tokens such as the genre code `sf` are intentionally not searchable
-in this alpha.
+A query is split into Unicode letter/digit tokens. Plain-text tokens shorter than
+three code points (initials, `—`, `С.`) are ignored; at least one usable token or
+field filter is required. All clauses must match the normalized metadata text.
+Short codes are searchable via structured operators such as `genre:sf` or `lang:ru`
+(see `Help -> Search syntax and shortcuts`).
 
 ### Save behavior
 
-The default template is `{author}-{title}-{libid}`; the real extension
-(`.fb2` or `.fb2.zip`) is appended automatically. Available variables are
-listed in the settings dialog with a preview. Existing files are overwritten,
-so re-saving a book is idempotent.
+The default template is `{author}-{title}-{libid}`; the target format
+extension (`.fb2`, `.fb2.zip`, `.epub`, `.kepub.epub`, `.txt`, `.md`) is
+appended automatically. Available variables are shown as clickable chips
+in the settings dialog with a live preview. Existing target files are
+skipped instead of overwritten.
 
 ## Tests
 
@@ -115,17 +117,6 @@ They verify the full load, exact
 search consistency, diacritic/punctuation search regressions, cover extraction
 (UTF-8 and windows-1251), export from a large archive, and streamed ZIP access.
 
-## UI regeneration
-
-```sh
-cd src/ui
-wxformbuilder -g LitRealm.fbp -l C++
-```
-
-Generated files under `src/ui/gen/` are committed. `MainFrame`,
-`SettingsDialog`, `BookListCtrl`, and the services are hand-written derived
-code.
-
 ## Translations
 
 Source strings are English and wrapped in `_()`. Catalogs use the standard
@@ -143,7 +134,7 @@ takes effect after a restart.
 ## Known limitations
 
 - Memory use is about 1.05 GiB for a 710k-book collection.
-- No built-in FB2 reader, annotations, reviews, author/series/genre trees,
+- No built-in FB2 reader, reviews, author/series/genre trees,
   groups, network catalogs, or metadata editing.
 - Covers are extracted on selection without a persistent cache.
 - Search is substring-based, not morphological stemming.

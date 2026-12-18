@@ -3,6 +3,7 @@
 #include "ui/Format.hpp"
 #include "ui/I18n.hpp"
 #include "ui/MainFrame.hpp"
+#include "ui/Theme.hpp"
 
 #include <wx/cmdline.h>
 #include <wx/config.h>
@@ -113,10 +114,14 @@ public:
             }
 
             wxString language;
+            wxString theme_key;
             if (wxConfigBase* config = wxConfigBase::Get())
             {
                 config->Read("ui/language", &language);
+                config->Read("ui/theme", &theme_key, "system");
             }
+
+            ui::apply_app_appearance(ui::parse_theme_mode(theme_key.ToStdString(wxConvUTF8)));
 
             const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
             const auto       assets_dir = ui::to_fs_path(executable.GetPath()) / "assets";

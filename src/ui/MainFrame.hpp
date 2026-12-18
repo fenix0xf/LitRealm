@@ -5,22 +5,28 @@
 #include "books_common.hpp"
 #include "books_export.hpp"
 #include "books_loader.hpp"
-#include "gen/LitRealmFrames.h"
 #include "ui/BookSort.hpp"
+#include "ui/Theme.hpp"
 
+#include <wx/html/htmlwin.h>
 #include <wx/timer.h>
 
 class wxListEvent;
-class wxStaticBitmap;
 
 namespace ui
 {
+    class BookHeroPanel;
     class BookListCtrl;
     class CoverService;
     class ExportService;
     class SearchService;
+    class TactileBanner;
+    class TactileButton;
+    class TactileSplitter;
+    class TactileStatusBar;
+    class UnifiedToolbar;
 
-    class MainFrame : public gen::MainFrameBase
+    class MainFrame : public wxFrame
     {
     public:
         MainFrame();
@@ -30,19 +36,32 @@ namespace ui
         void open_last_library();
 
     private:
-        enum class filter_mode
-        {
-            active,
-            all,
-            deleted,
-        };
-
         enum
         {
-            ID_SEARCH_TIMER = 100,
-            ID_LOAD_TIMER   = 101,
-            ID_COVER_TIMER  = 102,
-            ID_CTX_OPEN     = wxID_HIGHEST + 100,
+            ID_SEARCH_TIMER = wxID_HIGHEST + 10,
+            ID_LOAD_TIMER,
+            ID_COVER_TIMER,
+            ID_BANNER_TIMER,
+
+            ID_OPEN_BOOK = wxID_HIGHEST + 30,
+            ID_OPEN_OUTPUT_FOLDER,
+            ID_CLEAR_RECENT,
+            ID_FILTER_ACTIVE,
+            ID_FILTER_ALL,
+            ID_FILTER_DELETED,
+            ID_SEARCH_BACK,
+            ID_SEARCH_FORWARD,
+            ID_RESET_COLUMNS,
+            ID_SEARCH_HELP,
+            ID_TOOLBAR_FILTER,
+            ID_SEARCH_BOX,
+            ID_HERO_PANEL,
+            ID_SAVE_BUTTON,
+            ID_OPEN_BUTTON,
+            ID_STATUS_BAR,
+
+            ID_MENU_SAVE_AS_FIRST = wxID_HIGHEST + 80,
+            ID_CTX_OPEN           = wxID_HIGHEST + 120,
             ID_CTX_SAVE,
             ID_CTX_SAVE_SERIES,
             ID_CTX_FIND_AUTHOR,
@@ -56,13 +75,19 @@ namespace ui
         static constexpr size_t max_recent_libraries = 10;
         static constexpr size_t max_search_history   = 50;
 
+        void build_menus();
+        void build_layout();
+        void apply_theme();
+
         void on_open_library(wxCommandEvent& event);
         void on_settings(wxCommandEvent& event);
         void on_save_book(wxCommandEvent& event);
-        void on_show_deleted(wxCommandEvent& event);
-        void on_filter_active(wxCommandEvent& event);
-        void on_filter_all(wxCommandEvent& event);
-        void on_filter_deleted(wxCommandEvent& event);
+        void on_open_book(wxCommandEvent& event);
+        void on_open_output_folder(wxCommandEvent& event);
+        void on_clear_recent(wxCommandEvent& event);
+        void on_filter_selected(book_filter_mode mode);
+        void on_reset_columns(wxCommandEvent& event);
+        void on_search_help(wxCommandEvent& event);
         void on_about(wxCommandEvent& event);
         void on_exit(wxCommandEvent& event);
 
@@ -79,7 +104,11 @@ namespace ui
         void on_list_right_click(wxListEvent& event);
         void on_cover_timer(wxTimerEvent& event);
         void on_cover_ready(wxThreadEvent& event);
+        void on_banner_timer(wxTimerEvent& event);
         void on_details_link_clicked(wxHtmlLinkEvent& event);
+        void on_hero_link_clicked(wxCommandEvent& event);
+        void on_save_dropdown(wxCommandEvent& event);
+        void on_status_format_click(wxCommandEvent& event);
         void on_export_progress(wxThreadEvent& event);
         void on_export_done(wxThreadEvent& event);
         void on_char_hook(wxKeyEvent& event);
@@ -96,7 +125,7 @@ namespace ui
         void start_search();
         void apply_filter();
         void set_book_list(std::vector<const litrealm::book_item*> books);
-        void set_result_label(const wxString& text);
+        void set_result_summary(const wxString& text);
         void remember_book(const litrealm::book_item& book);
         void set_placeholder();
         void set_status_message(const wxString& text);
@@ -110,31 +139,49 @@ namespace ui
         void set_details_html(wxString html);
         void render_details_html();
         void request_cover();
-        litrealm::export_format configured_export_format() const;
+        void sync_filter_ui();
+        void update_action_states();
+        void fit_action_bar();
+
+        [[nodiscard]] litrealm::export_format configured_export_format() const;
         void save_selected_book(std::optional<litrealm::export_format> format_override = std::nullopt);
         void save_books_batch(std::vector<const litrealm::book_item*> books,
                               std::optional<litrealm::export_format>  format_override = std::nullopt);
         void open_selected_book();
-        void update_save_button();
-        void set_save_enabled(bool enabled);
         void run_operator_search(const std::string& query);
         void record_search_history(const std::string& query);
+        void clear_search_history();
         void navigate_search_history(int delta);
         void open_output_folder();
+        void open_folder_path(const std::filesystem::path& folder);
         void load_recent_libraries();
         void add_recent_library(const std::filesystem::path& path);
         void rebuild_recent_menu();
         [[nodiscard]] std::filesystem::path request_output_dir();
 
-        [[nodiscard]] filter_mode effective_filter() const;
-        void                     set_show_deleted_ui();
+        wxMenu*           m_fileMenu{};
+        wxMenu*           m_viewMenu{};
+        wxMenu*           m_helpMenu{};
+        wxMenu*           m_recent_menu{};
+        wxMenu*           m_save_as_menu{};
+        UnifiedToolbar*   m_toolbar{};
+        TactileBanner*    m_banner{};
+        TactileSplitter*  m_splitter{};
+        wxPanel*          m_listPanel{};
+        BookListCtrl*     m_list{};
+        wxPanel*          m_detailsPanel{};
+        BookHeroPanel*    m_hero{};
+        wxPanel*          m_heroDivider{};
+        wxHtmlWindow*     m_details{};
+        wxPanel*          m_actionBar{};
+        TactileButton*    m_openBookBtn{};
+        TactileButton*    m_saveBtn{};
+        TactileStatusBar* m_statusBar{};
 
-        BookListCtrl*   m_list{};
-        wxStaticBitmap* m_cover{};
-        wxMenu*         m_recent_menu{};
-        wxString        m_details_html;
-        wxString        m_details_annotation;
-        wxString        m_status_message;
+        wxString m_details_html;
+        wxString m_details_annotation;
+        wxString m_result_summary;
+        wxString m_status_message;
 
         std::shared_ptr<litrealm::book_collection> m_library;
         std::vector<const litrealm::book_item*>    m_catalog;
@@ -155,11 +202,14 @@ namespace ui
         wxTimer m_search_timer;
         wxTimer m_load_timer;
         wxTimer m_cover_timer;
+        wxTimer m_banner_timer;
 
         const litrealm::book_item* m_selected_book{};
-        bool                       m_show_deleted{};
         bool                       m_loading{};
-        filter_mode                m_filter{filter_mode::active};
+        book_filter_mode           m_filter{book_filter_mode::active};
+        theme_mode                 m_theme_mode{theme_mode::system};
+        theme_palette              m_palette{make_theme_palette(false)};
+        double_click_action        m_double_click{double_click_action::save};
         sort_spec                  m_sort_spec{};
         sort_spec                  m_catalog_sort_spec{};
 

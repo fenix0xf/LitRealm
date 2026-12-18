@@ -8,6 +8,10 @@
 #include "books_export.hpp"
 
 #include <wx/intl.h>
+#include <wx/statline.h>
+#include <wx/wrapsizer.h>
+
+#include <algorithm>
 
 namespace ui
 {
@@ -30,46 +34,92 @@ namespace ui
                                    const settings_values&       current,
                                    const litrealm::book_item*   sample,
                                    const std::filesystem::path& i18n_dir) :
-        SettingsDialogBase{parent},
+        wxDialog(parent,
+                 wxID_ANY,
+                 _("Settings"),
+                 wxDefaultPosition,
+                 wxDefaultSize,
+                 wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
         m_values{current},
         m_sample{sample}
     {
         m_sample_storage.unique_id = 12345;
         m_sample_storage.authors.emplace_back("Стругацкий,Аркадий,Натанович", ',');
-        m_sample_storage.title                   = "Понедельник начинается в субботу";
-        m_sample_storage.series.name             = "Миры братьев Стругацких";
-        m_sample_storage.series.num_in_series    = 1;
+        m_sample_storage.title                = "Понедельник начинается в субботу";
+        m_sample_storage.series.name          = "Миры братьев Стругацких";
+        m_sample_storage.series.num_in_series = 1;
         m_sample_storage.genres.emplace_back("sf");
-        m_sample_storage.file.name               = "12345";
-        m_sample_storage.file.ext                = "fb2";
-        m_sample_storage.file.size               = 250000;
-        m_sample_storage.date                    = litrealm::book_date{"1972-01-01"};
-        m_sample_storage.lang                    = "ru";
+        m_sample_storage.file.name            = "12345";
+        m_sample_storage.file.ext             = "fb2";
+        m_sample_storage.file.size            = 250000;
+        m_sample_storage.date                 = litrealm::book_date{"1972-01-01"};
+        m_sample_storage.lang                 = "ru";
 
         if (!m_sample)
         {
             m_sample = &m_sample_storage;
         }
 
-        // A library on a detached drive is still the configured one, so its path is shown as is.
-        if (!current.inpx_path.empty())
+        const int margin = FromDIP(14);
+        auto*     root   = new wxBoxSizer(wxVERTICAL);
+
+        // Aligned 2-column form grid.
+        auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(10));
+        grid->AddGrowableCol(1, 1);
+
+        // 1. Library (INPX) + Clear button.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Library (INPX):")), 0, wxALIGN_CENTER_VERTICAL);
         {
-            m_inpxPicker->SetPath(current.inpx_path);
+            auto* row = new wxBoxSizer(wxHORIZONTAL);
+            m_inpxPicker = new wxFilePickerCtrl(
+                this,
+                wxID_ANY,
+                wxEmptyString,
+                _("Select a file"),
+                _("INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"),
+                wxDefaultPosition,
+                wxDefaultSize,
+                wxFLP_USE_TEXTCTRL | wxFLP_OPEN | wxFLP_FILE_MUST_EXIST);
+            if (!current.inpx_path.empty())
+            {
+                m_inpxPicker->SetPath(current.inpx_path);
+            }
+            auto* clear_btn = new wxButton(this, wxID_ANY, _("Clear"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+            clear_btn->SetToolTip(_("Clear the configured library path"));
+            clear_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+            {
+                m_inpxPicker->SetPath(wxEmptyString);
+                if (auto* ctrl = m_inpxPicker->GetTextCtrl())
+                {
+                    ctrl->ChangeValue(wxEmptyString);
+                }
+            });
+            row->Add(m_inpxPicker, 1, wxEXPAND);
+            row->AddSpacer(FromDIP(6));
+            row->Add(clear_btn, 0, wxALIGN_CENTER_VERTICAL);
+            grid->Add(row, 1, wxEXPAND);
         }
 
+        // 2. Output folder.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Output folder:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_outputPicker = new wxDirPickerCtrl(
+            this,
+            wxID_ANY,
+            wxEmptyString,
+            _("Select a folder"),
+            wxDefaultPosition,
+            wxDefaultSize,
+            wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
         if (!current.output_dir.empty())
         {
             m_outputPicker->SetPath(current.output_dir);
         }
+        grid->Add(m_outputPicker, 1, wxEXPAND);
 
-        // Insert "Export format:" row dynamically right under "Output folder:" so generated
-        // wxFormBuilder files stay untouched, and keep keyboard Tab order consistent.
-        auto* format_sizer = new wxBoxSizer(wxHORIZONTAL);
-        auto* format_label = new wxStaticText(this, wxID_ANY, _("Export format:"));
-        format_sizer->Add(format_label, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
-
-        m_formatChoice = new wxChoice(this, wxID_ANY);
-        int format_selection = 0;
+        // 3. Export format.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Export format:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_formatChoice       = new wxChoice(this, wxID_ANY);
+        int        fmt_sel   = 0;
         const auto formats   = litrealm::export_formats();
         for (size_t i = 0; i < formats.size(); ++i)
         {
@@ -77,69 +127,183 @@ namespace ui
             m_formatChoice->Append(wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size())));
             if (info.format == current.export_format)
             {
-                format_selection = static_cast<int>(i);
+                fmt_sel = static_cast<int>(i);
             }
         }
-        m_formatChoice->SetSelection(format_selection);
-        m_formatChoice->MoveAfterInTabOrder(m_outputPicker);
-        format_sizer->Add(m_formatChoice, 1, wxEXPAND | wxALL, 5);
+        m_formatChoice->SetSelection(fmt_sel);
+        grid->Add(m_formatChoice, 1, wxEXPAND);
 
-        if (wxSizer* root_sizer = GetSizer())
+        // 4. Theme (System default / Classic Light / Classic Dark).
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Theme:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_themeChoice = new wxChoice(this, wxID_ANY);
+        m_themeChoice->Append(_("System default"));
+        m_themeChoice->Append(_("Classic Light"));
+        m_themeChoice->Append(_("Classic Dark"));
+        int theme_sel = 0;
+        if (current.theme == theme_mode::light)
         {
-            root_sizer->Insert(2, format_sizer, 0, wxEXPAND | wxALL, 5);
+            theme_sel = 1;
         }
-
-        m_showDeletedCheck->SetValue(current.show_deleted);
-
-        const wxString template_value =
-            current.filename_template.empty() ? from_utf8(litrealm::default_filename_template) : current.filename_template;
-        m_templateText->SetValue(template_value);
-
-        for (const auto& variable : litrealm::filename_variables())
+        else if (current.theme == theme_mode::dark)
         {
-            m_variablesList->Append(from_utf8(variable.name) + "  -  " +
-                                    wxGetTranslation(wxString::FromUTF8(variable.description.data(), variable.description.size())));
+            theme_sel = 2;
         }
+        m_themeChoice->SetSelection(theme_sel);
+        grid->Add(m_themeChoice, 1, wxEXPAND);
 
+        // 5. Language.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Language:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_languageChoice = new wxChoice(this, wxID_ANY);
         m_languageChoice->Append(_("System default"));
         m_languages.emplace_back();
-
         for (const auto& code : available_translations(i18n_dir))
         {
             m_languageChoice->Append(language_label(code));
             m_languages.push_back(code);
         }
 
-        int               selection       = 0;
-        const std::string current_lang    = current.language.ToStdString(wxConvUTF8);
-
+        int               lang_sel     = 0;
+        const std::string current_lang = current.language.ToStdString(wxConvUTF8);
         for (size_t i = 1; i < m_languages.size(); ++i)
         {
             if (m_languages[i] == current_lang)
             {
-                selection = static_cast<int>(i);
+                lang_sel = static_cast<int>(i);
                 break;
             }
         }
-
-        if (selection == 0 && !current_lang.empty())
+        if (lang_sel == 0 && !current_lang.empty())
         {
-            // Keep a configured language even if its .mo catalog is temporarily missing.
-            selection = static_cast<int>(m_languages.size());
+            lang_sel = static_cast<int>(m_languages.size());
             m_languageChoice->Append(language_label(current_lang));
             m_languages.push_back(current_lang);
         }
+        m_languageChoice->SetSelection(lang_sel);
+        grid->Add(m_languageChoice, 1, wxEXPAND);
 
-        m_languageChoice->SetSelection(selection);
+        // 6. Double-click action.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Double-click book:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_doubleClickChoice = new wxChoice(this, wxID_ANY);
+        m_doubleClickChoice->Append(_("Save book"));
+        m_doubleClickChoice->Append(_("Open in reader"));
+        m_doubleClickChoice->SetSelection(current.double_click == double_click_action::open ? 1 : 0);
+        grid->Add(m_doubleClickChoice, 1, wxEXPAND);
+
+        root->Add(grid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, margin);
+        root->AddSpacer(FromDIP(12));
+        root->Add(new wxStaticLine(this), 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(10));
+
+        // Filename template section.
+        root->Add(new wxStaticText(this, wxID_ANY, _("File name template:")), 0, wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(4));
+        {
+            auto* tpl_row = new wxBoxSizer(wxHORIZONTAL);
+            const wxString template_value =
+                current.filename_template.empty() ? from_utf8(litrealm::default_filename_template) : current.filename_template;
+            m_templateText = new wxTextCtrl(this, wxID_ANY, template_value);
+            auto* reset_btn = new wxButton(this, wxID_ANY, _("Reset"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+            reset_btn->SetToolTip(_("Restore the default file name template"));
+            reset_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+            {
+                m_templateText->SetValue(from_utf8(litrealm::default_filename_template));
+                m_templateText->SetFocus();
+                m_templateText->SetInsertionPointEnd();
+            });
+            tpl_row->Add(m_templateText, 1, wxEXPAND);
+            tpl_row->AddSpacer(FromDIP(6));
+            tpl_row->Add(reset_btn, 0, wxALIGN_CENTER_VERTICAL);
+            root->Add(tpl_row, 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        }
+        root->AddSpacer(FromDIP(8));
+
+        // Dynamic clickable variable chips populated directly from litrealm::filename_variables().
+        root->Add(new wxStaticText(this, wxID_ANY, _("Insert variable:")), 0, wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(4));
+        auto* chips_sizer = new wxWrapSizer(wxHORIZONTAL, wxREMOVE_LEADING_SPACES);
+        m_raw_var_hint    = _("Click or focus a variable to insert it at the cursor.");
+        for (const auto& variable : litrealm::filename_variables())
+        {
+            const wxString token = from_utf8(variable.name);
+            const wxString desc  = wxGetTranslation(wxString::FromUTF8(variable.description.data(), variable.description.size()));
+            auto*          btn   = new wxButton(this, wxID_ANY, token, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+            btn->SetToolTip(token + " — " + desc);
+            btn->Bind(wxEVT_BUTTON, [this, token](wxCommandEvent&) { insert_variable(token); });
+            btn->Bind(wxEVT_ENTER_WINDOW, [this, token, desc](wxMouseEvent& e)
+            {
+                set_var_hint(token + " — " + desc);
+                e.Skip();
+            });
+            btn->Bind(wxEVT_SET_FOCUS, [this, token, desc](wxFocusEvent& e)
+            {
+                set_var_hint(token + " — " + desc);
+                e.Skip();
+            });
+            chips_sizer->Add(btn, 0, wxRIGHT | wxBOTTOM, FromDIP(5));
+        }
+        root->Add(chips_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(4));
+
+        m_varHintLabel = new wxStaticText(this, wxID_ANY, m_raw_var_hint);
+        wxFont hint_font = m_varHintLabel->GetFont();
+        hint_font.MakeSmaller();
+        m_varHintLabel->SetFont(hint_font);
+        m_varHintLabel->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
+        root->Add(m_varHintLabel, 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(6));
+
+        m_previewLabel = new wxStaticText(this, wxID_ANY, _("Preview:"));
+        root->Add(m_previewLabel, 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(10));
+
+        // Dialog buttons.
+        auto* btn_row    = new wxBoxSizer(wxHORIZONTAL);
+        auto* ok_btn     = new wxButton(this, wxID_OK, _("OK"));
+        auto* cancel_btn = new wxButton(this, wxID_CANCEL, _("Cancel"));
+        btn_row->AddStretchSpacer(1);
+        btn_row->Add(ok_btn, 0, wxRIGHT, FromDIP(6));
+        btn_row->Add(cancel_btn, 0);
+        root->Add(btn_row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, margin);
+
+        SetSizer(root);
+
+        // Track last caret/selection before clicking a variable chip steals focus.
+        auto save_caret = [this]
+        {
+            if (m_templateText)
+            {
+                m_templateText->GetSelection(&m_sel_from, &m_sel_to);
+                m_has_caret = true;
+            }
+        };
+        m_templateText->Bind(wxEVT_KILL_FOCUS, [save_caret](wxFocusEvent& e) { save_caret(); e.Skip(); });
+        m_templateText->Bind(wxEVT_KEY_UP, [save_caret](wxKeyEvent& e) { save_caret(); e.Skip(); });
+        m_templateText->Bind(wxEVT_LEFT_UP, [save_caret](wxMouseEvent& e) { save_caret(); e.Skip(); });
 
         m_formatChoice->Bind(wxEVT_CHOICE, &SettingsDialog::on_template_changed, this);
         m_templateText->Bind(wxEVT_TEXT, &SettingsDialog::on_template_changed, this);
-        m_okButton->Bind(wxEVT_BUTTON, &SettingsDialog::on_ok, this);
-        m_cancelButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
-        m_okButton->SetDefault();
+        ok_btn->Bind(wxEVT_BUTTON, &SettingsDialog::on_ok, this);
+        cancel_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
+        Bind(wxEVT_SIZE, [this](wxSizeEvent& e)
+        {
+            rewrap_labels();
+            e.Skip();
+        });
+
+        ok_btn->SetDefault();
         SetEscapeId(wxID_CANCEL);
 
+        // Pre-constrain width before fitting so wxWrapSizer wraps into ~2 clean rows instead of 900px wide.
+        const int target_w = FromDIP(640);
+        SetClientSize(wxSize(target_w, FromDIP(460)));
         update_preview();
+        Layout();
+        const wxSize best = GetSizer()->ComputeFittingClientSize(this);
+        const int    final_w = std::max(target_w, std::min(best.x, FromDIP(740)));
+        const int    final_h = std::max(best.y, FromDIP(420));
+        SetMinSize(ClientToWindowSize(wxSize(FromDIP(520), final_h)));
+        SetClientSize(wxSize(final_w, final_h));
+        CentreOnParent();
     }
 
     const settings_values& SettingsDialog::values() const
@@ -152,6 +316,26 @@ namespace ui
         update_preview();
     }
 
+    void SettingsDialog::insert_variable(const wxString& token)
+    {
+        if (!m_templateText)
+        {
+            return;
+        }
+        const long len = m_templateText->GetLastPosition();
+        long       from = m_has_caret ? std::clamp(m_sel_from, 0L, len) : len;
+        long       to   = m_has_caret ? std::clamp(m_sel_to, from, len) : len;
+
+        m_templateText->Replace(from, to, token);
+        const long caret = from + static_cast<long>(token.length());
+        m_templateText->SetFocus();
+        m_templateText->SetInsertionPoint(caret);
+        m_sel_from  = caret;
+        m_sel_to    = caret;
+        m_has_caret = true;
+        update_preview();
+    }
+
     litrealm::export_format SettingsDialog::selected_format() const
     {
         const auto formats = litrealm::export_formats();
@@ -161,6 +345,20 @@ namespace ui
             return formats[static_cast<size_t>(sel)].format;
         }
         return litrealm::export_format::original;
+    }
+
+    theme_mode SettingsDialog::selected_theme() const
+    {
+        const int sel = m_themeChoice ? m_themeChoice->GetSelection() : 0;
+        if (sel == 1) return theme_mode::light;
+        if (sel == 2) return theme_mode::dark;
+        return theme_mode::system;
+    }
+
+    double_click_action SettingsDialog::selected_double_click() const
+    {
+        const int sel = m_doubleClickChoice ? m_doubleClickChoice->GetSelection() : 0;
+        return sel == 1 ? double_click_action::open : double_click_action::save;
     }
 
     void SettingsDialog::update_preview()
@@ -182,31 +380,54 @@ namespace ui
 
         const auto filename = litrealm::make_export_filename(preview_book, template_value.ToStdString(wxConvUTF8), format);
 
-        wxString preview = _("Preview:");
-
+        m_raw_preview = _("Preview:");
         if (filename)
         {
-            preview += " " + from_utf8(*filename);
+            m_raw_preview += " " + from_utf8(*filename);
         }
         else
         {
-            preview += " " + from_utf8(filename.error());
+            m_raw_preview += " " + from_utf8(filename.error());
         }
 
-        m_previewLabel->SetLabel(preview);
-        m_previewLabel->Wrap(-1);
+        rewrap_labels();
+    }
+
+    void SettingsDialog::set_var_hint(const wxString& text)
+    {
+        m_raw_var_hint = text;
+        rewrap_labels();
+    }
+
+    void SettingsDialog::rewrap_labels()
+    {
+        const int wrap_w = std::max(FromDIP(260), GetClientSize().x - FromDIP(28));
+        if (m_varHintLabel)
+        {
+            m_varHintLabel->SetLabel(m_raw_var_hint);
+            m_varHintLabel->Wrap(wrap_w);
+        }
+        if (m_previewLabel)
+        {
+            m_previewLabel->SetLabel(m_raw_preview);
+            m_previewLabel->Wrap(wrap_w);
+        }
         Layout();
     }
 
     void SettingsDialog::on_ok(wxCommandEvent&)
     {
-        const wxString inpx_path = m_inpxPicker->GetPath();
+        wxString inpx_path = m_inpxPicker->GetPath();
+        if (auto* ctrl = m_inpxPicker->GetTextCtrl())
+        {
+            inpx_path = ctrl->GetValue();
+            inpx_path.Trim(true);
+            inpx_path.Trim(false);
+        }
 
         // An empty path explicitly clears the library. An unchanged path is kept even when the file is
-        // unreachable: the library may sit on a detached drive, and the other settings are still worth
-        // saving. Only a newly typed path is checked.
+        // unreachable (e.g. on a detached drive). Only a newly changed non-empty path is checked.
         std::error_code inpx_ec;
-
         if (!inpx_path.empty() && inpx_path != m_values.inpx_path
             && !std::filesystem::is_regular_file(to_fs_path(inpx_path), inpx_ec))
         {
@@ -214,10 +435,15 @@ namespace ui
             return;
         }
 
-        const wxString output_dir = m_outputPicker->GetPath();
+        wxString output_dir = m_outputPicker->GetPath();
+        if (auto* ctrl = m_outputPicker->GetTextCtrl())
+        {
+            output_dir = ctrl->GetValue();
+            output_dir.Trim(true);
+            output_dir.Trim(false);
+        }
 
         std::error_code output_ec;
-
         if (!output_dir.empty() && output_dir != m_values.output_dir
             && !std::filesystem::is_directory(to_fs_path(output_dir), output_ec))
         {
@@ -226,7 +452,6 @@ namespace ui
         }
 
         wxString filename_template = m_templateText->GetValue();
-
         if (filename_template.empty())
         {
             filename_template = from_utf8(litrealm::default_filename_template);
@@ -245,7 +470,8 @@ namespace ui
         m_values.language          = wxString::FromAscii(m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))].c_str());
         m_values.filename_template = filename_template;
         m_values.export_format     = selected_format();
-        m_values.show_deleted      = m_showDeletedCheck->GetValue();
+        m_values.theme             = selected_theme();
+        m_values.double_click      = selected_double_click();
 
         EndModal(wxID_OK);
     }

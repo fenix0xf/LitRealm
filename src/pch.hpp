@@ -44,7 +44,6 @@
 #include <wx/persist/toplevel.h>
 #include <wx/persist/splitter.h>
 #include <wx/mstream.h>
-#include <wx/artprov.h>
 
 #include "lib/taskflow/taskflow.hpp"
 #include "lib/taskflow/algorithm/data_pipeline.hpp"
