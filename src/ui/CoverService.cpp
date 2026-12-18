@@ -35,6 +35,24 @@ namespace ui
         m_cache_bytes = 0;
     }
 
+    std::optional<cover_result> CoverService::try_get_cached(const litrealm::book_item::book_id id)
+    {
+        std::lock_guard lock{m_mutex};
+        const auto      it = m_lru_map.find(id);
+        if (it == m_lru_map.end())
+        {
+            return std::nullopt;
+        }
+
+        m_lru.splice(m_lru.begin(), m_lru, it->second);
+        cover_result out;
+        out.generation      = m_generation.load();
+        out.bytes           = it->second->bytes;
+        out.annotation_html = it->second->annotation_html;
+        out.error           = it->second->cover_error;
+        return out;
+    }
+
     void CoverService::request(std::shared_ptr<const litrealm::book_collection> collection, const litrealm::book_item& book)
     {
         if (!collection)

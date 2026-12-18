@@ -15,23 +15,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 ### OS specific options and workarounds ###
 ###########################################
 if (WIN32 AND MSVC)
-    #    Build wxWidgets using Visual Studio Build Tools 2026
-    #
-    # 1. Download and install Visual Studio Build Tools 2026: https://aka.ms/vs/stable/vs_BuildTools.exe
-    # 2. Download wxWidgets 3.2.9: https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.9/wxWidgets-3.2.9.7z
-    # 3. Unpack wxWidgets-3.2.9.7z to ${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9
-    # 4. Run Visual Studio 2026 Developer Command Prompt:
-    #    cmd.exe /k "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64
-    # 5. Change current directory: cd <path_to>\wxWidgets-3.2.9\build\msw
-    # 6. Build debug libs: nmake -f makefile.vc BUILD=debug SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
-    # 7. Build release libs: nmake -f makefile.vc BUILD=release SHARED=0 RUNTIME_LIBS=static TARGET_CPU=AMD64
-    set(WX_LIB_PATH "${CMAKE_SOURCE_DIR}/../wxWidgets-3.2.9")
-    list(APPEND CMAKE_PREFIX_PATH ${WX_LIB_PATH})
-
-    # "/permissive-": disable Microsoft C++ extensions and compiler non standard behavior
-    # "/Zc:preprocessor": disable old non-standard Microsoft preprocessor
-    add_compile_options(/permissive- /Zc:preprocessor)
-
     # Select static MSVC runtime (should be consistent with MSVC runtime in wxWidgets)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
@@ -77,40 +60,40 @@ endif ()
 ###########################
 ### Find wxWidgets libs ###
 ###########################
-if (LINUX)
-    set(wx_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/wxWidgets")
-    set(wx_init_hint "Run 'git submodule update --init --recursive' from the LitRealm checkout.")
-    if (NOT EXISTS "${wx_source_dir}/CMakeLists.txt" OR NOT EXISTS "${wx_source_dir}/.gitmodules")
-        message(FATAL_ERROR "The wxWidgets submodule is missing. ${wx_init_hint}")
-    endif ()
-
-    function(check_wx_submodules directory)
-        if (NOT EXISTS "${directory}/.gitmodules")
-            return()
-        endif ()
-        file(STRINGS "${directory}/.gitmodules" submodule_paths REGEX "^[ \t]*path[ \t]*=")
-        foreach (submodule_path IN LISTS submodule_paths)
-            string(REGEX REPLACE "^[ \t]*path[ \t]*=[ \t]*" "" submodule_path "${submodule_path}")
-            set(submodule_dir "${directory}/${submodule_path}")
-            file(GLOB submodule_files "${submodule_dir}/*")
-            list(FILTER submodule_files EXCLUDE REGEX "/[.]git$")
-            if (NOT submodule_files)
-                file(RELATIVE_PATH missing_path "${wx_source_dir}" "${submodule_dir}")
-                message(FATAL_ERROR "The wxWidgets submodule '${missing_path}' is missing. ${wx_init_hint}")
-            endif ()
-            check_wx_submodules("${submodule_dir}")
-        endforeach ()
-    endfunction()
-    check_wx_submodules("${wx_source_dir}")
-
-    set(wxBUILD_TOOLKIT gtk3 CACHE STRING "wxWidgets toolkit" FORCE)
-    set(wxBUILD_SHARED OFF CACHE BOOL "Build wxWidgets as shared libraries" FORCE)
-    add_subdirectory("${wx_source_dir}" "${CMAKE_CURRENT_BINARY_DIR}/wxWidgets" EXCLUDE_FROM_ALL)
-    set(litrealm_wx_libraries wx::core wx::base wx::html)
-else ()
-    find_package(wxWidgets REQUIRED COMPONENTS core base html)
-    set(litrealm_wx_libraries wxWidgets::wxWidgets)
+set(wx_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/lib/wxWidgets")
+set(wx_init_hint "Run 'git submodule update --init --recursive' from the LitRealm checkout.")
+if (NOT EXISTS "${wx_source_dir}/CMakeLists.txt" OR NOT EXISTS "${wx_source_dir}/.gitmodules")
+    message(FATAL_ERROR "The wxWidgets submodule is missing. ${wx_init_hint}")
 endif ()
+
+function(check_wx_submodules directory)
+    if (NOT EXISTS "${directory}/.gitmodules")
+        return()
+    endif ()
+    file(STRINGS "${directory}/.gitmodules" submodule_paths REGEX "^[ \t]*path[ \t]*=")
+    foreach (submodule_path IN LISTS submodule_paths)
+        string(REGEX REPLACE "^[ \t]*path[ \t]*=[ \t]*" "" submodule_path "${submodule_path}")
+        set(submodule_dir "${directory}/${submodule_path}")
+        file(GLOB submodule_files "${submodule_dir}/*")
+        list(FILTER submodule_files EXCLUDE REGEX "/[.]git$")
+        if (NOT submodule_files)
+            file(RELATIVE_PATH missing_path "${wx_source_dir}" "${submodule_dir}")
+            message(FATAL_ERROR "The wxWidgets submodule '${missing_path}' is missing. ${wx_init_hint}")
+        endif ()
+        check_wx_submodules("${submodule_dir}")
+    endforeach ()
+endfunction()
+check_wx_submodules("${wx_source_dir}")
+
+set(wxBUILD_SHARED OFF CACHE BOOL "Build wxWidgets as shared libraries" FORCE)
+if (LINUX)
+    set(wxBUILD_TOOLKIT gtk3 CACHE STRING "wxWidgets toolkit" FORCE)
+elseif (WIN32 AND MSVC)
+    set(wxBUILD_USE_STATIC_RUNTIME ON CACHE BOOL "Link wxWidgets against static MSVC runtime" FORCE)
+endif ()
+
+add_subdirectory("${wx_source_dir}" "${CMAKE_CURRENT_BINARY_DIR}/wxWidgets" EXCLUDE_FROM_ALL)
+set(litrealm_wx_libraries wx::core wx::base wx::html)
 
 
 ####################
@@ -161,8 +144,9 @@ target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMA
 ### OS specific options ###
 ###########################
 if (MSVC)
-    # Windows specific options
+    # Windows specific options (scoped to LitRealm so wxWidgets and bundled C libs keep their own flags)
     set_property(TARGET ${TARGET_NAME} PROPERTY WIN32_EXECUTABLE ON)
+    target_compile_options(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/permissive- /Zc:preprocessor>)
     target_compile_definitions(${TARGET_NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_link_options(${TARGET_NAME} PRIVATE "/MANIFEST:NO") # We use our own manifest file
 else ()
@@ -184,6 +168,9 @@ else ()
     )
 
     target_link_libraries(${TARGET_NAME} PRIVATE stdc++exp) # for std::stacktrace on GCC
+    if (GTK3_INCLUDE_DIRS)
+        target_include_directories(${TARGET_NAME} PRIVATE ${GTK3_INCLUDE_DIRS})
+    endif ()
 
     include(GNUInstallDirs)
     install(TARGETS ${TARGET_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
@@ -214,7 +201,7 @@ find_program(MSGFMT_EXECUTABLE msgfmt)
 if (MSGFMT_EXECUTABLE)
     # A stamp file carries the dependency on the catalogs: a POST_BUILD step alone would only run
     # when the executable is relinked, so an edited .po would leave a stale .mo behind.
-    file(GLOB PO_FILES "${CMAKE_SOURCE_DIR}/assets/i18n/*/LC_MESSAGES/*.po")
+    file(GLOB PO_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/i18n/*/LC_MESSAGES/*.po")
 
     set(TRANSLATIONS_STAMP "${CMAKE_CURRENT_BINARY_DIR}/translations.stamp")
 
@@ -252,6 +239,7 @@ add_executable(litrealm_tests
     src/ui/I18n.cpp
     src/ui/BookSort.cpp
     src/ui/Format.cpp
+    src/ui/Theme.cpp
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
     src/ui/ExportService.cpp
@@ -260,11 +248,12 @@ add_executable(litrealm_tests
 )
 
 target_include_directories(litrealm_tests PRIVATE src tests)
-target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
+target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC LITREALM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(litrealm_tests PRIVATE ${litrealm_wx_libraries})
 target_precompile_headers(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
 if (MSVC)
+    target_compile_options(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/permissive- /Zc:preprocessor>)
     target_compile_definitions(litrealm_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
 else ()
     target_link_libraries(litrealm_tests PRIVATE stdc++exp) # for std::stacktrace on GCC

@@ -176,4 +176,62 @@ namespace ui
         result.Replace("'", "&#39;");
         return result;
     }
+
+    std::vector<std::string> split_keywords(const std::span<const std::string> raw_keywords)
+    {
+        std::vector<std::string> out;
+        for (const auto& entry : raw_keywords)
+        {
+            const std::string_view view{entry};
+            size_t                 pos = 0;
+            while (pos < view.size())
+            {
+                const size_t sep = view.find_first_of(",;", pos);
+                std::string_view token =
+                    view.substr(pos, sep == std::string_view::npos ? view.size() - pos : sep - pos);
+                while (!token.empty() && (token.front() == ' ' || token.front() == '\t' || token.front() == '\r' || token.front() == '\n'))
+                {
+                    token.remove_prefix(1);
+                }
+                while (!token.empty() && (token.back() == ' ' || token.back() == '\t' || token.back() == '\r' || token.back() == '\n'))
+                {
+                    token.remove_suffix(1);
+                }
+                if (!token.empty())
+                {
+                    out.emplace_back(token);
+                }
+                if (sep == std::string::npos)
+                {
+                    break;
+                }
+                pos = sep + 1;
+            }
+        }
+        return out;
+    }
+
+    wxString short_export_format_label(const litrealm::export_format format)
+    {
+        switch (format)
+        {
+        case litrealm::export_format::original:
+            return _("Original");
+        case litrealm::export_format::fb2_zip:
+            return "FB2.ZIP";
+        case litrealm::export_format::epub2:
+            return "EPUB 2";
+        case litrealm::export_format::epub3:
+            return "EPUB 3";
+        case litrealm::export_format::kepub2:
+            return "KEPUB";
+        case litrealm::export_format::kepub3:
+            return "KEPUB 3";
+        case litrealm::export_format::txt:
+            return "TXT";
+        case litrealm::export_format::markdown:
+            return "Markdown";
+        }
+        return _("Original");
+    }
 }

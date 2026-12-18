@@ -31,6 +31,7 @@ namespace ui
 
         void cancel();
         void clear_cache();
+        [[nodiscard]] std::optional<cover_result> try_get_cached(litrealm::book_item::book_id id);
         void request(std::shared_ptr<const litrealm::book_collection> collection, const litrealm::book_item& book);
         void stop();
 

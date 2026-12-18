@@ -486,4 +486,92 @@ namespace
         std::filesystem::remove(zip_path_b, ec);
         std::filesystem::remove(inpx_path, ec);
     }};
+
+    tests::test_adder cover_try_get_cached{"cover.try_get_cached", []
+    {
+        wxInitializer initializer;
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize for cover.try_get_cached");
+        if (!initializer.IsOk())
+        {
+            return;
+        }
+
+        auto fields = tests::make_default_fields("7201", "Cached Cover Book");
+        const auto inpx_path = tests::write_temp_inpx("cover_cached.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+
+        const std::string fb2 =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+            "<FictionBook xmlns:l=\"http://www.w3.org/1999/xlink\">"
+            "<description><title-info>"
+            "  <book-title>Cached</book-title>"
+            "  <annotation><p>Кешированная аннотация.</p></annotation>"
+            "  <coverpage><image l:href=\"#c.png\"/></coverpage>"
+            "</title-info></description>"
+            "<binary id=\"c.png\" content-type=\"image/png\">"
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+            "</binary></FictionBook>";
+
+        const auto zip_path = inpx_path.parent_path() / "a.zip";
+        {
+            mzip::zip_file zip;
+            tests::expect(zip.writestr("f1.fb2", fb2).has_value(), "write f1.fb2");
+            tests::expect(zip.save(zip_path).has_value(), "save a.zip");
+        }
+
+        litrealm::inpx_loader loader;
+        auto                  loaded = loader.load(inpx_path);
+        tests::expect(loaded.has_value(), "load cover_cached.inpx");
+
+        if (loaded)
+        {
+            auto collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
+            const auto& book = collection->data.at(7201);
+
+            struct cover_sink : wxEvtHandler
+            {
+                std::promise<std::shared_ptr<ui::cover_result>> prom;
+
+                void QueueEvent(wxEvent* event) override
+                {
+                    const std::unique_ptr<wxEvent> owned{event};
+                    if (owned->GetEventType() == EVT_COVER_READY)
+                    {
+                        prom.set_value(
+                            static_cast<wxThreadEvent&>(*owned).GetPayload<std::shared_ptr<ui::cover_result>>());
+                    }
+                }
+            };
+
+            cover_sink       sink;
+            ui::CoverService service{&sink};
+            tests::expect(!service.try_get_cached(book.unique_id).has_value(), "cold cache misses");
+
+            auto fut = sink.prom.get_future();
+            service.request(collection, book);
+            const bool ready = fut.wait_for(std::chrono::seconds{5}) == std::future_status::ready;
+            tests::expect(ready, "cover request completed");
+
+            if (ready)
+            {
+                (void)fut.get();
+                const auto hit = service.try_get_cached(book.unique_id);
+                tests::expect(hit.has_value(), "warm cache hits synchronously");
+                if (hit)
+                {
+                    tests::expect(!hit->bytes.empty(), "cached cover bytes returned");
+                    tests::expect(hit->annotation_html.find("Кешированная аннотация") != std::string::npos,
+                                  "cached annotation returned");
+                }
+                service.clear_cache();
+                tests::expect(!service.try_get_cached(book.unique_id).has_value(), "clear_cache evicts entry");
+            }
+        }
+
+        std::error_code ec;
+        std::filesystem::remove(zip_path, ec);
+        std::filesystem::remove(inpx_path, ec);
+    }};
 }

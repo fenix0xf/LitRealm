@@ -3,6 +3,7 @@
 #include "pch.hpp"
 
 #include "books_common.hpp"
+#include "books_export.hpp"
 
 namespace ui
 {
@@ -18,4 +19,7 @@ namespace ui
     wxString format_size(uint32_t bytes);
     wxString format_count(size_t value);
     wxString html_escape(const wxString& text);
+
+    [[nodiscard]] std::vector<std::string> split_keywords(std::span<const std::string> raw_keywords);
+    [[nodiscard]] wxString                 short_export_format_label(litrealm::export_format format);
 }
