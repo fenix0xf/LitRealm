@@ -104,4 +104,89 @@ namespace
 
         std::filesystem::remove_all(root, ec);
     }};
+
+    tests::test_adder i18n_shipped_ru{"i18n.shipped_ru_catalog", []
+    {
+        wxInitializer initializer;
+
+        if (!initializer.IsOk())
+        {
+            tests::skip("wxWidgets initialization failed");
+            return;
+        }
+#ifdef _WIN32
+        const int msgfmt_check = std::system("msgfmt --version >NUL 2>&1");
+#else
+        const int msgfmt_check = std::system("msgfmt --version >/dev/null 2>&1");
+#endif
+
+        if (msgfmt_check != 0)
+        {
+            tests::skip("msgfmt not found");
+            return;
+        }
+
+        const auto source_po =
+            std::filesystem::path{LITREALM_SOURCE_DIR} / "assets" / "i18n" / "ru" / "LC_MESSAGES" / "litrealm.po";
+        tests::expect(std::filesystem::exists(source_po), "shipped Russian PO catalog must exist");
+
+        const auto root = std::filesystem::temp_directory_path() / "litrealm_tests" / "i18n_shipped_ru";
+        const auto mo   = root / "ru" / "LC_MESSAGES" / "litrealm.mo";
+
+        std::error_code ec;
+        std::filesystem::remove_all(root, ec);
+        std::filesystem::create_directories(mo.parent_path(), ec);
+
+        const std::string command = std::format("msgfmt --check -o \"{}\" \"{}\"", mo.string(), source_po.string());
+        const int         result  = std::system(command.c_str());
+
+        tests::expect(result == 0, "msgfmt --check must succeed on shipped Russian PO catalog");
+        tests::expect(std::filesystem::exists(mo), "compiled Russian MO catalog must exist");
+
+        const auto options = ui::i18n_options{.catalog_dir = root, .language = "ru"};
+        const auto i18n    = ui::init_i18n(options);
+
+        tests::expect(i18n.app_catalog_loaded, "shipped Russian catalog must load");
+        tests::expect(wxGetTranslation("Settings", "litrealm") == wxString::FromUTF8("Настройки"),
+                      "Settings translation");
+        tests::expect(wxGetTranslation("Classic Light", "litrealm") == wxString::FromUTF8("Классическая светлая"),
+                      "Classic Light translation");
+        tests::expect(wxGetTranslation("Classic Dark", "litrealm") == wxString::FromUTF8("Классическая тёмная"),
+                      "Classic Dark translation");
+        tests::expect(wxGetTranslation("Shown %s of %s", "litrealm") == wxString::FromUTF8("Показано %s из %s"),
+                      "Shown X of Y translation");
+        tests::expect(wxGetTranslation("Save as %s", "litrealm") == wxString::FromUTF8("Сохранить как %s"),
+                      "Save as format translation");
+        tests::expect(wxGetTranslation("Open folder", "litrealm") == wxString::FromUTF8("Открыть папку"),
+                      "Open folder translation");
+
+        tests::expect(wxGetTranslation("Deleted", "litrealm") == wxString::FromUTF8("Удалённые"),
+                      "Segmented filter Deleted translation");
+        tests::expect(wxGETTEXT_IN_CONTEXT("book status", "Deleted") == wxString::FromUTF8("Удалена"),
+                      "Book status Deleted badge translation");
+
+        tests::expect(wxPLURAL("Found %s book", "Found %s books", 1) == wxString::FromUTF8("Найдена %s книга"),
+                      "Found books singular (1)");
+        tests::expect(wxPLURAL("Found %s book", "Found %s books", 2) == wxString::FromUTF8("Найдены %s книги"),
+                      "Found books paucal (2)");
+        tests::expect(wxPLURAL("Found %s book", "Found %s books", 5) == wxString::FromUTF8("Найдено %s книг"),
+                      "Found books plural (5)");
+        tests::expect(wxPLURAL("Found %s book", "Found %s books", 11) == wxString::FromUTF8("Найдено %s книг"),
+                      "Found books teen (11)");
+        tests::expect(wxPLURAL("Found %s book", "Found %s books", 21) == wxString::FromUTF8("Найдена %s книга"),
+                      "Found books 21");
+
+        tests::expect(wxPLURAL("Save %s book", "Save %s books", 1) == wxString::FromUTF8("Сохранить %s книгу"),
+                      "Save books singular (1)");
+        tests::expect(wxPLURAL("Save %s book", "Save %s books", 3) == wxString::FromUTF8("Сохранить %s книги"),
+                      "Save books paucal (3)");
+        tests::expect(wxPLURAL("Save %s book", "Save %s books", 5) == wxString::FromUTF8("Сохранить %s книг"),
+                      "Save books plural (5)");
+
+        const auto valid_template = litrealm::validate_filename_template("");
+        tests::expect(!valid_template && valid_template.error() == "шаблон имени файла пуст",
+                      "shipped backend error translation");
+
+        std::filesystem::remove_all(root, ec);
+    }};
 }
