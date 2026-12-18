@@ -53,7 +53,7 @@ namespace litrealm
                 return std::unexpected{ec.message()};
             }
 
-            // Convert to system_clock (Unix 1970 epoch) so nanoseconds fit in int64_t on Windows MSVC too.
+            // Convert to system_clock (Unix 1970 epoch) so nanoseconds fit in int64_t on Windows too.
             const auto sys_time = std::chrono::clock_cast<std::chrono::system_clock>(mtime);
             const auto ns       = std::chrono::duration_cast<std::chrono::nanoseconds>(sys_time.time_since_epoch()).count();
 

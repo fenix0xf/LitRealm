@@ -75,6 +75,7 @@ namespace ui
         SetBackgroundColour(palette.list_bg);
         SetForegroundColour(palette.list_text);
 
+#ifdef __WXGTK__
         // wxListMainWindow::OnSysColourChanged() resets GetTargetWindow()'s own colors without changing
         // BookListCtrl's cached colors, so wxGenericListCtrl::SetBackgroundColour() can return early in
         // forced Light/Dark modes unless we also push colors directly onto GetTargetWindow().
@@ -84,6 +85,7 @@ namespace ui
             target->SetForegroundColour(palette.list_text);
             target->Refresh();
         }
+#endif
 
         m_evenAttr.SetBackgroundColour(palette.list_bg);
         m_evenAttr.SetTextColour(palette.list_text);

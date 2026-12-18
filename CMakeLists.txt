@@ -4,56 +4,22 @@ project(LitRealm LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS ON) # needed for miniz.c on linux
+set(CMAKE_C_EXTENSIONS ON) # needed for miniz.c
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 
-###########################################
-### OS specific options and workarounds ###
-###########################################
-if (WIN32 AND MSVC)
-    # Select static MSVC runtime (should be consistent with MSVC runtime in wxWidgets)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
-    # Add global includes for MSVC CRT sources (for code navigation in IDE)
-    get_filename_component(COMPILER_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    string(REGEX MATCH ".*/MSVC/[^/]+" MSVC_ROOT "${CMAKE_CXX_COMPILER}")
-    set(MSVC_CRT_SRC_DIR "${MSVC_ROOT}/crt/src")
-
-    if (EXISTS "${MSVC_CRT_SRC_DIR}")
-        include_directories(
-        "${MSVC_CRT_SRC_DIR}"
-        "${MSVC_CRT_SRC_DIR}/stl"
-        "${MSVC_CRT_SRC_DIR}/vcruntime"
-        )
-        message(STATUS "MSVC CRT has been added as a global include: ${MSVC_CRT_SRC_DIR}")
-    else ()
-        message(STATUS "MSVC CRT has not been found. MSVC CRT sources will be unavailable.")
-    endif ()
-
-    # Create .lldbinit to enable UTF-8 in LLDB for CLion on Windows
-    if (DEFINED ENV{CLION_IDE})
-        set(LLDBINIT_PATH "$ENV{USERPROFILE}/.lldbinit")
-        file(TO_CMAKE_PATH "${LLDBINIT_PATH}" LLDBINIT_PATH)
-
-        set(LLDBINIT_LINE "target stop-hook add -o \"jb_renderers_override_charset utf8\"")
-
-        if (EXISTS "${LLDBINIT_PATH}")
-            file(READ "${LLDBINIT_PATH}" LLDBINIT_CONTENT)
-        else ()
-            set(LLDBINIT_CONTENT "")
-        endif ()
-
-        if (NOT LLDBINIT_CONTENT MATCHES "jb_renderers_override_charset")
-            file(APPEND "${LLDBINIT_PATH}" "${LLDBINIT_LINE}\n")
-            message(STATUS "Enable UTF-8 in LLDB for CLion on Windows, ${LLDBINIT_PATH} has been updated.")
-        endif ()
-    endif ()
-elseif (NOT LINUX)
-    message(FATAL_ERROR "Unsupported OS or compiler!")
+##########################################
+### Supported platforms and compilers  ###
+##########################################
+if (NOT ((LINUX OR (WIN32 AND MINGW))
+         AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
+         AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU"))
+    message(FATAL_ERROR
+        "Unsupported platform or compiler (${CMAKE_SYSTEM_NAME} / C=${CMAKE_C_COMPILER_ID}, CXX=${CMAKE_CXX_COMPILER_ID}). "
+        "Supported targets: Linux (GCC) and Windows cross-compilation (MinGW-w64 GCC).")
 endif ()
 
 
@@ -88,9 +54,35 @@ check_wx_submodules("${wx_source_dir}")
 set(wxBUILD_SHARED OFF CACHE BOOL "Build wxWidgets as shared libraries" FORCE)
 if (LINUX)
     set(wxBUILD_TOOLKIT gtk3 CACHE STRING "wxWidgets toolkit" FORCE)
-elseif (WIN32 AND MSVC)
-    set(wxBUILD_USE_STATIC_RUNTIME ON CACHE BOOL "Link wxWidgets against static MSVC runtime" FORCE)
+else ()
+    set(wxBUILD_TOOLKIT msw CACHE STRING "wxWidgets toolkit" FORCE)
 endif ()
+
+# Use bundled static third-party libraries so neither Linux nor Windows binaries depend on external codec/zlib/regex libs.
+set(wxUSE_ZLIB    builtin CACHE STRING "Use builtin zlib" FORCE)
+set(wxUSE_LIBPNG  builtin CACHE STRING "Use builtin libpng" FORCE)
+set(wxUSE_LIBJPEG builtin CACHE STRING "Use builtin libjpeg" FORCE)
+set(wxUSE_LIBTIFF builtin CACHE STRING "Use builtin libtiff" FORCE)
+set(wxUSE_LIBWEBP builtin CACHE STRING "Use builtin libwebp" FORCE)
+set(wxUSE_REGEX   builtin CACHE STRING "Use builtin PCRE2 regex" FORCE)
+set(wxUSE_EXPAT   OFF     CACHE STRING "Disable unused Expat XML library" FORCE)
+
+# Disable unused optional wxWidgets features and external desktop/OS library integrations.
+set(wxUSE_OPENGL       OFF CACHE BOOL "Disable unused OpenGL support" FORCE)
+set(wxUSE_DEBUGREPORT  OFF CACHE BOOL "Disable unused QA debug report" FORCE)
+set(wxUSE_LIBSDL       OFF CACHE BOOL "Disable unused SDL audio" FORCE)
+set(wxUSE_SOUND        OFF CACHE BOOL "Disable unused wxSound" FORCE)
+set(wxUSE_LIBNOTIFY    OFF CACHE BOOL "Disable unused libnotify" FORCE)
+set(wxUSE_APPINDICATOR OFF CACHE BOOL "Disable unused appindicator" FORCE)
+set(wxUSE_LIBMSPACK    OFF CACHE BOOL "Disable unused libmspack" FORCE)
+set(wxUSE_LIBLZMA      OFF CACHE BOOL "Disable unused liblzma" FORCE)
+set(wxUSE_SECRETSTORE  OFF CACHE STRING "Disable unused secretstore" FORCE)
+set(wxUSE_WEBREQUEST   OFF CACHE BOOL "Disable unused webrequest" FORCE)
+set(wxUSE_WEBVIEW      OFF CACHE BOOL "Disable unused webview" FORCE)
+set(wxUSE_MEDIACTRL    OFF CACHE BOOL "Disable unused mediactrl" FORCE)
+set(wxUSE_XTEST        OFF CACHE BOOL "Disable unused XTest/UIActionSimulator" FORCE)
+set(wxUSE_SPELLCHECK   OFF CACHE BOOL "Disable unused spellcheck" FORCE)
+set(wxUSE_LIBGNOMEVFS  OFF CACHE BOOL "Disable unused gnomevfs" FORCE)
 
 add_subdirectory("${wx_source_dir}" "${CMAKE_CURRENT_BINARY_DIR}/wxWidgets" EXCLUDE_FROM_ALL)
 set(litrealm_wx_libraries wx::core wx::base wx::html)
@@ -118,11 +110,18 @@ set(LITREALM_CONVERT_SOURCES
     src/convert/zip_writer.cpp
 )
 set_source_files_properties(src/lib/pugixml/pugixml.cpp ${LITREALM_CONVERT_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+# Compile amalgamated CRoaring as C++ so its inline helpers match C++ COMDAT linkage from roaring.hh on MinGW PE/COFF.
+set_source_files_properties(src/lib/roaring/roaring.c PROPERTIES LANGUAGE CXX SKIP_PRECOMPILE_HEADERS ON)
 list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_CONVERT_SOURCES} ${LITREALM_VENDOR_SOURCES})
 
 if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
+    set_source_files_properties(winspec/manifest.rc PROPERTIES
+        INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/winspec"
+        OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/winspec/manifest.xml;${CMAKE_SOURCE_DIR}/assets/LitRealm.ico"
+    )
 endif ()
+
 
 ####################
 ### Build target ###
@@ -136,38 +135,42 @@ add_executable(${TARGET_NAME} ${SRC_FILES})
 ######################
 target_include_directories(${TARGET_NAME} PRIVATE src)
 target_compile_definitions(${TARGET_NAME} PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC)
-target_link_libraries(${TARGET_NAME} PRIVATE ${litrealm_wx_libraries})
+target_link_libraries(${TARGET_NAME} PRIVATE ${litrealm_wx_libraries} stdc++exp)
 target_precompile_headers(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
+
+target_compile_options(${TARGET_NAME} PRIVATE
+                       $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:-ffunction-sections>
+                       $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:-fdata-sections>
+)
+target_link_options(${TARGET_NAME} PRIVATE
+                    $<$<CONFIG:Release>:-Wl,--gc-sections>
+                    $<$<CONFIG:Release>:-Wl,--strip-all>
+)
 
 
 ###########################
 ### OS specific options ###
 ###########################
-if (MSVC)
-    # Windows specific options (scoped to LitRealm so wxWidgets and bundled C libs keep their own flags)
+if (WIN32)
     set_property(TARGET ${TARGET_NAME} PROPERTY WIN32_EXECUTABLE ON)
-    target_compile_options(${TARGET_NAME} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/permissive- /Zc:preprocessor>)
-    target_compile_definitions(${TARGET_NAME} PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_link_options(${TARGET_NAME} PRIVATE "/MANIFEST:NO") # We use our own manifest file
+    target_link_options(${TARGET_NAME} PRIVATE -static -static-libgcc -static-libstdc++)
 else ()
-    # Linux specific options
+    # Hide both static archive symbols (--exclude-libs) and template instantiations emitted in object files
+    # (--version-script) so transitive system C++ libraries (e.g. libicuuc/libstdc++.so.6 pulled by GTK3)
+    # never resolve against our statically linked libstdc++.a.
+    set(LITREALM_LINUX_VERSION_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/linux-hide-exports.ver")
+    file(GENERATE OUTPUT "${LITREALM_LINUX_VERSION_SCRIPT}" CONTENT "{\n    local: *;\n};\n")
+
+    # LTO is enabled only on Linux: GNU ld on MinGW PE/COFF drops COMDAT thunks when mixing LTO objects
+    # with non-LTO static wxWidgets archives.
     target_compile_options(${TARGET_NAME} PRIVATE
-                           $<$<CONFIG:Release>:-flto=auto>
-                           $<$<CONFIG:Release>:-ffunction-sections>
-                           $<$<CONFIG:Release>:-fdata-sections>
+                           $<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:-flto=auto>
     )
-
     target_link_options(${TARGET_NAME} PRIVATE
-                        # -static
-                        # -static-libgcc
-                        # -static-libstdc++
                         $<$<CONFIG:Release>:-flto=auto>
-                        $<$<CONFIG:Release>:-Wl,--gc-sections>
-                        $<$<CONFIG:Release>:-Wl,--strip-all>
-                        $<$<CONFIG:Release>:-s>
+                        -static-libgcc -static-libstdc++ -Wl,--as-needed -Wl,--exclude-libs,ALL
+                        "-Wl,--version-script=${LITREALM_LINUX_VERSION_SCRIPT}"
     )
-
-    target_link_libraries(${TARGET_NAME} PRIVATE stdc++exp) # for std::stacktrace on GCC
     if (GTK3_INCLUDE_DIRS)
         target_include_directories(${TARGET_NAME} PRIVATE ${GTK3_INCLUDE_DIRS})
     endif ()
@@ -249,14 +252,20 @@ add_executable(litrealm_tests
 
 target_include_directories(litrealm_tests PRIVATE src tests)
 target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC LITREALM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-target_link_libraries(litrealm_tests PRIVATE ${litrealm_wx_libraries})
+target_link_libraries(litrealm_tests PRIVATE ${litrealm_wx_libraries} stdc++exp)
 target_precompile_headers(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
-if (MSVC)
-    target_compile_options(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/permissive- /Zc:preprocessor>)
-    target_compile_definitions(litrealm_tests PRIVATE _CRT_SECURE_NO_WARNINGS)
+if (WIN32)
+    target_link_options(litrealm_tests PRIVATE -static -static-libgcc -static-libstdc++)
 else ()
-    target_link_libraries(litrealm_tests PRIVATE stdc++exp) # for std::stacktrace on GCC
+    target_link_options(litrealm_tests PRIVATE
+                        -static-libgcc -static-libstdc++ -Wl,--as-needed -Wl,--exclude-libs,ALL
+                        "-Wl,--version-script=${LITREALM_LINUX_VERSION_SCRIPT}"
+    )
+endif ()
+
+if (TARGET translations)
+    add_dependencies(litrealm_tests translations)
 endif ()
 
 add_test(NAME litrealm_tests COMMAND litrealm_tests)

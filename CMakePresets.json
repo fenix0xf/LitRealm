@@ -1,0 +1,102 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 1,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "linux-debug",
+      "displayName": "Linux Debug (GCC)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/cmake-build-linux-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Linux Release (GCC)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/cmake-build-linux-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "win64-debug",
+      "displayName": "Windows x64 Debug (MinGW-w64)",
+      "generator": "Ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-mingw64.cmake",
+      "binaryDir": "${sourceDir}/cmake-build-win64-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "win64-release",
+      "displayName": "Windows x64 Release (MinGW-w64)",
+      "generator": "Ninja",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-mingw64.cmake",
+      "binaryDir": "${sourceDir}/cmake-build-win64-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug"
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release"
+    },
+    {
+      "name": "win64-debug",
+      "configurePreset": "win64-debug"
+    },
+    {
+      "name": "win64-release",
+      "configurePreset": "win64-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-debug",
+      "configurePreset": "linux-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "win64-debug",
+      "configurePreset": "win64-debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "WINEDEBUG": "-all"
+      }
+    },
+    {
+      "name": "win64-release",
+      "configurePreset": "win64-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "WINEDEBUG": "-all"
+      }
+    }
+  ]
+}
