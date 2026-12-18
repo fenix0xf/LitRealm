@@ -3,9 +3,12 @@
 #include "test_framework.hpp"
 
 #include "books_export.hpp"
+#include "ui/Format.hpp"
 #include "ui/I18n.hpp"
 
+#include <wx/filename.h>
 #include <wx/init.h>
+#include <wx/stdpaths.h>
 #include <wx/translation.h>
 
 namespace
@@ -120,30 +123,51 @@ namespace
         const int msgfmt_check = std::system("msgfmt --version >/dev/null 2>&1");
 #endif
 
-        if (msgfmt_check != 0)
-        {
-            tests::skip("msgfmt not found");
-            return;
-        }
-
         const auto source_po =
             std::filesystem::path{LITREALM_SOURCE_DIR} / "assets" / "i18n" / "ru" / "LC_MESSAGES" / "litrealm.po";
-        tests::expect(std::filesystem::exists(source_po), "shipped Russian PO catalog must exist");
+        std::filesystem::path catalog_root;
+        bool                  cleanup_temp = false;
+        std::error_code       ec;
 
-        const auto root = std::filesystem::temp_directory_path() / "litrealm_tests" / "i18n_shipped_ru";
-        const auto mo   = root / "ru" / "LC_MESSAGES" / "litrealm.mo";
+        if (msgfmt_check == 0 && std::filesystem::exists(source_po, ec))
+        {
+            catalog_root = std::filesystem::temp_directory_path() / "litrealm_tests" / "i18n_shipped_ru";
+            cleanup_temp = true;
+            const auto mo = catalog_root / "ru" / "LC_MESSAGES" / "litrealm.mo";
 
-        std::error_code ec;
-        std::filesystem::remove_all(root, ec);
-        std::filesystem::create_directories(mo.parent_path(), ec);
+            std::filesystem::remove_all(catalog_root, ec);
+            std::filesystem::create_directories(mo.parent_path(), ec);
 
-        const std::string command = std::format("msgfmt --check -o \"{}\" \"{}\"", mo.string(), source_po.string());
-        const int         result  = std::system(command.c_str());
+            const std::string command = std::format("msgfmt --check -o \"{}\" \"{}\"", mo.string(), source_po.string());
+            const int         result  = std::system(command.c_str());
 
-        tests::expect(result == 0, "msgfmt --check must succeed on shipped Russian PO catalog");
-        tests::expect(std::filesystem::exists(mo), "compiled Russian MO catalog must exist");
+            tests::expect(result == 0, "msgfmt --check must succeed on shipped Russian PO catalog");
+            tests::expect(std::filesystem::exists(mo), "compiled Russian MO catalog must exist");
+        }
+        else
+        {
+            // When msgfmt or the build-host source tree is unavailable (e.g. Windows/Wine), fall back to
+            // the host-compiled catalog next to the test binary.
+            const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
+            const auto       prebuilt_root = ui::to_fs_path(executable.GetPath()) / "assets" / "i18n";
+            const auto       prebuilt_mo   = prebuilt_root / "ru" / "LC_MESSAGES" / "litrealm.mo";
 
-        const auto options = ui::i18n_options{.catalog_dir = root, .language = "ru"};
+            if (!std::filesystem::exists(prebuilt_mo, ec))
+            {
+                if (msgfmt_check == 0)
+                {
+                    tests::expect(false, "shipped Russian PO catalog and precompiled MO catalog are both missing");
+                }
+                else
+                {
+                    tests::skip("msgfmt not found and precompiled Russian catalog missing");
+                }
+                return;
+            }
+            catalog_root = prebuilt_root;
+        }
+
+        const auto options = ui::i18n_options{.catalog_dir = catalog_root, .language = "ru"};
         const auto i18n    = ui::init_i18n(options);
 
         tests::expect(i18n.app_catalog_loaded, "shipped Russian catalog must load");
@@ -187,6 +211,9 @@ namespace
         tests::expect(!valid_template && valid_template.error() == "шаблон имени файла пуст",
                       "shipped backend error translation");
 
-        std::filesystem::remove_all(root, ec);
+        if (cleanup_temp)
+        {
+            std::filesystem::remove_all(catalog_root, ec);
+        }
     }};
 }

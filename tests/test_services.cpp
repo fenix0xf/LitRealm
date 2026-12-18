@@ -574,4 +574,59 @@ namespace
         std::filesystem::remove(zip_path, ec);
         std::filesystem::remove(inpx_path, ec);
     }};
+
+    tests::test_adder cover_builtin_image_handlers{"cover.builtin_image_handlers", []
+    {
+        wxInitializer initializer;
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize for image codec tests");
+        if (!initializer.IsOk())
+        {
+            return;
+        }
+
+        wxInitAllImageHandlers();
+
+        struct codec_case
+        {
+            wxBitmapType type;
+            const char*  name;
+            bool         lossless;
+        };
+
+        const std::array<codec_case, 4> codecs{{
+            {wxBITMAP_TYPE_PNG, "PNG", true},
+            {wxBITMAP_TYPE_JPEG, "JPEG", false},
+            {wxBITMAP_TYPE_TIFF, "TIFF", true},
+            {wxBITMAP_TYPE_WEBP, "WebP", false},
+        }};
+
+        wxImage source{4, 4, true};
+        source.SetRGB(0, 0, 200, 100, 50);
+
+        for (const auto& [type, name, lossless] : codecs)
+        {
+            tests::expect(wxImage::FindHandler(type) != nullptr, std::format("{} handler must be registered", name));
+
+            wxMemoryOutputStream out;
+            const bool           saved = source.SaveFile(out, type);
+            tests::expect(saved && out.GetLength() > 0, std::format("{} encode must succeed", name));
+
+            if (saved && out.GetLength() > 0)
+            {
+                const auto*         buf = out.GetOutputStreamBuffer();
+                wxMemoryInputStream in{buf->GetBufferStart(), buf->GetBufferSize()};
+                wxImage             decoded;
+                const bool          loaded = decoded.LoadFile(in, wxBITMAP_TYPE_ANY);
+                tests::expect(loaded && decoded.IsOk() && decoded.GetWidth() == 4 && decoded.GetHeight() == 4,
+                              std::format("{} auto-detected decode roundtrip must succeed", name));
+
+                if (lossless && loaded && decoded.IsOk())
+                {
+                    tests::expect(decoded.GetRed(0, 0) == 200 && decoded.GetGreen(0, 0) == 100 &&
+                                      decoded.GetBlue(0, 0) == 50,
+                                  std::format("{} lossless pixel must roundtrip exactly", name));
+                }
+            }
+        }
+    }};
 }

@@ -29,22 +29,24 @@ namespace
     {
         const auto path = write_zip("zip_reader_ok.zip", "book.fb2", "<FictionBook/>");
 
-        litrealm::zip_reader reader;
-        const auto          opened = reader.open(path);
-
-        tests::expect(opened.has_value(), "open archive");
-
-        if (opened)
         {
-            const auto data = reader.read_member("book.fb2");
+            litrealm::zip_reader reader;
+            const auto           opened = reader.open(path);
 
-            tests::expect(data.has_value(), "read member");
+            tests::expect(opened.has_value(), "open archive");
 
-            if (data)
+            if (opened)
             {
-                const std::string_view text{reinterpret_cast<const char*>(data->data()), data->size()};
+                const auto data = reader.read_member("book.fb2");
 
-                tests::expect(text == "<FictionBook/>", "member content");
+                tests::expect(data.has_value(), "read member");
+
+                if (data)
+                {
+                    const std::string_view text{reinterpret_cast<const char*>(data->data()), data->size()};
+
+                    tests::expect(text == "<FictionBook/>", "member content");
+                }
             }
         }
 
@@ -110,20 +112,22 @@ namespace
 
         stream.close();
 
-        litrealm::zip_reader reader;
-        const auto          opened = reader.open(path);
-
-        tests::expect(opened.has_value(), "open the patched archive");
-
-        if (opened)
         {
-            const auto data = reader.read_member("book.fb2");
+            litrealm::zip_reader reader;
+            const auto           opened = reader.open(path);
 
-            tests::expect(!data.has_value(), "a member declaring 4 GiB is rejected");
+            tests::expect(opened.has_value(), "open the patched archive");
 
-            if (!data)
+            if (opened)
             {
-                tests::expect(data.error().find("too large") != std::string::npos, "the error names the size limit");
+                const auto data = reader.read_member("book.fb2");
+
+                tests::expect(!data.has_value(), "a member declaring 4 GiB is rejected");
+
+                if (!data)
+                {
+                    tests::expect(data.error().find("too large") != std::string::npos, "the error names the size limit");
+                }
             }
         }
 
