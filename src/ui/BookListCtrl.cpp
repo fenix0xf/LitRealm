@@ -4,17 +4,47 @@
 
 #include "ui/Format.hpp"
 
-namespace
-{
-    // Column shares in thousandths of the list width; the old fixed widths keep their proportions.
-    constexpr std::array<int, 6> column_shares{233, 360, 190, 64, 58, 95};
-    constexpr int                total_share = 1000;
-}
+#include <algorithm>
+#include <cstdlib>
+
+#ifdef __WXGTK3__
+    #include <gtk/gtk.h>
+#endif
 
 namespace ui
 {
+    namespace
+    {
+#ifdef __WXGTK3__
+        bool uses_overlay_scrollbars(GtkWidget* widget)
+        {
+            if (!widget || !GTK_IS_SCROLLED_WINDOW(widget))
+            {
+                return false;
+            }
+            if (!gtk_scrolled_window_get_overlay_scrolling(GTK_SCROLLED_WINDOW(widget)))
+            {
+                return false;
+            }
+            if (GtkSettings* settings = gtk_widget_get_settings(widget))
+            {
+                gboolean enabled = TRUE;
+                g_object_get(settings, "gtk-overlay-scrolling", &enabled, nullptr);
+                if (!enabled)
+                {
+                    return false;
+                }
+            }
+            if (const char* env = std::getenv("GTK_OVERLAY_SCROLLING"); env && std::string_view{env} == "0")
+            {
+                return false;
+            }
+            return true;
+        }
+#endif
+    }
     BookListCtrl::BookListCtrl(wxWindow* parent) :
-        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL)
+        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL | wxBORDER_NONE)
     {
         m_column_labels = {
             _("Author"),
@@ -25,7 +55,7 @@ namespace ui
             _("Size"),
         };
 
-        // The widths here only hold until the first size event; afterwards the columns follow column_shares.
+        // Initial widths before the first layout event; afterwards columns follow m_column_shares.
         InsertColumn(0, m_column_labels[0], wxLIST_FORMAT_LEFT, 220);
         InsertColumn(1, m_column_labels[1], wxLIST_FORMAT_LEFT, 340);
         InsertColumn(2, m_column_labels[2], wxLIST_FORMAT_LEFT, 180);
@@ -33,38 +63,168 @@ namespace ui
         InsertColumn(4, m_column_labels[4], wxLIST_FORMAT_LEFT, 55);
         InsertColumn(5, m_column_labels[5], wxLIST_FORMAT_RIGHT, 90);
 
-        m_deletedAttr.SetTextColour(wxColour(128, 128, 128));
+        apply_theme(make_theme_palette(detect_system_dark()));
 
         Bind(wxEVT_SIZE, &BookListCtrl::on_size, this);
+        Bind(wxEVT_LIST_COL_END_DRAG, &BookListCtrl::on_col_end_drag, this);
+        schedule_column_layout();
+    }
+
+    void BookListCtrl::apply_theme(const theme_palette& palette)
+    {
+        SetBackgroundColour(palette.list_bg);
+        SetForegroundColour(palette.list_text);
+
+        // wxListMainWindow::OnSysColourChanged() resets GetTargetWindow()'s own colors without changing
+        // BookListCtrl's cached colors, so wxGenericListCtrl::SetBackgroundColour() can return early in
+        // forced Light/Dark modes unless we also push colors directly onto GetTargetWindow().
+        if (wxWindow* target = GetTargetWindow(); target && target != this)
+        {
+            target->SetBackgroundColour(palette.list_bg);
+            target->SetForegroundColour(palette.list_text);
+            target->Refresh();
+        }
+
+        m_evenAttr.SetBackgroundColour(palette.list_bg);
+        m_evenAttr.SetTextColour(palette.list_text);
+
+        m_oddAttr.SetBackgroundColour(palette.list_zebra);
+        m_oddAttr.SetTextColour(palette.list_text);
+
+        m_deletedEvenAttr.SetBackgroundColour(palette.list_bg);
+        m_deletedEvenAttr.SetTextColour(palette.list_deleted_text);
+
+        m_deletedOddAttr.SetBackgroundColour(palette.list_zebra);
+        m_deletedOddAttr.SetTextColour(palette.list_deleted_text);
+
+#ifdef __WXMSW__
+        wxItemAttr header_attr;
+        header_attr.SetBackgroundColour(palette.list_header_bg);
+        header_attr.SetTextColour(palette.list_header_text);
+        SetHeaderAttr(header_attr);
+#endif
+
+        Refresh();
+    }
+
+    void BookListCtrl::set_column_shares(const std::array<int, 6>& shares)
+    {
+        m_column_shares = normalize_column_shares(shares);
+        schedule_column_layout();
+    }
+
+    void BookListCtrl::reset_column_shares()
+    {
+        m_column_shares = default_column_shares;
         update_column_widths();
+        if (m_on_shares_changed)
+        {
+            m_on_shares_changed(m_column_shares);
+        }
+    }
+
+    void BookListCtrl::set_on_shares_changed(std::function<void(const std::array<int, 6>&)> callback)
+    {
+        m_on_shares_changed = std::move(callback);
     }
 
     void BookListCtrl::on_size(wxSizeEvent& event)
     {
-        update_column_widths();
+        // Let wxGenericListCtrl::OnSize lay out GetTargetWindow() before measuring viewport width.
         event.Skip();
+        schedule_column_layout();
+    }
+
+    void BookListCtrl::on_col_end_drag(wxListEvent& event)
+    {
+        event.Skip();
+        if (m_updating_columns)
+        {
+            return;
+        }
+
+        // Defer reading column widths until after native header commits HDN_ENDTRACK on MSW.
+        CallAfter([this]
+        {
+            if (m_updating_columns)
+            {
+                return;
+            }
+            std::array<int, 6> widths{};
+            int                total = 0;
+            for (int col = 0; col < 6; ++col)
+            {
+                widths[static_cast<size_t>(col)] = std::max(FromDIP(24), GetColumnWidth(col));
+                total += widths[static_cast<size_t>(col)];
+            }
+            if (total <= 0)
+            {
+                return;
+            }
+            m_column_shares = normalize_column_shares(widths);
+            if (m_on_shares_changed)
+            {
+                m_on_shares_changed(m_column_shares);
+            }
+        });
+    }
+
+    void BookListCtrl::schedule_column_layout()
+    {
+        if (m_layout_pending)
+        {
+            return;
+        }
+        m_layout_pending = true;
+        CallAfter([this]
+        {
+            m_layout_pending = false;
+            update_column_widths();
+        });
     }
 
     void BookListCtrl::update_column_widths()
     {
-        const int width = GetClientSize().x;
+        int width = GetClientSize().x;
+#ifdef __WXGTK__
+        if (wxWindow* target = GetTargetWindow())
+        {
+            const int target_w = target->GetClientSize().x;
+            if (target_w > 0)
+            {
+                width = target_w;
+#ifdef __WXGTK3__
+                // Under non-overlay scrollbars, GTK3 already excludes the vertical scrollbar from client size.
+                // Under overlay scrollbars, reserve a small right margin when scrolling so the overlay thumb
+                // does not cover the right-aligned Size column.
+                if (uses_overlay_scrollbars(GetHandle()) && GetItemCount() > 0 && GetCountPerPage() > 0
+                    && GetItemCount() > GetCountPerPage())
+                {
+                    width = std::max(0, target_w - FromDIP(14));
+                }
+#endif
+            }
+        }
+#endif
 
         if (width <= 0)
         {
             return;
         }
 
-        int used = 0;
+        m_updating_columns = true;
+        int used           = 0;
 
-        for (size_t column = 0; column + 1 < column_shares.size(); ++column)
+        for (size_t column = 0; column + 1 < m_column_shares.size(); ++column)
         {
-            const int column_width = width * column_shares[column] / total_share;
+            const int column_width = std::max(FromDIP(24), width * m_column_shares[column] / column_shares_total);
             used += column_width;
             set_column_width(static_cast<int>(column), column_width);
         }
 
-        // The last column takes the rounding remainder, so the columns always fill the client area.
-        set_column_width(static_cast<int>(column_shares.size()) - 1, width - used);
+        // The last column takes the remaining viewport width without overflowing.
+        set_column_width(static_cast<int>(m_column_shares.size()) - 1, std::max(FromDIP(36), width - used));
+        m_updating_columns = false;
     }
 
     void BookListCtrl::set_column_width(const int column, const int width)
@@ -80,6 +240,7 @@ namespace ui
     {
         m_books = std::move(books);
         SetItemCount(static_cast<long>(m_books.size()));
+        schedule_column_layout();
         Refresh();
     }
 
@@ -181,12 +342,13 @@ namespace ui
     wxItemAttr* BookListCtrl::OnGetItemAttr(const long item) const
     {
         const auto* book = GetBook(item);
+        const bool  odd  = (item & 1) != 0;
 
         if (book && book->is_deleted)
         {
-            return &m_deletedAttr;
+            return odd ? &m_deletedOddAttr : &m_deletedEvenAttr;
         }
 
-        return nullptr;
+        return odd ? &m_oddAttr : &m_evenAttr;
     }
 }
