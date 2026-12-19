@@ -1,0 +1,1066 @@
+# Turkish translations for LitRealm.
+# Copyright (C) 2026 LitRealm contributors
+# This file is distributed under the same license as the LitRealm package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:55+0100\n"
+"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"Last-Translator: LitRealm Contributors\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/books_cover.cpp:410
+msgid "cover image is empty"
+msgstr "kapak görseli boş"
+
+#: src/books_cover.cpp:415 src/books_cover.cpp:428
+msgid "cover image is too large"
+msgstr "kapak görseli çok büyük"
+
+#: src/books_cover.cpp:423
+msgid "can not decode cover image"
+msgstr "kapak görseli çözülemedi"
+
+#: src/books_cover.cpp:462
+msgid "archive has no fb2 member"
+msgstr "arşivde FB2 dosyası yok"
+
+#: src/books_cover.cpp:469 src/books_cover.cpp:919
+msgid "FB2 is empty"
+msgstr "FB2 dosyası boş"
+
+#: src/ui/BookListCtrl.cpp:50
+msgid "Author"
+msgstr "Yazar"
+
+#: src/ui/BookListCtrl.cpp:51
+msgid "Title"
+msgstr "Başlık"
+
+#: src/ui/BookListCtrl.cpp:52
+msgid "Series"
+msgstr "Seri"
+
+#: src/ui/BookListCtrl.cpp:53
+msgid "Year"
+msgstr "Yıl"
+
+#: src/ui/BookListCtrl.cpp:54
+msgid "Lang"
+msgstr "Dil"
+
+#: src/ui/BookListCtrl.cpp:55
+msgid "Size"
+msgstr "Boyut"
+
+#: src/ui/CoverCanvas.cpp:70
+msgid "Cover preview"
+msgstr "Kapak önizlemesi"
+
+#: src/ui/CoverCanvas.cpp:407
+msgid "Click to view full cover"
+msgstr "Tam kapağı görmek için tıklayın"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+msgid "Unknown author"
+msgstr "Bilinmeyen yazar"
+
+#. TRANSLATORS: %u is the file size; keep the unit short.
+#: src/ui/Format.cpp:151
+#, c-format
+msgid "%u B"
+msgstr "%u B"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:157
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:161
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#: src/ui/Format.cpp:219 src/ui/Format.cpp:235
+msgid "Original"
+msgstr "Özgün"
+
+#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+msgid "Close"
+msgstr "Kapat"
+
+#: src/ui/MainFrame.cpp:189
+msgid "Search syntax and shortcuts"
+msgstr "Arama sözdizimi ve kısayollar"
+
+#: src/ui/MainFrame.cpp:205
+msgid "Search operators"
+msgstr "Arama operatörleri"
+
+#: src/ui/MainFrame.cpp:207
+msgid ""
+"Each plain word must contain at least 3 characters. Prefix any clause with "
+"'-' to exclude matches, and wrap multi-word values in quotes."
+msgstr "Her düz sözcük en az 3 karakter içermelidir. Eşleşmeleri hariç tutmak için herhangi bir ifadenin başına '-' koyun ve çok sözcüklü değerleri tırnak içine alın."
+
+#: src/ui/MainFrame.cpp:214
+msgid "Match author name (short initials allowed with full name)"
+msgstr "Yazar adına göre eşleştir (tam adla kısa baş harflere izin verilir)"
+
+#: src/ui/MainFrame.cpp:215
+msgid "Match book title"
+msgstr "Kitap başlığına göre eşleştir"
+
+#: src/ui/MainFrame.cpp:216
+msgid "Match series name"
+msgstr "Seri adına göre eşleştir"
+
+#: src/ui/MainFrame.cpp:217
+msgid "Filter by genre code"
+msgstr "Tür koduna göre filtrele"
+
+#: src/ui/MainFrame.cpp:218
+msgid "Filter by language code"
+msgstr "Dil koduna göre filtrele"
+
+#: src/ui/MainFrame.cpp:219
+msgid "Filter by file extension"
+msgstr "Dosya uzantısına göre filtrele"
+
+#: src/ui/MainFrame.cpp:220
+msgid "Publication year or range (2020.., ..2010, 2018)"
+msgstr "Yayın yılı veya aralığı (2020.., ..2010, 2018)"
+
+#: src/ui/MainFrame.cpp:221
+msgid "Rating value or range (0..5)"
+msgstr "Puan veya aralığı (0..5)"
+
+#: src/ui/MainFrame.cpp:222
+msgid "Exclude matching books"
+msgstr "Eşleşen kitapları hariç tut"
+
+#: src/ui/MainFrame.cpp:225
+msgid "Keyboard shortcuts"
+msgstr "Klavye kısayolları"
+
+#: src/ui/MainFrame.cpp:227
+msgid "Focus search field"
+msgstr "Arama alanına odaklan"
+
+#: src/ui/MainFrame.cpp:228
+msgid "Clear search or return focus to book list"
+msgstr "Aramayı temizle veya odağı kitap listesine döndür"
+
+#: src/ui/MainFrame.cpp:229
+msgid "Move from search field to book list"
+msgstr "Arama alanından kitap listesine geç"
+
+#: src/ui/MainFrame.cpp:230
+msgid "Navigate search history"
+msgstr "Arama geçmişinde gezin"
+
+#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+msgid "Open INPX library"
+msgstr "INPX kütüphanesi aç"
+
+#: src/ui/MainFrame.cpp:232
+msgid "Save selected book(s)"
+msgstr "Seçili kitapları kaydet"
+
+#: src/ui/MainFrame.cpp:233
+msgid "Open selected book in system reader"
+msgstr "Seçili kitabı sistem okuyucusunda aç"
+
+#: src/ui/MainFrame.cpp:234
+msgid "Open configured output folder"
+msgstr "Yapılandırılmış çıktı klasörünü aç"
+
+#: src/ui/MainFrame.cpp:235
+msgid "Open Settings"
+msgstr "Ayarları aç"
+
+#: src/ui/MainFrame.cpp:236
+msgid "Show this help"
+msgstr "Bu yardımı göster"
+
+#: src/ui/MainFrame.cpp:259
+msgid "About LitRealm"
+msgstr "LitRealm Hakkında"
+
+#: src/ui/MainFrame.cpp:294
+msgid "A fast desktop browser and converter for local INPX book libraries."
+msgstr "Yerel INPX kitap kütüphaneleri için hızlı bir masaüstü tarayıcı ve dönüştürücü."
+
+#: src/ui/MainFrame.cpp:299
+msgid ""
+"Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
+"TXT, Markdown."
+msgstr "Yerleşik dışa aktarma biçimleri: Özgün, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, TXT, Markdown."
+
+#: src/ui/MainFrame.cpp:307
+msgid "License: MIT"
+msgstr "Lisans: MIT"
+
+#: src/ui/MainFrame.cpp:590
+msgid "Open..."
+msgstr "Aç..."
+
+#: src/ui/MainFrame.cpp:593
+msgid "Recent libraries"
+msgstr "Son kütüphaneler"
+
+#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
+#: src/ui/MainFrame.cpp:2373
+msgid "Open book"
+msgstr "Kitabı aç"
+
+#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
+#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
+#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+msgid "Save book"
+msgstr "Kitabı kaydet"
+
+#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+msgid "Save as..."
+msgstr "Başka biçimde kaydet..."
+
+#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+msgid "Open output folder"
+msgstr "Çıktı klasörünü aç"
+
+#: src/ui/MainFrame.cpp:611
+msgid "Settings..."
+msgstr "Ayarlar..."
+
+#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+msgid "Exit"
+msgstr "Çıkış"
+
+#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+msgid "File"
+msgstr "Dosya"
+
+#: src/ui/MainFrame.cpp:622
+msgid "Active only"
+msgstr "Yalnızca etkin"
+
+#: src/ui/MainFrame.cpp:623
+msgid "All books"
+msgstr "Tüm kitaplar"
+
+#: src/ui/MainFrame.cpp:624
+msgid "Deleted only"
+msgstr "Yalnızca silinenler"
+
+#: src/ui/MainFrame.cpp:626
+msgid "Search back"
+msgstr "Önceki arama"
+
+#: src/ui/MainFrame.cpp:627
+msgid "Search forward"
+msgstr "Sonraki arama"
+
+#: src/ui/MainFrame.cpp:629
+msgid "Reset column widths"
+msgstr "Sütun genişliklerini sıfırla"
+
+#: src/ui/MainFrame.cpp:630
+msgid "View"
+msgstr "Görünüm"
+
+#: src/ui/MainFrame.cpp:634
+msgid "Search syntax and shortcuts..."
+msgstr "Arama sözdizimi ve kısayollar..."
+
+#: src/ui/MainFrame.cpp:636
+msgid "About LitRealm..."
+msgstr "LitRealm Hakkında..."
+
+#: src/ui/MainFrame.cpp:637
+msgid "Help"
+msgstr "Yardım"
+
+#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+msgid "Open"
+msgstr "Aç"
+
+#: src/ui/MainFrame.cpp:695
+msgid "Open book in system reader (Ctrl+Enter)"
+msgstr "Kitabı sistem okuyucusunda aç (Ctrl+Enter)"
+
+#: src/ui/MainFrame.cpp:697
+msgid "Save in default format, or click the arrow to choose another format"
+msgstr "Varsayılan biçimde kaydedin veya başka bir biçim seçmek için oka tıklayın"
+
+#: src/ui/MainFrame.cpp:822
+msgid "Open a library to start"
+msgstr "Başlamak için bir kütüphane açın"
+
+#: src/ui/MainFrame.cpp:824
+msgid "No library loaded"
+msgstr "Yüklü kütüphane yok"
+
+#: src/ui/MainFrame.cpp:826
+msgid "LitRealm"
+msgstr "LitRealm"
+
+#: src/ui/MainFrame.cpp:827
+msgid "Open an INPX library to browse, search, and convert books."
+msgstr "Kitaplara göz atmak, aramak ve dönüştürmek için bir INPX kütüphanesi açın."
+
+#. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+#. descriptions before each '|'.
+#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
+msgstr "INPX dosyaları (*.inpx)|*.inpx|Tüm dosyalar (*.*)|*.*"
+
+#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+msgid "The selected INPX file does not exist."
+msgstr "Seçilen INPX dosyası mevcut değil."
+
+#: src/ui/MainFrame.cpp:868
+msgid "Open library"
+msgstr "Kütüphane aç"
+
+#: src/ui/MainFrame.cpp:885
+msgid "Loading library..."
+msgstr "Kütüphane yükleniyor..."
+
+#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+msgid "Library loaded"
+msgstr "Kütüphane yüklendi"
+
+#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+msgid "Library load failed"
+msgstr "Kütüphane yüklenemedi"
+
+#: src/ui/MainFrame.cpp:1094
+#, c-format
+msgid "Selected: %s"
+msgstr "Seçili: %s"
+
+#: src/ui/MainFrame.cpp:1113
+msgid "Library"
+msgstr "Kütüphane"
+
+#: src/ui/MainFrame.cpp:1128
+#, c-format
+msgid "%s item skipped"
+msgid_plural "%s items skipped"
+msgstr[0] "%s öğe atlandı"
+msgstr[1] "%s öğe atlandı"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Preparing catalog..."
+msgstr "Katalog hazırlanıyor..."
+
+#: src/ui/MainFrame.cpp:1153
+#, c-format
+msgid "Loading %s/%s, %s book"
+msgid_plural "Loading %s/%s, %s books"
+msgstr[0] "Yükleniyor %s/%s, %s kitap"
+msgstr[1] "Yükleniyor %s/%s, %s kitap"
+
+#: src/ui/MainFrame.cpp:1313
+msgid "Type at least 3 characters in each word"
+msgstr "Her sözcükte en az 3 karakter yazın"
+
+#: src/ui/MainFrame.cpp:1315
+msgid "Type at least 3 characters in each word to search."
+msgstr "Aramak için her sözcükte en az 3 karakter yazın."
+
+#: src/ui/MainFrame.cpp:1350
+msgid "Searching..."
+msgstr "Aranıyor..."
+
+#: src/ui/MainFrame.cpp:1385
+#, c-format
+msgid "Sorted in %.0f ms"
+msgstr "%.0f ms içinde sıralandı"
+
+#: src/ui/MainFrame.cpp:1393
+msgid "Search failed"
+msgstr "Arama başarısız"
+
+#: src/ui/MainFrame.cpp:1406
+msgid "No books found"
+msgstr "Kitap bulunamadı"
+
+#: src/ui/MainFrame.cpp:1407
+msgid "No books match the query."
+msgstr "Sorguyla eşleşen kitap yok."
+
+#: src/ui/MainFrame.cpp:1411
+#, c-format
+msgid "Found %s book"
+msgid_plural "Found %s books"
+msgstr[0] "%s kitap bulundu"
+msgstr[1] "%s kitap bulundu"
+
+#: src/ui/MainFrame.cpp:1415
+#, c-format
+msgid "Search finished in %.0f ms"
+msgstr "Arama %.0f ms içinde tamamlandı"
+
+#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+msgid "Sorting..."
+msgstr "Sıralanıyor..."
+
+#: src/ui/MainFrame.cpp:1459
+#, c-format
+msgid "Shown %s of %s"
+msgstr "Gösterilen: %s / %s"
+
+#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
+#: src/ui/MainFrame.cpp:1463
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (%s silinmiş gizlendi)"
+
+#: src/ui/MainFrame.cpp:1557
+msgid "Select a book to see its details."
+msgstr "Ayrıntılarını görmek için bir kitap seçin."
+
+#: src/ui/MainFrame.cpp:1584
+msgid "Keywords"
+msgstr "Anahtar sözcükler"
+
+#: src/ui/MainFrame.cpp:1629
+msgid "Authors"
+msgstr "Yazarlar"
+
+#: src/ui/MainFrame.cpp:1641
+msgid "Genres"
+msgstr "Türler"
+
+#: src/ui/MainFrame.cpp:1644
+msgid "Date"
+msgstr "Tarih"
+
+#: src/ui/MainFrame.cpp:1661
+msgid "Archive"
+msgstr "Arşiv"
+
+#: src/ui/MainFrame.cpp:1664
+msgid "LibID"
+msgstr "LibID"
+
+#: src/ui/MainFrame.cpp:1673
+msgid "Collection"
+msgstr "Koleksiyon"
+
+#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+msgid "Annotation"
+msgstr "Özet"
+
+#: src/ui/MainFrame.cpp:1798
+#, c-format
+msgid "Save %s book"
+msgid_plural "Save %s books"
+msgstr[0] "%s kitabı kaydet"
+msgstr[1] "%s kitabı kaydet"
+
+#: src/ui/MainFrame.cpp:1828
+#, c-format
+msgid "Save %s book (%s)"
+msgid_plural "Save %s books (%s)"
+msgstr[0] "%s kitabı kaydet (%s)"
+msgstr[1] "%s kitabı kaydet (%s)"
+
+#: src/ui/MainFrame.cpp:1834
+#, c-format
+msgid "Save as %s"
+msgstr "%s olarak kaydet"
+
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Save %s book..."
+msgid_plural "Save %s books..."
+msgstr[0] "%s kitabı kaydet..."
+msgstr[1] "%s kitabı kaydet..."
+
+#: src/ui/MainFrame.cpp:2014
+#, c-format
+msgid "Save %s book as..."
+msgid_plural "Save %s books as..."
+msgstr[0] "%s kitabı başka biçimde kaydet..."
+msgstr[1] "%s kitabı başka biçimde kaydet..."
+
+#: src/ui/MainFrame.cpp:2018
+msgid "Save entire series"
+msgstr "Tüm seriyi kaydet"
+
+#: src/ui/MainFrame.cpp:2022
+msgid "Show all books by author"
+msgstr "Yazarın tüm kitaplarını göster"
+
+#: src/ui/MainFrame.cpp:2024
+msgid "Show series"
+msgstr "Seriyi göster"
+
+#: src/ui/MainFrame.cpp:2028
+msgid "Copy title and author"
+msgstr "Başlık ve yazarı kopyala"
+
+#: src/ui/MainFrame.cpp:2029
+msgid "Copy LibID"
+msgstr "LibID kopyala"
+
+#: src/ui/MainFrame.cpp:2243
+msgid "Select output folder"
+msgstr "Çıktı klasörü seçin"
+
+#: src/ui/MainFrame.cpp:2292
+#, c-format
+msgid "Export %s book to the output folder?"
+msgid_plural "Export %s books to the output folder?"
+msgstr[0] "%s kitap çıktı klasörüne aktarılsın mı?"
+msgstr[1] "%s kitap çıktı klasörüne aktarılsın mı?"
+
+#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
+#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2512
+msgid "Save books"
+msgstr "Kitapları kaydet"
+
+#: src/ui/MainFrame.cpp:2319
+msgid "Saving book..."
+msgstr "Kitap kaydediliyor..."
+
+#: src/ui/MainFrame.cpp:2320
+#, c-format
+msgid "Exporting 0/%s..."
+msgstr "Dışa aktarılıyor 0/%s..."
+
+#: src/ui/MainFrame.cpp:2331
+msgid "Opening book..."
+msgstr "Kitap açılıyor..."
+
+#: src/ui/MainFrame.cpp:2342
+#, c-format
+msgid "Exporting %s/%s..."
+msgstr "Dışa aktarılıyor %s/%s..."
+
+#: src/ui/MainFrame.cpp:2359
+msgid "Opened:"
+msgstr "Açıldı:"
+
+#: src/ui/MainFrame.cpp:2363
+msgid "Could not launch the system application for this file."
+msgstr "Bu dosya için sistem uygulaması başlatılamadı."
+
+#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+msgid "Open failed"
+msgstr "Açma başarısız"
+
+#: src/ui/MainFrame.cpp:2391
+#, c-format
+msgid "... and %s more"
+msgstr "... ve %s tane daha"
+
+#: src/ui/MainFrame.cpp:2409
+msgid "Saved:"
+msgstr "Kaydedildi:"
+
+#: src/ui/MainFrame.cpp:2410
+#, c-format
+msgid "Saved: %s"
+msgstr "Kaydedildi: %s"
+
+#: src/ui/MainFrame.cpp:2415
+#, c-format
+msgid "Saved %s book"
+msgid_plural "Saved %s books"
+msgstr[0] "%s kitap kaydedildi"
+msgstr[1] "%s kitap kaydedildi"
+
+#: src/ui/MainFrame.cpp:2417
+#, c-format
+msgid ""
+"Saved %s book to:\n"
+"%s"
+msgid_plural ""
+"Saved %s books to:\n"
+"%s"
+msgstr[0] ""
+"%s kitap şuraya kaydedildi:\n"
+"%s"
+msgstr[1] ""
+"%s kitap şuraya kaydedildi:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#, c-format
+msgid ""
+"Output folder:\n"
+"%s"
+msgstr ""
+"Çıktı klasörü:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#, c-format
+msgid "Saved (%s):"
+msgstr "Kaydedilen (%s):"
+
+#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#, c-format
+msgid "Skipped (already exists, %s):"
+msgid_plural "Skipped (already exist, %s):"
+msgstr[0] "Atlandı (zaten var, %s):"
+msgstr[1] "Atlandı (zaten var, %s):"
+
+#: src/ui/MainFrame.cpp:2451
+#, c-format
+msgid "Skipped %s existing file"
+msgid_plural "Skipped %s existing files"
+msgstr[0] "%s mevcut dosya atlandı"
+msgstr[1] "%s mevcut dosya atlandı"
+
+#: src/ui/MainFrame.cpp:2458
+#, c-format
+msgid "Saved %s, skipped %s"
+msgstr "Kaydedilen: %s, atlanan: %s"
+
+#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#, c-format
+msgid ""
+"Failed: %s\n"
+"First error: %s"
+msgstr ""
+"Başarısız: %s\n"
+"İlk hata: %s"
+
+#: src/ui/MainFrame.cpp:2486
+msgid "Export failed"
+msgstr "Dışa aktarma başarısız"
+
+#: src/ui/MainFrame.cpp:2516
+#, c-format
+msgid "Saved %s, skipped %s, failed %s"
+msgstr "Kaydedilen: %s, atlanan: %s, başarısız: %s"
+
+#: src/ui/MainFrame.cpp:2602
+msgid "The language change takes effect after restart."
+msgstr "Dil değişikliği yeniden başlatmadan sonra geçerli olur."
+
+#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
+#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:464
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: src/ui/MainFrame.cpp:2715
+msgid "No output folder is configured yet."
+msgstr "Henüz bir çıktı klasörü yapılandırılmadı."
+
+#: src/ui/MainFrame.cpp:2722
+msgid "The configured output folder does not exist."
+msgstr "Yapılandırılmış çıktı klasörü mevcut değil."
+
+#: src/ui/MainFrame.cpp:2871
+msgid "(Empty)"
+msgstr "(Boş)"
+
+#: src/ui/MainFrame.cpp:2885
+msgid "Clear recent"
+msgstr "Son listeyi temizle"
+
+#: src/ui/SettingsDialog.cpp:71
+msgid "Library (INPX):"
+msgstr "Kütüphane (INPX):"
+
+#: src/ui/SettingsDialog.cpp:78
+msgid "Select a file"
+msgstr "Dosya seç"
+
+#: src/ui/SettingsDialog.cpp:87
+msgid "Clear"
+msgstr "Temizle"
+
+#: src/ui/SettingsDialog.cpp:88
+msgid "Clear the configured library path"
+msgstr "Yapılandırılmış kütüphane yolunu temizle"
+
+#: src/ui/SettingsDialog.cpp:104
+msgid "Output folder:"
+msgstr "Çıktı klasörü:"
+
+#: src/ui/SettingsDialog.cpp:109
+msgid "Select a folder"
+msgstr "Klasör seç"
+
+#: src/ui/SettingsDialog.cpp:120
+msgid "Export format:"
+msgstr "Dışa aktarma biçimi:"
+
+#: src/ui/SettingsDialog.cpp:137
+msgid "Theme:"
+msgstr "Tema:"
+
+#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+msgid "System default"
+msgstr "Sistem varsayılanı"
+
+#: src/ui/SettingsDialog.cpp:140
+msgid "Classic Light"
+msgstr "Klasik Açık"
+
+#: src/ui/SettingsDialog.cpp:141
+msgid "Classic Dark"
+msgstr "Klasik Koyu"
+
+#: src/ui/SettingsDialog.cpp:155
+msgid "Language:"
+msgstr "Dil:"
+
+#: src/ui/SettingsDialog.cpp:185
+msgid "Double-click book:"
+msgstr "Kitaba çift tıklama:"
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Open in reader"
+msgstr "Okuyucuda aç"
+
+#: src/ui/SettingsDialog.cpp:198
+msgid "File name template:"
+msgstr "Dosya adı şablonu:"
+
+#: src/ui/SettingsDialog.cpp:205
+msgid "Reset"
+msgstr "Sıfırla"
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Restore the default file name template"
+msgstr "Varsayılan dosya adı şablonunu geri yükle"
+
+#: src/ui/SettingsDialog.cpp:221
+msgid "Insert variable:"
+msgstr "Değişken ekle:"
+
+#: src/ui/SettingsDialog.cpp:224
+msgid "Click or focus a variable to insert it at the cursor."
+msgstr "İmleç konumuna eklemek için bir değişkene tıklayın veya odaklanın."
+
+#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+msgid "Preview:"
+msgstr "Önizleme:"
+
+#: src/ui/SettingsDialog.cpp:261
+msgid "OK"
+msgstr "Tamam"
+
+#: src/ui/SettingsDialog.cpp:262
+msgid "Cancel"
+msgstr "İptal"
+
+#: src/ui/SettingsDialog.cpp:450
+msgid "The selected output folder does not exist."
+msgstr "Seçilen çıktı klasörü mevcut değil."
+
+#: src/ui/TactileControls.cpp:567
+msgid "Active"
+msgstr "Etkin"
+
+#: src/ui/TactileControls.cpp:567
+msgid "All"
+msgstr "Tümü"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Deleted"
+msgstr "Silinenler"
+
+#: src/ui/TactileControls.cpp:856
+msgid "Search author, title, series..."
+msgstr "Yazar, başlık, seri ara..."
+
+#: src/ui/TactileControls.cpp:1197
+msgid "Clear search"
+msgstr "Aramayı temizle"
+
+#: src/ui/TactileControls.cpp:1201
+msgid "Search syntax and shortcuts (F1)"
+msgstr "Arama sözdizimi ve kısayollar (F1)"
+
+#: src/ui/TactileControls.cpp:1293
+msgid "Open an INPX library (Ctrl+O)"
+msgstr "INPX kütüphanesi aç (Ctrl+O)"
+
+#: src/ui/TactileControls.cpp:1295
+msgid "Save"
+msgstr "Kaydet"
+
+#: src/ui/TactileControls.cpp:1296
+msgid "Save selected book (Ctrl+S)"
+msgstr "Seçili kitabı kaydet (Ctrl+S)"
+
+#: src/ui/TactileControls.cpp:1299
+msgid "Open output folder (Ctrl+Shift+O)"
+msgstr "Çıktı klasörünü aç (Ctrl+Shift+O)"
+
+#: src/ui/TactileControls.cpp:1302
+msgid "Settings (Ctrl+,)"
+msgstr "Ayarlar (Ctrl+,)"
+
+#: src/ui/TactileControls.cpp:1305
+msgid "Filter active or deleted books"
+msgstr "Etkin veya silinen kitapları filtrele"
+
+#: src/ui/TactileControls.cpp:1308
+msgid "Previous search (Alt+Left)"
+msgstr "Önceki arama (Alt+Left)"
+
+#: src/ui/TactileControls.cpp:1312
+msgid "Next search (Alt+Right)"
+msgstr "Sonraki arama (Alt+Right)"
+
+#: src/ui/TactileControls.cpp:1426
+msgid "Dismiss"
+msgstr "Kapat"
+
+#: src/ui/TactileControls.cpp:1602
+#, c-format
+msgid "Format: %s"
+msgstr "Biçim: %s"
+
+#: src/ui/TactileControls.cpp:1745
+msgid "Click to change default export format"
+msgstr "Varsayılan dışa aktarma biçimini değiştirmek için tıklayın"
+
+#: src/ui/TactileControls.cpp:2053
+msgid "Series:"
+msgstr "Seri:"
+
+#: src/ui/TactileControls.cpp:2108
+msgctxt "book status"
+msgid "Deleted"
+msgstr "Silindi"
+
+#: src/books_export.cpp:45
+msgid "Original format"
+msgstr "Özgün biçim"
+
+#: src/books_export.cpp:46
+msgid "FB2.ZIP"
+msgstr "FB2.ZIP"
+
+#: src/books_export.cpp:47
+msgid "EPUB 2"
+msgstr "EPUB 2"
+
+#: src/books_export.cpp:48
+msgid "EPUB 3 (Recommended / Send to Kindle)"
+msgstr "EPUB 3 (Önerilen / Send to Kindle)"
+
+#: src/books_export.cpp:49
+msgid "KEPUB (Kobo EPUB 2)"
+msgstr "KEPUB (Kobo EPUB 2)"
+
+#: src/books_export.cpp:50
+msgid "KEPUB 3 (Kobo EPUB 3)"
+msgstr "KEPUB 3 (Kobo EPUB 3)"
+
+#: src/books_export.cpp:51
+msgid "TXT (UTF-8)"
+msgstr "TXT (UTF-8)"
+
+#: src/books_export.cpp:52
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/books_export.cpp:175
+#, c-format
+msgid "converting from .%s to %s is not supported"
+msgstr ".%s biçiminden %s biçimine dönüştürme desteklenmiyor"
+
+#. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+#: src/books_export.cpp:244
+msgid "First author: last, first, and middle name"
+msgstr "İlk yazar: soyad, ad ve ikinci ad"
+
+#: src/books_export.cpp:245
+msgid "All authors separated by a comma"
+msgstr "Virgülle ayrılmış tüm yazarlar"
+
+#: src/books_export.cpp:246
+msgid "Book title"
+msgstr "Kitap başlığı"
+
+#: src/books_export.cpp:247
+msgid "Series name"
+msgstr "Seri adı"
+
+#: src/books_export.cpp:248
+msgid "Number in the series"
+msgstr "Serideki numara"
+
+#: src/books_export.cpp:249
+msgid "Library book id (recommended for unique file names)"
+msgstr "Kütüphane kitap kimliği (benzersiz dosya adları için önerilir)"
+
+#: src/books_export.cpp:250
+msgid "Publication year"
+msgstr "Yayın yılı"
+
+#: src/books_export.cpp:251
+msgid "Language code"
+msgstr "Dil kodu"
+
+#: src/books_export.cpp:252
+msgid "First genre code"
+msgstr "İlk tür kodu"
+
+#: src/books_export.cpp:655
+msgid "filename template is empty"
+msgstr "dosya adı şablonu boş"
+
+#: src/books_export.cpp:662
+msgid "filename template has an unexpected '}'"
+msgstr "dosya adı şablonunda beklenmeyen '}' var"
+
+#: src/books_export.cpp:674
+msgid "filename template has an unclosed variable"
+msgstr "dosya adı şablonunda kapatılmamış değişken var"
+
+#: src/books_export.cpp:681
+#, c-format
+msgid "unknown filename variable: %s"
+msgstr "bilinmeyen dosya adı değişkeni: %s"
+
+#: src/books_export.cpp:767
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "çıktı klasörü mevcut değil: \"%s\""
+
+#: src/books_export.cpp:780
+#, c-format
+msgid "source archive does not exist: \"%s\""
+msgstr "kaynak arşiv mevcut değil: \"%s\""
+
+#: src/books_export.cpp:906
+msgid "the temporary file already exists"
+msgstr "geçici dosya zaten var"
+
+#: src/books_export.cpp:909
+#, c-format
+msgid "can not create file \"%s\": %s"
+msgstr "\"%s\" dosyası oluşturulamıyor: %s"
+
+#: src/books_export.cpp:920
+#, c-format
+msgid "can not write file: \"%s\""
+msgstr "dosya yazılamıyor: \"%s\""
+
+#: src/books_export.cpp:952
+#, c-format
+msgid ""
+"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgstr "\"%s\" dosyası değiştirilemiyor: \"%s\" zaten var veya denetlenemiyor"
+
+#: src/books_export.cpp:980
+#, c-format
+msgid ""
+"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
+"is kept as \"%s\""
+msgstr "\"%s\" dosyası değiştirilemiyor: %s; önceki dosya geri yüklenemedi (%s), \"%s\" olarak korundu"
+
+#: src/books_export.cpp:998
+#, c-format
+msgid "can not replace file \"%s\": %s"
+msgstr "\"%s\" dosyası değiştirilemiyor: %s"
+
+#: src/inpx/book_source.hpp:14
+#, c-format
+msgid "book %u has no source archive"
+msgstr "%u numaralı kitabın kaynak arşivi yok"
+
+#: src/inpx/book_source.hpp:22 src/inpx/book_source.hpp:30
+#, c-format
+msgid "book %u has an invalid source archive path"
+msgstr "%u numaralı kitabın kaynak arşiv yolu geçersiz"
+
+#: src/inpx/book_source.hpp:44
+#, c-format
+msgid "book %u has no file name"
+msgstr "%u numaralı kitabın dosya adı yok"
+
+#: src/inpx/inpx_loader.hpp:97
+#, c-format
+msgid "can not stat archive \"%s\": %s"
+msgstr "\"%s\" arşivi sorgulanamıyor: %s"
+
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#, c-format
+msgid "can not open archive \"%s\""
+msgstr "\"%s\" arşivi açılamıyor"
+
+#: src/inpx/inpx_loader.hpp:121
+#, c-format
+msgid "can not read archive \"%s\""
+msgstr "\"%s\" arşivi okunamıyor"
+
+#: src/inpx/inpx_loader.hpp:628
+msgid "All thread workers failed to load"
+msgstr "Tüm çalışma iş parçacıkları yüklemede başarısız oldu"
+
+#: src/inpx/inpx_loader.hpp:708 src/inpx/inpx_loader.hpp:716
+#, c-format
+msgid "Can not read the INPX archive: %s"
+msgstr "INPX arşivi okunamıyor: %s"
+
+#: src/inpx/inpx_loader.hpp:721
+msgid "Unknown collection info"
+msgstr "Bilinmeyen koleksiyon"
+
+#: src/inpx/inpx_loader.hpp:722
+msgid "Unknown version info"
+msgstr "Bilinmeyen sürüm"
+
+#: src/inpx/inpx_loader.hpp:778
+msgid "Can not find inp files in inpx archive"
+msgstr "INPX arşivinde .inp dosyası bulunamadı"
+
+#: src/inpx/inpx_loader.hpp:827
+msgid "No data for thread workers"
+msgstr "Çalışma iş parçacıkları için veri yok"
+
+#: src/inpx/zip_reader.hpp:43
+#, c-format
+msgid "can not read archive \"%s\": %s"
+msgstr "\"%s\" arşivi okunamıyor: %s"
+
+#: src/inpx/zip_reader.hpp:61
+msgid "archive is empty"
+msgstr "arşiv boş"
+
+#: src/inpx/zip_reader.hpp:68
+#, c-format
+msgid "can not read archive from memory: %s"
+msgstr "arşiv bellekten okunamıyor: %s"
+
+#: src/inpx/zip_reader.hpp:105
+msgid "archive is not open"
+msgstr "arşiv açık değil"
+
+#: src/inpx/zip_reader.hpp:113
+#, c-format
+msgid "member not found: \"%s\""
+msgstr "arşivde öğe bulunamadı: \"%s\""
+
+#: src/inpx/zip_reader.hpp:126
+#, c-format
+msgid "member is too large: \"%s\""
+msgstr "arşivdeki öğe çok büyük: \"%s\""

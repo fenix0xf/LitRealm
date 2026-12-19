@@ -1,0 +1,1080 @@
+# Czech translations for LitRealm.
+# Copyright (C) 2026 LitRealm contributors
+# This file is distributed under the same license as the LitRealm package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:55+0100\n"
+"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"Last-Translator: LitRealm Contributors\n"
+"Language-Team: Czech\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: src/books_cover.cpp:410
+msgid "cover image is empty"
+msgstr "obrázek obálky je prázdný"
+
+#: src/books_cover.cpp:415 src/books_cover.cpp:428
+msgid "cover image is too large"
+msgstr "obrázek obálky je příliš velký"
+
+#: src/books_cover.cpp:423
+msgid "can not decode cover image"
+msgstr "obrázek obálky nelze dekódovat"
+
+#: src/books_cover.cpp:462
+msgid "archive has no fb2 member"
+msgstr "archiv neobsahuje žádný soubor FB2"
+
+#: src/books_cover.cpp:469 src/books_cover.cpp:919
+msgid "FB2 is empty"
+msgstr "soubor FB2 je prázdný"
+
+#: src/ui/BookListCtrl.cpp:50
+msgid "Author"
+msgstr "Autor"
+
+#: src/ui/BookListCtrl.cpp:51
+msgid "Title"
+msgstr "Název"
+
+#: src/ui/BookListCtrl.cpp:52
+msgid "Series"
+msgstr "Série"
+
+#: src/ui/BookListCtrl.cpp:53
+msgid "Year"
+msgstr "Rok"
+
+#: src/ui/BookListCtrl.cpp:54
+msgid "Lang"
+msgstr "Jaz."
+
+#: src/ui/BookListCtrl.cpp:55
+msgid "Size"
+msgstr "Velikost"
+
+#: src/ui/CoverCanvas.cpp:70
+msgid "Cover preview"
+msgstr "Náhled obálky"
+
+#: src/ui/CoverCanvas.cpp:407
+msgid "Click to view full cover"
+msgstr "Klikněte pro zobrazení celé obálky"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+msgid "Unknown author"
+msgstr "Neznámý autor"
+
+#. TRANSLATORS: %u is the file size; keep the unit short.
+#: src/ui/Format.cpp:151
+#, c-format
+msgid "%u B"
+msgstr "%u B"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:157
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:161
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#: src/ui/Format.cpp:219 src/ui/Format.cpp:235
+msgid "Original"
+msgstr "Originál"
+
+#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+msgid "Open folder"
+msgstr "Otevřít složku"
+
+#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/ui/MainFrame.cpp:189
+msgid "Search syntax and shortcuts"
+msgstr "Syntaxe vyhledávání a klávesové zkratky"
+
+#: src/ui/MainFrame.cpp:205
+msgid "Search operators"
+msgstr "Operátory vyhledávání"
+
+#: src/ui/MainFrame.cpp:207
+msgid ""
+"Each plain word must contain at least 3 characters. Prefix any clause with "
+"'-' to exclude matches, and wrap multi-word values in quotes."
+msgstr "Každé běžné slovo musí mít alespoň 3 znaky. Před libovolnou podmínku napište '-' pro vyloučení shod a víceslovné hodnoty uzavřete do uvozovek."
+
+#: src/ui/MainFrame.cpp:214
+msgid "Match author name (short initials allowed with full name)"
+msgstr "Hledat podle autora (krátké iniciály povoleny s celým jménem)"
+
+#: src/ui/MainFrame.cpp:215
+msgid "Match book title"
+msgstr "Hledat podle názvu knihy"
+
+#: src/ui/MainFrame.cpp:216
+msgid "Match series name"
+msgstr "Hledat podle názvu série"
+
+#: src/ui/MainFrame.cpp:217
+msgid "Filter by genre code"
+msgstr "Filtrovat podle kódu žánru"
+
+#: src/ui/MainFrame.cpp:218
+msgid "Filter by language code"
+msgstr "Filtrovat podle kódu jazyka"
+
+#: src/ui/MainFrame.cpp:219
+msgid "Filter by file extension"
+msgstr "Filtrovat podle přípony souboru"
+
+#: src/ui/MainFrame.cpp:220
+msgid "Publication year or range (2020.., ..2010, 2018)"
+msgstr "Rok vydání nebo rozsah (2020.., ..2010, 2018)"
+
+#: src/ui/MainFrame.cpp:221
+msgid "Rating value or range (0..5)"
+msgstr "Hodnocení nebo rozsah (0..5)"
+
+#: src/ui/MainFrame.cpp:222
+msgid "Exclude matching books"
+msgstr "Vyloučit odpovídající knihy"
+
+#: src/ui/MainFrame.cpp:225
+msgid "Keyboard shortcuts"
+msgstr "Klávesové zkratky"
+
+#: src/ui/MainFrame.cpp:227
+msgid "Focus search field"
+msgstr "Zaměřit vyhledávací pole"
+
+#: src/ui/MainFrame.cpp:228
+msgid "Clear search or return focus to book list"
+msgstr "Vymazat vyhledávání nebo vrátit fokus na seznam knih"
+
+#: src/ui/MainFrame.cpp:229
+msgid "Move from search field to book list"
+msgstr "Přejít z vyhledávacího pole na seznam knih"
+
+#: src/ui/MainFrame.cpp:230
+msgid "Navigate search history"
+msgstr "Procházet historii vyhledávání"
+
+#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+msgid "Open INPX library"
+msgstr "Otevřít knihovnu INPX"
+
+#: src/ui/MainFrame.cpp:232
+msgid "Save selected book(s)"
+msgstr "Uložit vybrané knihy"
+
+#: src/ui/MainFrame.cpp:233
+msgid "Open selected book in system reader"
+msgstr "Otevřít vybranou knihu v systémové čtečce"
+
+#: src/ui/MainFrame.cpp:234
+msgid "Open configured output folder"
+msgstr "Otevřít nastavenou výstupní složku"
+
+#: src/ui/MainFrame.cpp:235
+msgid "Open Settings"
+msgstr "Otevřít Nastavení"
+
+#: src/ui/MainFrame.cpp:236
+msgid "Show this help"
+msgstr "Zobrazit tuto nápovědu"
+
+#: src/ui/MainFrame.cpp:259
+msgid "About LitRealm"
+msgstr "O aplikaci LitRealm"
+
+#: src/ui/MainFrame.cpp:294
+msgid "A fast desktop browser and converter for local INPX book libraries."
+msgstr "Rychlý desktopový prohlížeč a převodník pro lokální knižní knihovny INPX."
+
+#: src/ui/MainFrame.cpp:299
+msgid ""
+"Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
+"TXT, Markdown."
+msgstr "Nativní formáty exportu: Originál, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, TXT, Markdown."
+
+#: src/ui/MainFrame.cpp:307
+msgid "License: MIT"
+msgstr "Licence: MIT"
+
+#: src/ui/MainFrame.cpp:590
+msgid "Open..."
+msgstr "Otevřít..."
+
+#: src/ui/MainFrame.cpp:593
+msgid "Recent libraries"
+msgstr "Nedávné knihovny"
+
+#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
+#: src/ui/MainFrame.cpp:2373
+msgid "Open book"
+msgstr "Otevřít knihu"
+
+#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
+#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
+#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+msgid "Save book"
+msgstr "Uložit knihu"
+
+#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+msgid "Save as..."
+msgstr "Uložit jako..."
+
+#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+msgid "Open output folder"
+msgstr "Otevřít výstupní složku"
+
+#: src/ui/MainFrame.cpp:611
+msgid "Settings..."
+msgstr "Nastavení..."
+
+#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+msgid "Exit"
+msgstr "Ukončit"
+
+#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+msgid "File"
+msgstr "Soubor"
+
+#: src/ui/MainFrame.cpp:622
+msgid "Active only"
+msgstr "Pouze aktivní"
+
+#: src/ui/MainFrame.cpp:623
+msgid "All books"
+msgstr "Všechny knihy"
+
+#: src/ui/MainFrame.cpp:624
+msgid "Deleted only"
+msgstr "Pouze smazané"
+
+#: src/ui/MainFrame.cpp:626
+msgid "Search back"
+msgstr "Předchozí hledání"
+
+#: src/ui/MainFrame.cpp:627
+msgid "Search forward"
+msgstr "Další hledání"
+
+#: src/ui/MainFrame.cpp:629
+msgid "Reset column widths"
+msgstr "Obnovit šířku sloupců"
+
+#: src/ui/MainFrame.cpp:630
+msgid "View"
+msgstr "Zobrazit"
+
+#: src/ui/MainFrame.cpp:634
+msgid "Search syntax and shortcuts..."
+msgstr "Syntaxe vyhledávání a zkratky..."
+
+#: src/ui/MainFrame.cpp:636
+msgid "About LitRealm..."
+msgstr "O aplikaci LitRealm..."
+
+#: src/ui/MainFrame.cpp:637
+msgid "Help"
+msgstr "Nápověda"
+
+#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/ui/MainFrame.cpp:695
+msgid "Open book in system reader (Ctrl+Enter)"
+msgstr "Otevřít knihu v systémové čtečce (Ctrl+Enter)"
+
+#: src/ui/MainFrame.cpp:697
+msgid "Save in default format, or click the arrow to choose another format"
+msgstr "Uložit ve výchozím formátu nebo klikněte na šipku pro volbu jiného formátu"
+
+#: src/ui/MainFrame.cpp:822
+msgid "Open a library to start"
+msgstr "Začněte otevřením knihovny"
+
+#: src/ui/MainFrame.cpp:824
+msgid "No library loaded"
+msgstr "Žádná knihovna není načtena"
+
+#: src/ui/MainFrame.cpp:826
+msgid "LitRealm"
+msgstr "LitRealm"
+
+#: src/ui/MainFrame.cpp:827
+msgid "Open an INPX library to browse, search, and convert books."
+msgstr "Otevřete knihovnu INPX pro prohlížení, vyhledávání a převod knih."
+
+#. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+#. descriptions before each '|'.
+#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
+msgstr "Soubory INPX (*.inpx)|*.inpx|Všechny soubory (*.*)|*.*"
+
+#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+msgid "The selected INPX file does not exist."
+msgstr "Vybraný soubor INPX neexistuje."
+
+#: src/ui/MainFrame.cpp:868
+msgid "Open library"
+msgstr "Otevřít knihovnu"
+
+#: src/ui/MainFrame.cpp:885
+msgid "Loading library..."
+msgstr "Načítání knihovny..."
+
+#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+msgid "Library loaded"
+msgstr "Knihovna načtena"
+
+#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+msgid "Library load failed"
+msgstr "Načtení knihovny se nezdařilo"
+
+#: src/ui/MainFrame.cpp:1094
+#, c-format
+msgid "Selected: %s"
+msgstr "Vybráno: %s"
+
+#: src/ui/MainFrame.cpp:1113
+msgid "Library"
+msgstr "Knihovna"
+
+#: src/ui/MainFrame.cpp:1128
+#, c-format
+msgid "%s item skipped"
+msgid_plural "%s items skipped"
+msgstr[0] "Přeskočena %s položka"
+msgstr[1] "Přeskočeny %s položky"
+msgstr[2] "Přeskočeno %s položek"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Preparing catalog..."
+msgstr "Příprava katalogu..."
+
+#: src/ui/MainFrame.cpp:1153
+#, c-format
+msgid "Loading %s/%s, %s book"
+msgid_plural "Loading %s/%s, %s books"
+msgstr[0] "Načítání %s/%s, %s kniha"
+msgstr[1] "Načítání %s/%s, %s knihy"
+msgstr[2] "Načítání %s/%s, %s knih"
+
+#: src/ui/MainFrame.cpp:1313
+msgid "Type at least 3 characters in each word"
+msgstr "Zadejte alespoň 3 znaky v každém slově"
+
+#: src/ui/MainFrame.cpp:1315
+msgid "Type at least 3 characters in each word to search."
+msgstr "Pro vyhledávání zadejte alespoň 3 znaky v každém slově."
+
+#: src/ui/MainFrame.cpp:1350
+msgid "Searching..."
+msgstr "Vyhledávání..."
+
+#: src/ui/MainFrame.cpp:1385
+#, c-format
+msgid "Sorted in %.0f ms"
+msgstr "Seřazeno za %.0f ms"
+
+#: src/ui/MainFrame.cpp:1393
+msgid "Search failed"
+msgstr "Vyhledávání se nezdařilo"
+
+#: src/ui/MainFrame.cpp:1406
+msgid "No books found"
+msgstr "Nebyly nalezeny žádné knihy"
+
+#: src/ui/MainFrame.cpp:1407
+msgid "No books match the query."
+msgstr "Dotazu neodpovídá žádná kniha."
+
+#: src/ui/MainFrame.cpp:1411
+#, c-format
+msgid "Found %s book"
+msgid_plural "Found %s books"
+msgstr[0] "Nalezena %s kniha"
+msgstr[1] "Nalezeny %s knihy"
+msgstr[2] "Nalezeno %s knih"
+
+#: src/ui/MainFrame.cpp:1415
+#, c-format
+msgid "Search finished in %.0f ms"
+msgstr "Vyhledávání dokončeno za %.0f ms"
+
+#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+msgid "Sorting..."
+msgstr "Řazení..."
+
+#: src/ui/MainFrame.cpp:1459
+#, c-format
+msgid "Shown %s of %s"
+msgstr "Zobrazeno %s z %s"
+
+#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
+#: src/ui/MainFrame.cpp:1463
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (%s skryto jako smazané)"
+
+#: src/ui/MainFrame.cpp:1557
+msgid "Select a book to see its details."
+msgstr "Vyberte knihu pro zobrazení jejích podrobností."
+
+#: src/ui/MainFrame.cpp:1584
+msgid "Keywords"
+msgstr "Klíčová slova"
+
+#: src/ui/MainFrame.cpp:1629
+msgid "Authors"
+msgstr "Autoři"
+
+#: src/ui/MainFrame.cpp:1641
+msgid "Genres"
+msgstr "Žánry"
+
+#: src/ui/MainFrame.cpp:1644
+msgid "Date"
+msgstr "Datum"
+
+#: src/ui/MainFrame.cpp:1661
+msgid "Archive"
+msgstr "Archiv"
+
+#: src/ui/MainFrame.cpp:1664
+msgid "LibID"
+msgstr "LibID"
+
+#: src/ui/MainFrame.cpp:1673
+msgid "Collection"
+msgstr "Sbírka"
+
+#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+msgid "Annotation"
+msgstr "Anotace"
+
+#: src/ui/MainFrame.cpp:1798
+#, c-format
+msgid "Save %s book"
+msgid_plural "Save %s books"
+msgstr[0] "Uložit %s knihu"
+msgstr[1] "Uložit %s knihy"
+msgstr[2] "Uložit %s knih"
+
+#: src/ui/MainFrame.cpp:1828
+#, c-format
+msgid "Save %s book (%s)"
+msgid_plural "Save %s books (%s)"
+msgstr[0] "Uložit %s knihu (%s)"
+msgstr[1] "Uložit %s knihy (%s)"
+msgstr[2] "Uložit %s knih (%s)"
+
+#: src/ui/MainFrame.cpp:1834
+#, c-format
+msgid "Save as %s"
+msgstr "Uložit jako %s"
+
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Save %s book..."
+msgid_plural "Save %s books..."
+msgstr[0] "Uložit %s knihu..."
+msgstr[1] "Uložit %s knihy..."
+msgstr[2] "Uložit %s knih..."
+
+#: src/ui/MainFrame.cpp:2014
+#, c-format
+msgid "Save %s book as..."
+msgid_plural "Save %s books as..."
+msgstr[0] "Uložit %s knihu jako..."
+msgstr[1] "Uložit %s knihy jako..."
+msgstr[2] "Uložit %s knih jako..."
+
+#: src/ui/MainFrame.cpp:2018
+msgid "Save entire series"
+msgstr "Uložit celou sérii"
+
+#: src/ui/MainFrame.cpp:2022
+msgid "Show all books by author"
+msgstr "Zobrazit všechny knihy autora"
+
+#: src/ui/MainFrame.cpp:2024
+msgid "Show series"
+msgstr "Zobrazit sérii"
+
+#: src/ui/MainFrame.cpp:2028
+msgid "Copy title and author"
+msgstr "Kopírovat název a autora"
+
+#: src/ui/MainFrame.cpp:2029
+msgid "Copy LibID"
+msgstr "Kopírovat LibID"
+
+#: src/ui/MainFrame.cpp:2243
+msgid "Select output folder"
+msgstr "Vybrat výstupní složku"
+
+#: src/ui/MainFrame.cpp:2292
+#, c-format
+msgid "Export %s book to the output folder?"
+msgid_plural "Export %s books to the output folder?"
+msgstr[0] "Exportovat %s knihu do výstupní složky?"
+msgstr[1] "Exportovat %s knihy do výstupní složky?"
+msgstr[2] "Exportovat %s knih do výstupní složky?"
+
+#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
+#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2512
+msgid "Save books"
+msgstr "Uložit knihy"
+
+#: src/ui/MainFrame.cpp:2319
+msgid "Saving book..."
+msgstr "Ukládání knihy..."
+
+#: src/ui/MainFrame.cpp:2320
+#, c-format
+msgid "Exporting 0/%s..."
+msgstr "Export 0/%s..."
+
+#: src/ui/MainFrame.cpp:2331
+msgid "Opening book..."
+msgstr "Otevírání knihy..."
+
+#: src/ui/MainFrame.cpp:2342
+#, c-format
+msgid "Exporting %s/%s..."
+msgstr "Export %s/%s..."
+
+#: src/ui/MainFrame.cpp:2359
+msgid "Opened:"
+msgstr "Otevřeno:"
+
+#: src/ui/MainFrame.cpp:2363
+msgid "Could not launch the system application for this file."
+msgstr "Nepodařilo se spustit systémovou aplikaci pro tento soubor."
+
+#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+msgid "Open failed"
+msgstr "Otevření se nezdařilo"
+
+#: src/ui/MainFrame.cpp:2391
+#, c-format
+msgid "... and %s more"
+msgstr "... a dalších %s"
+
+#: src/ui/MainFrame.cpp:2409
+msgid "Saved:"
+msgstr "Uloženo:"
+
+#: src/ui/MainFrame.cpp:2410
+#, c-format
+msgid "Saved: %s"
+msgstr "Uloženo: %s"
+
+#: src/ui/MainFrame.cpp:2415
+#, c-format
+msgid "Saved %s book"
+msgid_plural "Saved %s books"
+msgstr[0] "Uložena %s kniha"
+msgstr[1] "Uloženy %s knihy"
+msgstr[2] "Uloženo %s knih"
+
+#: src/ui/MainFrame.cpp:2417
+#, c-format
+msgid ""
+"Saved %s book to:\n"
+"%s"
+msgid_plural ""
+"Saved %s books to:\n"
+"%s"
+msgstr[0] ""
+"Uložena %s kniha do:\n"
+"%s"
+msgstr[1] ""
+"Uloženy %s knihy do:\n"
+"%s"
+msgstr[2] ""
+"Uloženo %s knih do:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#, c-format
+msgid ""
+"Output folder:\n"
+"%s"
+msgstr ""
+"Výstupní složka:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#, c-format
+msgid "Saved (%s):"
+msgstr "Uloženo (%s):"
+
+#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#, c-format
+msgid "Skipped (already exists, %s):"
+msgid_plural "Skipped (already exist, %s):"
+msgstr[0] "Přeskočeno (již existuje, %s):"
+msgstr[1] "Přeskočeno (již existují, %s):"
+msgstr[2] "Přeskočeno (již existují, %s):"
+
+#: src/ui/MainFrame.cpp:2451
+#, c-format
+msgid "Skipped %s existing file"
+msgid_plural "Skipped %s existing files"
+msgstr[0] "Přeskočen %s existující soubor"
+msgstr[1] "Přeskočeny %s existující soubory"
+msgstr[2] "Přeskočeno %s existujících souborů"
+
+#: src/ui/MainFrame.cpp:2458
+#, c-format
+msgid "Saved %s, skipped %s"
+msgstr "Uloženo: %s, přeskočeno: %s"
+
+#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#, c-format
+msgid ""
+"Failed: %s\n"
+"First error: %s"
+msgstr ""
+"Chyby: %s\n"
+"První chyba: %s"
+
+#: src/ui/MainFrame.cpp:2486
+msgid "Export failed"
+msgstr "Export se nezdařil"
+
+#: src/ui/MainFrame.cpp:2516
+#, c-format
+msgid "Saved %s, skipped %s, failed %s"
+msgstr "Uloženo: %s, přeskočeno: %s, chyby: %s"
+
+#: src/ui/MainFrame.cpp:2602
+msgid "The language change takes effect after restart."
+msgstr "Změna jazyka se projeví po restartu aplikace."
+
+#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
+#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:464
+msgid "Settings"
+msgstr "Nastavení"
+
+#: src/ui/MainFrame.cpp:2715
+msgid "No output folder is configured yet."
+msgstr "Výstupní složka zatím není nastavena."
+
+#: src/ui/MainFrame.cpp:2722
+msgid "The configured output folder does not exist."
+msgstr "Nastavená výstupní složka neexistuje."
+
+#: src/ui/MainFrame.cpp:2871
+msgid "(Empty)"
+msgstr "(Prázdné)"
+
+#: src/ui/MainFrame.cpp:2885
+msgid "Clear recent"
+msgstr "Vymazat historii"
+
+#: src/ui/SettingsDialog.cpp:71
+msgid "Library (INPX):"
+msgstr "Knihovna (INPX):"
+
+#: src/ui/SettingsDialog.cpp:78
+msgid "Select a file"
+msgstr "Vybrat soubor"
+
+#: src/ui/SettingsDialog.cpp:87
+msgid "Clear"
+msgstr "Vymazat"
+
+#: src/ui/SettingsDialog.cpp:88
+msgid "Clear the configured library path"
+msgstr "Vymazat nastavenou cestu ke knihovně"
+
+#: src/ui/SettingsDialog.cpp:104
+msgid "Output folder:"
+msgstr "Výstupní složka:"
+
+#: src/ui/SettingsDialog.cpp:109
+msgid "Select a folder"
+msgstr "Vybrat složku"
+
+#: src/ui/SettingsDialog.cpp:120
+msgid "Export format:"
+msgstr "Formát exportu:"
+
+#: src/ui/SettingsDialog.cpp:137
+msgid "Theme:"
+msgstr "Motiv:"
+
+#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+msgid "System default"
+msgstr "Výchozí systémový"
+
+#: src/ui/SettingsDialog.cpp:140
+msgid "Classic Light"
+msgstr "Klasický světlý"
+
+#: src/ui/SettingsDialog.cpp:141
+msgid "Classic Dark"
+msgstr "Klasický tmavý"
+
+#: src/ui/SettingsDialog.cpp:155
+msgid "Language:"
+msgstr "Jazyk:"
+
+#: src/ui/SettingsDialog.cpp:185
+msgid "Double-click book:"
+msgstr "Dvojklik na knihu:"
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Open in reader"
+msgstr "Otevřít ve čtečce"
+
+#: src/ui/SettingsDialog.cpp:198
+msgid "File name template:"
+msgstr "Šablona názvu souboru:"
+
+#: src/ui/SettingsDialog.cpp:205
+msgid "Reset"
+msgstr "Obnovit"
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Restore the default file name template"
+msgstr "Obnovit výchozí šablonu názvu souboru"
+
+#: src/ui/SettingsDialog.cpp:221
+msgid "Insert variable:"
+msgstr "Vložit proměnnou:"
+
+#: src/ui/SettingsDialog.cpp:224
+msgid "Click or focus a variable to insert it at the cursor."
+msgstr "Klikněte nebo vyberte proměnnou pro vložení na pozici kurzoru."
+
+#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+msgid "Preview:"
+msgstr "Náhled:"
+
+#: src/ui/SettingsDialog.cpp:261
+msgid "OK"
+msgstr "OK"
+
+#: src/ui/SettingsDialog.cpp:262
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/ui/SettingsDialog.cpp:450
+msgid "The selected output folder does not exist."
+msgstr "Vybraná výstupní složka neexistuje."
+
+#: src/ui/TactileControls.cpp:567
+msgid "Active"
+msgstr "Aktivní"
+
+#: src/ui/TactileControls.cpp:567
+msgid "All"
+msgstr "Všechny"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Deleted"
+msgstr "Smazané"
+
+#: src/ui/TactileControls.cpp:856
+msgid "Search author, title, series..."
+msgstr "Hledat autora, název, sérii..."
+
+#: src/ui/TactileControls.cpp:1197
+msgid "Clear search"
+msgstr "Vymazat hledání"
+
+#: src/ui/TactileControls.cpp:1201
+msgid "Search syntax and shortcuts (F1)"
+msgstr "Syntaxe vyhledávání a zkratky (F1)"
+
+#: src/ui/TactileControls.cpp:1293
+msgid "Open an INPX library (Ctrl+O)"
+msgstr "Otevřít knihovnu INPX (Ctrl+O)"
+
+#: src/ui/TactileControls.cpp:1295
+msgid "Save"
+msgstr "Uložit"
+
+#: src/ui/TactileControls.cpp:1296
+msgid "Save selected book (Ctrl+S)"
+msgstr "Uložit vybranou knihu (Ctrl+S)"
+
+#: src/ui/TactileControls.cpp:1299
+msgid "Open output folder (Ctrl+Shift+O)"
+msgstr "Otevřít výstupní složku (Ctrl+Shift+O)"
+
+#: src/ui/TactileControls.cpp:1302
+msgid "Settings (Ctrl+,)"
+msgstr "Nastavení (Ctrl+,)"
+
+#: src/ui/TactileControls.cpp:1305
+msgid "Filter active or deleted books"
+msgstr "Filtrovat aktivní nebo smazané knihy"
+
+#: src/ui/TactileControls.cpp:1308
+msgid "Previous search (Alt+Left)"
+msgstr "Předchozí hledání (Alt+Left)"
+
+#: src/ui/TactileControls.cpp:1312
+msgid "Next search (Alt+Right)"
+msgstr "Další hledání (Alt+Right)"
+
+#: src/ui/TactileControls.cpp:1426
+msgid "Dismiss"
+msgstr "Skrýt"
+
+#: src/ui/TactileControls.cpp:1602
+#, c-format
+msgid "Format: %s"
+msgstr "Formát: %s"
+
+#: src/ui/TactileControls.cpp:1745
+msgid "Click to change default export format"
+msgstr "Klikněte pro změnu výchozího formátu exportu"
+
+#: src/ui/TactileControls.cpp:2053
+msgid "Series:"
+msgstr "Série:"
+
+#: src/ui/TactileControls.cpp:2108
+msgctxt "book status"
+msgid "Deleted"
+msgstr "Smazána"
+
+#: src/books_export.cpp:45
+msgid "Original format"
+msgstr "Původní formát"
+
+#: src/books_export.cpp:46
+msgid "FB2.ZIP"
+msgstr "FB2.ZIP"
+
+#: src/books_export.cpp:47
+msgid "EPUB 2"
+msgstr "EPUB 2"
+
+#: src/books_export.cpp:48
+msgid "EPUB 3 (Recommended / Send to Kindle)"
+msgstr "EPUB 3 (Doporučeno / Send to Kindle)"
+
+#: src/books_export.cpp:49
+msgid "KEPUB (Kobo EPUB 2)"
+msgstr "KEPUB (Kobo EPUB 2)"
+
+#: src/books_export.cpp:50
+msgid "KEPUB 3 (Kobo EPUB 3)"
+msgstr "KEPUB 3 (Kobo EPUB 3)"
+
+#: src/books_export.cpp:51
+msgid "TXT (UTF-8)"
+msgstr "TXT (UTF-8)"
+
+#: src/books_export.cpp:52
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/books_export.cpp:175
+#, c-format
+msgid "converting from .%s to %s is not supported"
+msgstr "převod z .%s do %s není podporován"
+
+#. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+#: src/books_export.cpp:244
+msgid "First author: last, first, and middle name"
+msgstr "První autor: příjmení, jméno a prostřední jméno"
+
+#: src/books_export.cpp:245
+msgid "All authors separated by a comma"
+msgstr "Všichni autoři oddělení čárkou"
+
+#: src/books_export.cpp:246
+msgid "Book title"
+msgstr "Název knihy"
+
+#: src/books_export.cpp:247
+msgid "Series name"
+msgstr "Název série"
+
+#: src/books_export.cpp:248
+msgid "Number in the series"
+msgstr "Číslo v sérii"
+
+#: src/books_export.cpp:249
+msgid "Library book id (recommended for unique file names)"
+msgstr "ID knihy v knihovně (doporučeno pro jedinečné názvy souborů)"
+
+#: src/books_export.cpp:250
+msgid "Publication year"
+msgstr "Rok vydání"
+
+#: src/books_export.cpp:251
+msgid "Language code"
+msgstr "Kód jazyka"
+
+#: src/books_export.cpp:252
+msgid "First genre code"
+msgstr "Kód prvního žánru"
+
+#: src/books_export.cpp:655
+msgid "filename template is empty"
+msgstr "šablona názvu souboru je prázdná"
+
+#: src/books_export.cpp:662
+msgid "filename template has an unexpected '}'"
+msgstr "šablona názvu souboru obsahuje neočekávaný znak '}'"
+
+#: src/books_export.cpp:674
+msgid "filename template has an unclosed variable"
+msgstr "šablona názvu souboru obsahuje neuzavřenou proměnnou"
+
+#: src/books_export.cpp:681
+#, c-format
+msgid "unknown filename variable: %s"
+msgstr "neznámá proměnná názvu souboru: %s"
+
+#: src/books_export.cpp:767
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "výstupní složka neexistuje: „%s“"
+
+#: src/books_export.cpp:780
+#, c-format
+msgid "source archive does not exist: \"%s\""
+msgstr "zdrojový archiv neexistuje: „%s“"
+
+#: src/books_export.cpp:906
+msgid "the temporary file already exists"
+msgstr "dočasný soubor již existuje"
+
+#: src/books_export.cpp:909
+#, c-format
+msgid "can not create file \"%s\": %s"
+msgstr "nelze vytvořit soubor „%s“: %s"
+
+#: src/books_export.cpp:920
+#, c-format
+msgid "can not write file: \"%s\""
+msgstr "nelze zapsat soubor: „%s“"
+
+#: src/books_export.cpp:952
+#, c-format
+msgid ""
+"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgstr "nelze nahradit soubor „%s“: „%s“ již existuje nebo jej nelze ověřit"
+
+#: src/books_export.cpp:980
+#, c-format
+msgid ""
+"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
+"is kept as \"%s\""
+msgstr "nelze nahradit soubor „%s“: %s; obnovení předchozího souboru selhalo (%s), je ponechán jako „%s“"
+
+#: src/books_export.cpp:998
+#, c-format
+msgid "can not replace file \"%s\": %s"
+msgstr "nelze nahradit soubor „%s“: %s"
+
+#: src/inpx/book_source.hpp:14
+#, c-format
+msgid "book %u has no source archive"
+msgstr "kniha %u nemá zdrojový archiv"
+
+#: src/inpx/book_source.hpp:22 src/inpx/book_source.hpp:30
+#, c-format
+msgid "book %u has an invalid source archive path"
+msgstr "kniha %u má neplatnou cestu ke zdrojovému archivu"
+
+#: src/inpx/book_source.hpp:44
+#, c-format
+msgid "book %u has no file name"
+msgstr "kniha %u nemá název souboru"
+
+#: src/inpx/inpx_loader.hpp:97
+#, c-format
+msgid "can not stat archive \"%s\": %s"
+msgstr "nelze získat informace o archivu „%s“: %s"
+
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#, c-format
+msgid "can not open archive \"%s\""
+msgstr "nelze otevřít archiv „%s“"
+
+#: src/inpx/inpx_loader.hpp:121
+#, c-format
+msgid "can not read archive \"%s\""
+msgstr "nelze přečíst archiv „%s“"
+
+#: src/inpx/inpx_loader.hpp:628
+msgid "All thread workers failed to load"
+msgstr "Všechna pracovní vlákna selhala při načítání"
+
+#: src/inpx/inpx_loader.hpp:708 src/inpx/inpx_loader.hpp:716
+#, c-format
+msgid "Can not read the INPX archive: %s"
+msgstr "Nelze přečíst archiv INPX: %s"
+
+#: src/inpx/inpx_loader.hpp:721
+msgid "Unknown collection info"
+msgstr "Neznámá sbírka"
+
+#: src/inpx/inpx_loader.hpp:722
+msgid "Unknown version info"
+msgstr "Neznámá verze"
+
+#: src/inpx/inpx_loader.hpp:778
+msgid "Can not find inp files in inpx archive"
+msgstr "V archivu INPX nebyly nalezeny žádné soubory .inp"
+
+#: src/inpx/inpx_loader.hpp:827
+msgid "No data for thread workers"
+msgstr "Žádná data pro pracovní vlákna"
+
+#: src/inpx/zip_reader.hpp:43
+#, c-format
+msgid "can not read archive \"%s\": %s"
+msgstr "nelze přečíst archiv „%s“: %s"
+
+#: src/inpx/zip_reader.hpp:61
+msgid "archive is empty"
+msgstr "archiv je prázdný"
+
+#: src/inpx/zip_reader.hpp:68
+#, c-format
+msgid "can not read archive from memory: %s"
+msgstr "nelze přečíst archiv z paměti: %s"
+
+#: src/inpx/zip_reader.hpp:105
+msgid "archive is not open"
+msgstr "archiv není otevřen"
+
+#: src/inpx/zip_reader.hpp:113
+#, c-format
+msgid "member not found: \"%s\""
+msgstr "položka v archivu nebyla nalezena: „%s“"
+
+#: src/inpx/zip_reader.hpp:126
+#, c-format
+msgid "member is too large: \"%s\""
+msgstr "položka v archivu je příliš velká: „%s“"

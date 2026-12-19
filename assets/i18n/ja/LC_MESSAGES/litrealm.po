@@ -1,0 +1,1052 @@
+# Japanese translations for LitRealm.
+# Copyright (C) 2026 LitRealm contributors
+# This file is distributed under the same license as the LitRealm package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:55+0100\n"
+"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"Last-Translator: LitRealm Contributors\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/books_cover.cpp:410
+msgid "cover image is empty"
+msgstr "表紙画像が空です"
+
+#: src/books_cover.cpp:415 src/books_cover.cpp:428
+msgid "cover image is too large"
+msgstr "表紙画像が大きすぎます"
+
+#: src/books_cover.cpp:423
+msgid "can not decode cover image"
+msgstr "表紙画像をデコードできません"
+
+#: src/books_cover.cpp:462
+msgid "archive has no fb2 member"
+msgstr "アーカイブに FB2 ファイルがありません"
+
+#: src/books_cover.cpp:469 src/books_cover.cpp:919
+msgid "FB2 is empty"
+msgstr "FB2 ファイルが空です"
+
+#: src/ui/BookListCtrl.cpp:50
+msgid "Author"
+msgstr "著者"
+
+#: src/ui/BookListCtrl.cpp:51
+msgid "Title"
+msgstr "タイトル"
+
+#: src/ui/BookListCtrl.cpp:52
+msgid "Series"
+msgstr "シリーズ"
+
+#: src/ui/BookListCtrl.cpp:53
+msgid "Year"
+msgstr "年"
+
+#: src/ui/BookListCtrl.cpp:54
+msgid "Lang"
+msgstr "言語"
+
+#: src/ui/BookListCtrl.cpp:55
+msgid "Size"
+msgstr "サイズ"
+
+#: src/ui/CoverCanvas.cpp:70
+msgid "Cover preview"
+msgstr "表紙プレビュー"
+
+#: src/ui/CoverCanvas.cpp:407
+msgid "Click to view full cover"
+msgstr "クリックして表紙全体を表示"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+msgid "Unknown author"
+msgstr "著者不明"
+
+#. TRANSLATORS: %u is the file size; keep the unit short.
+#: src/ui/Format.cpp:151
+#, c-format
+msgid "%u B"
+msgstr "%u B"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:157
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:161
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#: src/ui/Format.cpp:219 src/ui/Format.cpp:235
+msgid "Original"
+msgstr "オリジナル"
+
+#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+msgid "Open folder"
+msgstr "フォルダを開く"
+
+#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+msgid "Close"
+msgstr "閉じる"
+
+#: src/ui/MainFrame.cpp:189
+msgid "Search syntax and shortcuts"
+msgstr "検索構文とショートカット"
+
+#: src/ui/MainFrame.cpp:205
+msgid "Search operators"
+msgstr "検索演算子"
+
+#: src/ui/MainFrame.cpp:207
+msgid ""
+"Each plain word must contain at least 3 characters. Prefix any clause with "
+"'-' to exclude matches, and wrap multi-word values in quotes."
+msgstr "通常の単語は 3 文字以上入力してください。条件の前に '-' を付けると除外でき、複数の単語を含む値は引用符で囲みます。"
+
+#: src/ui/MainFrame.cpp:214
+msgid "Match author name (short initials allowed with full name)"
+msgstr "著者名で検索（フルネームと短縮イニシャルに対応）"
+
+#: src/ui/MainFrame.cpp:215
+msgid "Match book title"
+msgstr "書籍タイトルで検索"
+
+#: src/ui/MainFrame.cpp:216
+msgid "Match series name"
+msgstr "シリーズ名で検索"
+
+#: src/ui/MainFrame.cpp:217
+msgid "Filter by genre code"
+msgstr "ジャンルコードで絞り込み"
+
+#: src/ui/MainFrame.cpp:218
+msgid "Filter by language code"
+msgstr "言語コードで絞り込み"
+
+#: src/ui/MainFrame.cpp:219
+msgid "Filter by file extension"
+msgstr "ファイル拡張子で絞り込み"
+
+#: src/ui/MainFrame.cpp:220
+msgid "Publication year or range (2020.., ..2010, 2018)"
+msgstr "出版年または範囲 (2020.., ..2010, 2018)"
+
+#: src/ui/MainFrame.cpp:221
+msgid "Rating value or range (0..5)"
+msgstr "評価または範囲 (0..5)"
+
+#: src/ui/MainFrame.cpp:222
+msgid "Exclude matching books"
+msgstr "一致する書籍を除外"
+
+#: src/ui/MainFrame.cpp:225
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: src/ui/MainFrame.cpp:227
+msgid "Focus search field"
+msgstr "検索欄にフォーカス"
+
+#: src/ui/MainFrame.cpp:228
+msgid "Clear search or return focus to book list"
+msgstr "検索をクリアまたは書籍一覧にフォーカスを戻す"
+
+#: src/ui/MainFrame.cpp:229
+msgid "Move from search field to book list"
+msgstr "検索欄から書籍一覧へ移動"
+
+#: src/ui/MainFrame.cpp:230
+msgid "Navigate search history"
+msgstr "検索履歴を移動"
+
+#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+msgid "Open INPX library"
+msgstr "INPX ライブラリを開く"
+
+#: src/ui/MainFrame.cpp:232
+msgid "Save selected book(s)"
+msgstr "選択した書籍を保存"
+
+#: src/ui/MainFrame.cpp:233
+msgid "Open selected book in system reader"
+msgstr "選択した書籍を既定のリーダーで開く"
+
+#: src/ui/MainFrame.cpp:234
+msgid "Open configured output folder"
+msgstr "設定済みの出力フォルダを開く"
+
+#: src/ui/MainFrame.cpp:235
+msgid "Open Settings"
+msgstr "設定を開く"
+
+#: src/ui/MainFrame.cpp:236
+msgid "Show this help"
+msgstr "このヘルプを表示"
+
+#: src/ui/MainFrame.cpp:259
+msgid "About LitRealm"
+msgstr "LitRealm について"
+
+#: src/ui/MainFrame.cpp:294
+msgid "A fast desktop browser and converter for local INPX book libraries."
+msgstr "ローカルの INPX 書籍ライブラリ向けの高速デスクトップブラウザ兼コンバーター。"
+
+#: src/ui/MainFrame.cpp:299
+msgid ""
+"Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
+"TXT, Markdown."
+msgstr "組み込みエクスポート形式: オリジナル、FB2.ZIP、EPUB 2、EPUB 3、KEPUB、KEPUB 3、TXT、Markdown。"
+
+#: src/ui/MainFrame.cpp:307
+msgid "License: MIT"
+msgstr "ライセンス: MIT"
+
+#: src/ui/MainFrame.cpp:590
+msgid "Open..."
+msgstr "開く..."
+
+#: src/ui/MainFrame.cpp:593
+msgid "Recent libraries"
+msgstr "最近使ったライブラリ"
+
+#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
+#: src/ui/MainFrame.cpp:2373
+msgid "Open book"
+msgstr "書籍を開く"
+
+#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
+#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
+#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+msgid "Save book"
+msgstr "書籍を保存"
+
+#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+msgid "Save as..."
+msgstr "形式を指定して保存..."
+
+#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+msgid "Open output folder"
+msgstr "出力フォルダを開く"
+
+#: src/ui/MainFrame.cpp:611
+msgid "Settings..."
+msgstr "設定..."
+
+#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+msgid "Exit"
+msgstr "終了"
+
+#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+msgid "File"
+msgstr "ファイル"
+
+#: src/ui/MainFrame.cpp:622
+msgid "Active only"
+msgstr "有効のみ"
+
+#: src/ui/MainFrame.cpp:623
+msgid "All books"
+msgstr "すべての書籍"
+
+#: src/ui/MainFrame.cpp:624
+msgid "Deleted only"
+msgstr "削除済みのみ"
+
+#: src/ui/MainFrame.cpp:626
+msgid "Search back"
+msgstr "前の検索"
+
+#: src/ui/MainFrame.cpp:627
+msgid "Search forward"
+msgstr "次の検索"
+
+#: src/ui/MainFrame.cpp:629
+msgid "Reset column widths"
+msgstr "列幅をリセット"
+
+#: src/ui/MainFrame.cpp:630
+msgid "View"
+msgstr "表示"
+
+#: src/ui/MainFrame.cpp:634
+msgid "Search syntax and shortcuts..."
+msgstr "検索構文とショートカット..."
+
+#: src/ui/MainFrame.cpp:636
+msgid "About LitRealm..."
+msgstr "LitRealm について..."
+
+#: src/ui/MainFrame.cpp:637
+msgid "Help"
+msgstr "ヘルプ"
+
+#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+msgid "Open"
+msgstr "開く"
+
+#: src/ui/MainFrame.cpp:695
+msgid "Open book in system reader (Ctrl+Enter)"
+msgstr "既定のリーダーで書籍を開く (Ctrl+Enter)"
+
+#: src/ui/MainFrame.cpp:697
+msgid "Save in default format, or click the arrow to choose another format"
+msgstr "既定の形式で保存するか、矢印をクリックして別の形式を選択"
+
+#: src/ui/MainFrame.cpp:822
+msgid "Open a library to start"
+msgstr "ライブラリを開いて開始"
+
+#: src/ui/MainFrame.cpp:824
+msgid "No library loaded"
+msgstr "ライブラリが読み込まれていません"
+
+#: src/ui/MainFrame.cpp:826
+msgid "LitRealm"
+msgstr "LitRealm"
+
+#: src/ui/MainFrame.cpp:827
+msgid "Open an INPX library to browse, search, and convert books."
+msgstr "INPX ライブラリを開いて書籍の閲覧、検索、変換を行います。"
+
+#. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+#. descriptions before each '|'.
+#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
+msgstr "INPX ファイル (*.inpx)|*.inpx|すべてのファイル (*.*)|*.*"
+
+#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+msgid "The selected INPX file does not exist."
+msgstr "選択された INPX ファイルが存在しません。"
+
+#: src/ui/MainFrame.cpp:868
+msgid "Open library"
+msgstr "ライブラリを開く"
+
+#: src/ui/MainFrame.cpp:885
+msgid "Loading library..."
+msgstr "ライブラリを読み込み中..."
+
+#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+msgid "Library loaded"
+msgstr "ライブラリを読み込みました"
+
+#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+msgid "Library load failed"
+msgstr "ライブラリの読み込みに失敗しました"
+
+#: src/ui/MainFrame.cpp:1094
+#, c-format
+msgid "Selected: %s"
+msgstr "選択中: %s"
+
+#: src/ui/MainFrame.cpp:1113
+msgid "Library"
+msgstr "ライブラリ"
+
+#: src/ui/MainFrame.cpp:1128
+#, c-format
+msgid "%s item skipped"
+msgid_plural "%s items skipped"
+msgstr[0] "%s 件をスキップしました"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Preparing catalog..."
+msgstr "カタログを準備中..."
+
+#: src/ui/MainFrame.cpp:1153
+#, c-format
+msgid "Loading %s/%s, %s book"
+msgid_plural "Loading %s/%s, %s books"
+msgstr[0] "読み込み中 %s/%s（%s 冊）"
+
+#: src/ui/MainFrame.cpp:1313
+msgid "Type at least 3 characters in each word"
+msgstr "各単語に 3 文字以上入力してください"
+
+#: src/ui/MainFrame.cpp:1315
+msgid "Type at least 3 characters in each word to search."
+msgstr "検索するには各単語に 3 文字以上入力してください。"
+
+#: src/ui/MainFrame.cpp:1350
+msgid "Searching..."
+msgstr "検索中..."
+
+#: src/ui/MainFrame.cpp:1385
+#, c-format
+msgid "Sorted in %.0f ms"
+msgstr "%.0f ms で並べ替え完了"
+
+#: src/ui/MainFrame.cpp:1393
+msgid "Search failed"
+msgstr "検索に失敗しました"
+
+#: src/ui/MainFrame.cpp:1406
+msgid "No books found"
+msgstr "書籍が見つかりません"
+
+#: src/ui/MainFrame.cpp:1407
+msgid "No books match the query."
+msgstr "条件に一致する書籍がありません。"
+
+#: src/ui/MainFrame.cpp:1411
+#, c-format
+msgid "Found %s book"
+msgid_plural "Found %s books"
+msgstr[0] "%s 冊見つかりました"
+
+#: src/ui/MainFrame.cpp:1415
+#, c-format
+msgid "Search finished in %.0f ms"
+msgstr "%.0f ms で検索完了"
+
+#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+msgid "Sorting..."
+msgstr "並べ替え中..."
+
+#: src/ui/MainFrame.cpp:1459
+#, c-format
+msgid "Shown %s of %s"
+msgstr "表示: %s / %s"
+
+#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
+#: src/ui/MainFrame.cpp:1463
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (削除済み %s 冊を非表示)"
+
+#: src/ui/MainFrame.cpp:1557
+msgid "Select a book to see its details."
+msgstr "詳細を表示するには書籍を選択してください。"
+
+#: src/ui/MainFrame.cpp:1584
+msgid "Keywords"
+msgstr "キーワード"
+
+#: src/ui/MainFrame.cpp:1629
+msgid "Authors"
+msgstr "著者"
+
+#: src/ui/MainFrame.cpp:1641
+msgid "Genres"
+msgstr "ジャンル"
+
+#: src/ui/MainFrame.cpp:1644
+msgid "Date"
+msgstr "日付"
+
+#: src/ui/MainFrame.cpp:1661
+msgid "Archive"
+msgstr "アーカイブ"
+
+#: src/ui/MainFrame.cpp:1664
+msgid "LibID"
+msgstr "LibID"
+
+#: src/ui/MainFrame.cpp:1673
+msgid "Collection"
+msgstr "コレクション"
+
+#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+msgid "Annotation"
+msgstr "あらすじ"
+
+#: src/ui/MainFrame.cpp:1798
+#, c-format
+msgid "Save %s book"
+msgid_plural "Save %s books"
+msgstr[0] "%s 冊を保存"
+
+#: src/ui/MainFrame.cpp:1828
+#, c-format
+msgid "Save %s book (%s)"
+msgid_plural "Save %s books (%s)"
+msgstr[0] "%s 冊を保存 (%s)"
+
+#: src/ui/MainFrame.cpp:1834
+#, c-format
+msgid "Save as %s"
+msgstr "%s として保存"
+
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Save %s book..."
+msgid_plural "Save %s books..."
+msgstr[0] "%s 冊を保存..."
+
+#: src/ui/MainFrame.cpp:2014
+#, c-format
+msgid "Save %s book as..."
+msgid_plural "Save %s books as..."
+msgstr[0] "%s 冊を形式指定して保存..."
+
+#: src/ui/MainFrame.cpp:2018
+msgid "Save entire series"
+msgstr "シリーズ全体を保存"
+
+#: src/ui/MainFrame.cpp:2022
+msgid "Show all books by author"
+msgstr "この著者の書籍をすべて表示"
+
+#: src/ui/MainFrame.cpp:2024
+msgid "Show series"
+msgstr "シリーズを表示"
+
+#: src/ui/MainFrame.cpp:2028
+msgid "Copy title and author"
+msgstr "タイトルと著者をコピー"
+
+#: src/ui/MainFrame.cpp:2029
+msgid "Copy LibID"
+msgstr "LibID をコピー"
+
+#: src/ui/MainFrame.cpp:2243
+msgid "Select output folder"
+msgstr "出力フォルダを選択"
+
+#: src/ui/MainFrame.cpp:2292
+#, c-format
+msgid "Export %s book to the output folder?"
+msgid_plural "Export %s books to the output folder?"
+msgstr[0] "%s 冊を出力フォルダにエクスポートしますか？"
+
+#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
+#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2512
+msgid "Save books"
+msgstr "書籍を保存"
+
+#: src/ui/MainFrame.cpp:2319
+msgid "Saving book..."
+msgstr "書籍を保存中..."
+
+#: src/ui/MainFrame.cpp:2320
+#, c-format
+msgid "Exporting 0/%s..."
+msgstr "エクスポート中 0/%s..."
+
+#: src/ui/MainFrame.cpp:2331
+msgid "Opening book..."
+msgstr "書籍を開いています..."
+
+#: src/ui/MainFrame.cpp:2342
+#, c-format
+msgid "Exporting %s/%s..."
+msgstr "エクスポート中 %s/%s..."
+
+#: src/ui/MainFrame.cpp:2359
+msgid "Opened:"
+msgstr "開きました:"
+
+#: src/ui/MainFrame.cpp:2363
+msgid "Could not launch the system application for this file."
+msgstr "このファイルの既定アプリケーションを起動できませんでした。"
+
+#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+msgid "Open failed"
+msgstr "開けませんでした"
+
+#: src/ui/MainFrame.cpp:2391
+#, c-format
+msgid "... and %s more"
+msgstr "... ほか %s 件"
+
+#: src/ui/MainFrame.cpp:2409
+msgid "Saved:"
+msgstr "保存済み:"
+
+#: src/ui/MainFrame.cpp:2410
+#, c-format
+msgid "Saved: %s"
+msgstr "保存済み: %s"
+
+#: src/ui/MainFrame.cpp:2415
+#, c-format
+msgid "Saved %s book"
+msgid_plural "Saved %s books"
+msgstr[0] "%s 冊を保存しました"
+
+#: src/ui/MainFrame.cpp:2417
+#, c-format
+msgid ""
+"Saved %s book to:\n"
+"%s"
+msgid_plural ""
+"Saved %s books to:\n"
+"%s"
+msgstr[0] ""
+"%s 冊を保存しました:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#, c-format
+msgid ""
+"Output folder:\n"
+"%s"
+msgstr ""
+"出力フォルダ:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#, c-format
+msgid "Saved (%s):"
+msgstr "保存済み (%s):"
+
+#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#, c-format
+msgid "Skipped (already exists, %s):"
+msgid_plural "Skipped (already exist, %s):"
+msgstr[0] "スキップ（既存、%s）:"
+
+#: src/ui/MainFrame.cpp:2451
+#, c-format
+msgid "Skipped %s existing file"
+msgid_plural "Skipped %s existing files"
+msgstr[0] "既存ファイル %s 件をスキップしました"
+
+#: src/ui/MainFrame.cpp:2458
+#, c-format
+msgid "Saved %s, skipped %s"
+msgstr "保存: %s、スキップ: %s"
+
+#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#, c-format
+msgid ""
+"Failed: %s\n"
+"First error: %s"
+msgstr ""
+"失敗: %s\n"
+"最初のエラー: %s"
+
+#: src/ui/MainFrame.cpp:2486
+msgid "Export failed"
+msgstr "エクスポート失敗"
+
+#: src/ui/MainFrame.cpp:2516
+#, c-format
+msgid "Saved %s, skipped %s, failed %s"
+msgstr "保存: %s、スキップ: %s、失敗: %s"
+
+#: src/ui/MainFrame.cpp:2602
+msgid "The language change takes effect after restart."
+msgstr "言語の変更は再起動後に反映されます。"
+
+#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
+#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:464
+msgid "Settings"
+msgstr "設定"
+
+#: src/ui/MainFrame.cpp:2715
+msgid "No output folder is configured yet."
+msgstr "出力フォルダがまだ設定されていません。"
+
+#: src/ui/MainFrame.cpp:2722
+msgid "The configured output folder does not exist."
+msgstr "設定された出力フォルダが存在しません。"
+
+#: src/ui/MainFrame.cpp:2871
+msgid "(Empty)"
+msgstr "（空）"
+
+#: src/ui/MainFrame.cpp:2885
+msgid "Clear recent"
+msgstr "履歴をクリア"
+
+#: src/ui/SettingsDialog.cpp:71
+msgid "Library (INPX):"
+msgstr "ライブラリ (INPX):"
+
+#: src/ui/SettingsDialog.cpp:78
+msgid "Select a file"
+msgstr "ファイルを選択"
+
+#: src/ui/SettingsDialog.cpp:87
+msgid "Clear"
+msgstr "クリア"
+
+#: src/ui/SettingsDialog.cpp:88
+msgid "Clear the configured library path"
+msgstr "設定済みのライブラリパスをクリア"
+
+#: src/ui/SettingsDialog.cpp:104
+msgid "Output folder:"
+msgstr "出力フォルダ:"
+
+#: src/ui/SettingsDialog.cpp:109
+msgid "Select a folder"
+msgstr "フォルダを選択"
+
+#: src/ui/SettingsDialog.cpp:120
+msgid "Export format:"
+msgstr "エクスポート形式:"
+
+#: src/ui/SettingsDialog.cpp:137
+msgid "Theme:"
+msgstr "テーマ:"
+
+#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+msgid "System default"
+msgstr "システム既定"
+
+#: src/ui/SettingsDialog.cpp:140
+msgid "Classic Light"
+msgstr "クラシックライト"
+
+#: src/ui/SettingsDialog.cpp:141
+msgid "Classic Dark"
+msgstr "クラシックダーク"
+
+#: src/ui/SettingsDialog.cpp:155
+msgid "Language:"
+msgstr "言語:"
+
+#: src/ui/SettingsDialog.cpp:185
+msgid "Double-click book:"
+msgstr "書籍のダブルクリック:"
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Open in reader"
+msgstr "リーダーで開く"
+
+#: src/ui/SettingsDialog.cpp:198
+msgid "File name template:"
+msgstr "ファイル名テンプレート:"
+
+#: src/ui/SettingsDialog.cpp:205
+msgid "Reset"
+msgstr "リセット"
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Restore the default file name template"
+msgstr "既定のファイル名テンプレートに戻す"
+
+#: src/ui/SettingsDialog.cpp:221
+msgid "Insert variable:"
+msgstr "変数を挿入:"
+
+#: src/ui/SettingsDialog.cpp:224
+msgid "Click or focus a variable to insert it at the cursor."
+msgstr "クリックまたはフォーカスしてカーソル位置に変数を挿入します。"
+
+#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+msgid "Preview:"
+msgstr "プレビュー:"
+
+#: src/ui/SettingsDialog.cpp:261
+msgid "OK"
+msgstr "OK"
+
+#: src/ui/SettingsDialog.cpp:262
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/ui/SettingsDialog.cpp:450
+msgid "The selected output folder does not exist."
+msgstr "選択された出力フォルダが存在しません。"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Active"
+msgstr "有効"
+
+#: src/ui/TactileControls.cpp:567
+msgid "All"
+msgstr "すべて"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Deleted"
+msgstr "削除済み"
+
+#: src/ui/TactileControls.cpp:856
+msgid "Search author, title, series..."
+msgstr "著者、タイトル、シリーズを検索..."
+
+#: src/ui/TactileControls.cpp:1197
+msgid "Clear search"
+msgstr "検索をクリア"
+
+#: src/ui/TactileControls.cpp:1201
+msgid "Search syntax and shortcuts (F1)"
+msgstr "検索構文とショートカット (F1)"
+
+#: src/ui/TactileControls.cpp:1293
+msgid "Open an INPX library (Ctrl+O)"
+msgstr "INPX ライブラリを開く (Ctrl+O)"
+
+#: src/ui/TactileControls.cpp:1295
+msgid "Save"
+msgstr "保存"
+
+#: src/ui/TactileControls.cpp:1296
+msgid "Save selected book (Ctrl+S)"
+msgstr "選択した書籍を保存 (Ctrl+S)"
+
+#: src/ui/TactileControls.cpp:1299
+msgid "Open output folder (Ctrl+Shift+O)"
+msgstr "出力フォルダを開く (Ctrl+Shift+O)"
+
+#: src/ui/TactileControls.cpp:1302
+msgid "Settings (Ctrl+,)"
+msgstr "設定 (Ctrl+,)"
+
+#: src/ui/TactileControls.cpp:1305
+msgid "Filter active or deleted books"
+msgstr "有効または削除済みの書籍を絞り込み"
+
+#: src/ui/TactileControls.cpp:1308
+msgid "Previous search (Alt+Left)"
+msgstr "前の検索 (Alt+Left)"
+
+#: src/ui/TactileControls.cpp:1312
+msgid "Next search (Alt+Right)"
+msgstr "次の検索 (Alt+Right)"
+
+#: src/ui/TactileControls.cpp:1426
+msgid "Dismiss"
+msgstr "閉じる"
+
+#: src/ui/TactileControls.cpp:1602
+#, c-format
+msgid "Format: %s"
+msgstr "形式: %s"
+
+#: src/ui/TactileControls.cpp:1745
+msgid "Click to change default export format"
+msgstr "クリックして既定のエクスポート形式を変更"
+
+#: src/ui/TactileControls.cpp:2053
+msgid "Series:"
+msgstr "シリーズ:"
+
+#: src/ui/TactileControls.cpp:2108
+msgctxt "book status"
+msgid "Deleted"
+msgstr "削除済み"
+
+#: src/books_export.cpp:45
+msgid "Original format"
+msgstr "オリジナル形式"
+
+#: src/books_export.cpp:46
+msgid "FB2.ZIP"
+msgstr "FB2.ZIP"
+
+#: src/books_export.cpp:47
+msgid "EPUB 2"
+msgstr "EPUB 2"
+
+#: src/books_export.cpp:48
+msgid "EPUB 3 (Recommended / Send to Kindle)"
+msgstr "EPUB 3（推奨 / Send to Kindle）"
+
+#: src/books_export.cpp:49
+msgid "KEPUB (Kobo EPUB 2)"
+msgstr "KEPUB (Kobo EPUB 2)"
+
+#: src/books_export.cpp:50
+msgid "KEPUB 3 (Kobo EPUB 3)"
+msgstr "KEPUB 3 (Kobo EPUB 3)"
+
+#: src/books_export.cpp:51
+msgid "TXT (UTF-8)"
+msgstr "TXT (UTF-8)"
+
+#: src/books_export.cpp:52
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/books_export.cpp:175
+#, c-format
+msgid "converting from .%s to %s is not supported"
+msgstr ".%s から %s への変換はサポートされていません"
+
+#. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+#: src/books_export.cpp:244
+msgid "First author: last, first, and middle name"
+msgstr "筆頭著者: 姓・名・ミドルネーム"
+
+#: src/books_export.cpp:245
+msgid "All authors separated by a comma"
+msgstr "カンマ区切りの全著者"
+
+#: src/books_export.cpp:246
+msgid "Book title"
+msgstr "書籍タイトル"
+
+#: src/books_export.cpp:247
+msgid "Series name"
+msgstr "シリーズ名"
+
+#: src/books_export.cpp:248
+msgid "Number in the series"
+msgstr "シリーズ番号"
+
+#: src/books_export.cpp:249
+msgid "Library book id (recommended for unique file names)"
+msgstr "ライブラリ書籍 ID（一意のファイル名に推奨）"
+
+#: src/books_export.cpp:250
+msgid "Publication year"
+msgstr "出版年"
+
+#: src/books_export.cpp:251
+msgid "Language code"
+msgstr "言語コード"
+
+#: src/books_export.cpp:252
+msgid "First genre code"
+msgstr "先頭ジャンルコード"
+
+#: src/books_export.cpp:655
+msgid "filename template is empty"
+msgstr "ファイル名テンプレートが空です"
+
+#: src/books_export.cpp:662
+msgid "filename template has an unexpected '}'"
+msgstr "ファイル名テンプレートに予期しない '}' があります"
+
+#: src/books_export.cpp:674
+msgid "filename template has an unclosed variable"
+msgstr "ファイル名テンプレートに閉じられていない変数があります"
+
+#: src/books_export.cpp:681
+#, c-format
+msgid "unknown filename variable: %s"
+msgstr "不明なファイル名変数: %s"
+
+#: src/books_export.cpp:767
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "出力ディレクトリが存在しません: 「%s」"
+
+#: src/books_export.cpp:780
+#, c-format
+msgid "source archive does not exist: \"%s\""
+msgstr "ソースアーカイブが存在しません: 「%s」"
+
+#: src/books_export.cpp:906
+msgid "the temporary file already exists"
+msgstr "一時ファイルが既に存在します"
+
+#: src/books_export.cpp:909
+#, c-format
+msgid "can not create file \"%s\": %s"
+msgstr "ファイル「%s」を作成できません: %s"
+
+#: src/books_export.cpp:920
+#, c-format
+msgid "can not write file: \"%s\""
+msgstr "ファイルを書き込めません: 「%s」"
+
+#: src/books_export.cpp:952
+#, c-format
+msgid ""
+"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgstr "ファイル「%s」を置き換えできません: 「%s」が既に存在するか確認できません"
+
+#: src/books_export.cpp:980
+#, c-format
+msgid ""
+"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
+"is kept as \"%s\""
+msgstr "ファイル「%s」を置き換えできません: %s; 以前のファイルの復元に失敗しました (%s)、「%s」として保持されています"
+
+#: src/books_export.cpp:998
+#, c-format
+msgid "can not replace file \"%s\": %s"
+msgstr "ファイル「%s」を置き換えできません: %s"
+
+#: src/inpx/book_source.hpp:14
+#, c-format
+msgid "book %u has no source archive"
+msgstr "書籍 %u にソースアーカイブがありません"
+
+#: src/inpx/book_source.hpp:22 src/inpx/book_source.hpp:30
+#, c-format
+msgid "book %u has an invalid source archive path"
+msgstr "書籍 %u のソースアーカイブパスが無効です"
+
+#: src/inpx/book_source.hpp:44
+#, c-format
+msgid "book %u has no file name"
+msgstr "書籍 %u にファイル名がありません"
+
+#: src/inpx/inpx_loader.hpp:97
+#, c-format
+msgid "can not stat archive \"%s\": %s"
+msgstr "アーカイブ「%s」の情報を取得できません: %s"
+
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#, c-format
+msgid "can not open archive \"%s\""
+msgstr "アーカイブ「%s」を開けません"
+
+#: src/inpx/inpx_loader.hpp:121
+#, c-format
+msgid "can not read archive \"%s\""
+msgstr "アーカイブ「%s」を読み込めません"
+
+#: src/inpx/inpx_loader.hpp:628
+msgid "All thread workers failed to load"
+msgstr "すべてのワーカースレッドで読み込みに失敗しました"
+
+#: src/inpx/inpx_loader.hpp:708 src/inpx/inpx_loader.hpp:716
+#, c-format
+msgid "Can not read the INPX archive: %s"
+msgstr "INPX アーカイブを読み込めません: %s"
+
+#: src/inpx/inpx_loader.hpp:721
+msgid "Unknown collection info"
+msgstr "不明なコレクション情報"
+
+#: src/inpx/inpx_loader.hpp:722
+msgid "Unknown version info"
+msgstr "不明なバージョン情報"
+
+#: src/inpx/inpx_loader.hpp:778
+msgid "Can not find inp files in inpx archive"
+msgstr "INPX アーカイブに .inp ファイルが見つかりません"
+
+#: src/inpx/inpx_loader.hpp:827
+msgid "No data for thread workers"
+msgstr "ワーカースレッド用のデータがありません"
+
+#: src/inpx/zip_reader.hpp:43
+#, c-format
+msgid "can not read archive \"%s\": %s"
+msgstr "アーカイブ「%s」を読み込めません: %s"
+
+#: src/inpx/zip_reader.hpp:61
+msgid "archive is empty"
+msgstr "アーカイブが空です"
+
+#: src/inpx/zip_reader.hpp:68
+#, c-format
+msgid "can not read archive from memory: %s"
+msgstr "メモリからアーカイブを読み込めません: %s"
+
+#: src/inpx/zip_reader.hpp:105
+msgid "archive is not open"
+msgstr "アーカイブが開いていません"
+
+#: src/inpx/zip_reader.hpp:113
+#, c-format
+msgid "member not found: \"%s\""
+msgstr "アーカイブ内にファイルが見つかりません: 「%s」"
+
+#: src/inpx/zip_reader.hpp:126
+#, c-format
+msgid "member is too large: \"%s\""
+msgstr "アーカイブ内のファイルが大きすぎます: 「%s」"

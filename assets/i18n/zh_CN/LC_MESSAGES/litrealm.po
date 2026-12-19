@@ -1,0 +1,1052 @@
+# Chinese (Simplified) translations for LitRealm.
+# Copyright (C) 2026 LitRealm contributors
+# This file is distributed under the same license as the LitRealm package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:55+0100\n"
+"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"Last-Translator: LitRealm Contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/books_cover.cpp:410
+msgid "cover image is empty"
+msgstr "封面图片为空"
+
+#: src/books_cover.cpp:415 src/books_cover.cpp:428
+msgid "cover image is too large"
+msgstr "封面图片过大"
+
+#: src/books_cover.cpp:423
+msgid "can not decode cover image"
+msgstr "无法解码封面图片"
+
+#: src/books_cover.cpp:462
+msgid "archive has no fb2 member"
+msgstr "归档中没有 FB2 文件"
+
+#: src/books_cover.cpp:469 src/books_cover.cpp:919
+msgid "FB2 is empty"
+msgstr "FB2 文件为空"
+
+#: src/ui/BookListCtrl.cpp:50
+msgid "Author"
+msgstr "作者"
+
+#: src/ui/BookListCtrl.cpp:51
+msgid "Title"
+msgstr "书名"
+
+#: src/ui/BookListCtrl.cpp:52
+msgid "Series"
+msgstr "系列"
+
+#: src/ui/BookListCtrl.cpp:53
+msgid "Year"
+msgstr "年份"
+
+#: src/ui/BookListCtrl.cpp:54
+msgid "Lang"
+msgstr "语言"
+
+#: src/ui/BookListCtrl.cpp:55
+msgid "Size"
+msgstr "大小"
+
+#: src/ui/CoverCanvas.cpp:70
+msgid "Cover preview"
+msgstr "封面预览"
+
+#: src/ui/CoverCanvas.cpp:407
+msgid "Click to view full cover"
+msgstr "点击查看完整封面"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+msgid "Unknown author"
+msgstr "未知作者"
+
+#. TRANSLATORS: %u is the file size; keep the unit short.
+#: src/ui/Format.cpp:151
+#, c-format
+msgid "%u B"
+msgstr "%u B"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:157
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:161
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#: src/ui/Format.cpp:219 src/ui/Format.cpp:235
+msgid "Original"
+msgstr "原始格式"
+
+#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+msgid "Open folder"
+msgstr "打开文件夹"
+
+#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+msgid "Close"
+msgstr "关闭"
+
+#: src/ui/MainFrame.cpp:189
+msgid "Search syntax and shortcuts"
+msgstr "搜索语法与快捷键"
+
+#: src/ui/MainFrame.cpp:205
+msgid "Search operators"
+msgstr "搜索运算符"
+
+#: src/ui/MainFrame.cpp:207
+msgid ""
+"Each plain word must contain at least 3 characters. Prefix any clause with "
+"'-' to exclude matches, and wrap multi-word values in quotes."
+msgstr "每个普通词必须至少包含 3 个字符。在任意条件前加 '-' 可排除匹配项，包含多个词的值请用引号括起。"
+
+#: src/ui/MainFrame.cpp:214
+msgid "Match author name (short initials allowed with full name)"
+msgstr "按作者姓名匹配（支持全名与缩写）"
+
+#: src/ui/MainFrame.cpp:215
+msgid "Match book title"
+msgstr "按书名匹配"
+
+#: src/ui/MainFrame.cpp:216
+msgid "Match series name"
+msgstr "按系列名匹配"
+
+#: src/ui/MainFrame.cpp:217
+msgid "Filter by genre code"
+msgstr "按分类代码筛选"
+
+#: src/ui/MainFrame.cpp:218
+msgid "Filter by language code"
+msgstr "按语言代码筛选"
+
+#: src/ui/MainFrame.cpp:219
+msgid "Filter by file extension"
+msgstr "按文件扩展名筛选"
+
+#: src/ui/MainFrame.cpp:220
+msgid "Publication year or range (2020.., ..2010, 2018)"
+msgstr "出版年份或范围 (2020.., ..2010, 2018)"
+
+#: src/ui/MainFrame.cpp:221
+msgid "Rating value or range (0..5)"
+msgstr "评分或范围 (0..5)"
+
+#: src/ui/MainFrame.cpp:222
+msgid "Exclude matching books"
+msgstr "排除匹配的书籍"
+
+#: src/ui/MainFrame.cpp:225
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+#: src/ui/MainFrame.cpp:227
+msgid "Focus search field"
+msgstr "聚焦搜索框"
+
+#: src/ui/MainFrame.cpp:228
+msgid "Clear search or return focus to book list"
+msgstr "清空搜索或将焦点返回书籍列表"
+
+#: src/ui/MainFrame.cpp:229
+msgid "Move from search field to book list"
+msgstr "从搜索框切换到书籍列表"
+
+#: src/ui/MainFrame.cpp:230
+msgid "Navigate search history"
+msgstr "浏览搜索历史"
+
+#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+msgid "Open INPX library"
+msgstr "打开 INPX 书库"
+
+#: src/ui/MainFrame.cpp:232
+msgid "Save selected book(s)"
+msgstr "保存所选书籍"
+
+#: src/ui/MainFrame.cpp:233
+msgid "Open selected book in system reader"
+msgstr "使用系统阅读器打开所选书籍"
+
+#: src/ui/MainFrame.cpp:234
+msgid "Open configured output folder"
+msgstr "打开已配置的输出文件夹"
+
+#: src/ui/MainFrame.cpp:235
+msgid "Open Settings"
+msgstr "打开设置"
+
+#: src/ui/MainFrame.cpp:236
+msgid "Show this help"
+msgstr "显示此帮助"
+
+#: src/ui/MainFrame.cpp:259
+msgid "About LitRealm"
+msgstr "关于 LitRealm"
+
+#: src/ui/MainFrame.cpp:294
+msgid "A fast desktop browser and converter for local INPX book libraries."
+msgstr "一款快速的本地 INPX 书库桌面浏览与转换工具。"
+
+#: src/ui/MainFrame.cpp:299
+msgid ""
+"Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
+"TXT, Markdown."
+msgstr "内置导出格式：原始格式、FB2.ZIP、EPUB 2、EPUB 3、KEPUB、KEPUB 3、TXT、Markdown。"
+
+#: src/ui/MainFrame.cpp:307
+msgid "License: MIT"
+msgstr "许可证：MIT"
+
+#: src/ui/MainFrame.cpp:590
+msgid "Open..."
+msgstr "打开..."
+
+#: src/ui/MainFrame.cpp:593
+msgid "Recent libraries"
+msgstr "最近打开的书库"
+
+#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
+#: src/ui/MainFrame.cpp:2373
+msgid "Open book"
+msgstr "打开书籍"
+
+#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
+#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
+#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+msgid "Save book"
+msgstr "保存书籍"
+
+#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+msgid "Save as..."
+msgstr "另存为..."
+
+#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+msgid "Open output folder"
+msgstr "打开输出文件夹"
+
+#: src/ui/MainFrame.cpp:611
+msgid "Settings..."
+msgstr "设置..."
+
+#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+msgid "Exit"
+msgstr "退出"
+
+#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+msgid "File"
+msgstr "文件"
+
+#: src/ui/MainFrame.cpp:622
+msgid "Active only"
+msgstr "仅正常"
+
+#: src/ui/MainFrame.cpp:623
+msgid "All books"
+msgstr "全部书籍"
+
+#: src/ui/MainFrame.cpp:624
+msgid "Deleted only"
+msgstr "仅已删除"
+
+#: src/ui/MainFrame.cpp:626
+msgid "Search back"
+msgstr "上一条搜索"
+
+#: src/ui/MainFrame.cpp:627
+msgid "Search forward"
+msgstr "下一条搜索"
+
+#: src/ui/MainFrame.cpp:629
+msgid "Reset column widths"
+msgstr "重置列宽"
+
+#: src/ui/MainFrame.cpp:630
+msgid "View"
+msgstr "视图"
+
+#: src/ui/MainFrame.cpp:634
+msgid "Search syntax and shortcuts..."
+msgstr "搜索语法与快捷键..."
+
+#: src/ui/MainFrame.cpp:636
+msgid "About LitRealm..."
+msgstr "关于 LitRealm..."
+
+#: src/ui/MainFrame.cpp:637
+msgid "Help"
+msgstr "帮助"
+
+#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+msgid "Open"
+msgstr "打开"
+
+#: src/ui/MainFrame.cpp:695
+msgid "Open book in system reader (Ctrl+Enter)"
+msgstr "在系统阅读器中打开书籍 (Ctrl+Enter)"
+
+#: src/ui/MainFrame.cpp:697
+msgid "Save in default format, or click the arrow to choose another format"
+msgstr "按默认格式保存，或点击箭头选择其他格式"
+
+#: src/ui/MainFrame.cpp:822
+msgid "Open a library to start"
+msgstr "打开书库以开始"
+
+#: src/ui/MainFrame.cpp:824
+msgid "No library loaded"
+msgstr "未加载书库"
+
+#: src/ui/MainFrame.cpp:826
+msgid "LitRealm"
+msgstr "LitRealm"
+
+#: src/ui/MainFrame.cpp:827
+msgid "Open an INPX library to browse, search, and convert books."
+msgstr "打开 INPX 书库以浏览、搜索和转换书籍。"
+
+#. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+#. descriptions before each '|'.
+#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
+msgstr "INPX 文件 (*.inpx)|*.inpx|所有文件 (*.*)|*.*"
+
+#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+msgid "The selected INPX file does not exist."
+msgstr "所选 INPX 文件不存在。"
+
+#: src/ui/MainFrame.cpp:868
+msgid "Open library"
+msgstr "打开书库"
+
+#: src/ui/MainFrame.cpp:885
+msgid "Loading library..."
+msgstr "正在加载书库..."
+
+#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+msgid "Library loaded"
+msgstr "书库已加载"
+
+#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+msgid "Library load failed"
+msgstr "书库加载失败"
+
+#: src/ui/MainFrame.cpp:1094
+#, c-format
+msgid "Selected: %s"
+msgstr "已选择：%s"
+
+#: src/ui/MainFrame.cpp:1113
+msgid "Library"
+msgstr "书库"
+
+#: src/ui/MainFrame.cpp:1128
+#, c-format
+msgid "%s item skipped"
+msgid_plural "%s items skipped"
+msgstr[0] "已跳过 %s 项"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Preparing catalog..."
+msgstr "正在准备目录..."
+
+#: src/ui/MainFrame.cpp:1153
+#, c-format
+msgid "Loading %s/%s, %s book"
+msgid_plural "Loading %s/%s, %s books"
+msgstr[0] "正在加载 %s/%s，共 %s 本书"
+
+#: src/ui/MainFrame.cpp:1313
+msgid "Type at least 3 characters in each word"
+msgstr "每个词请至少输入 3 个字符"
+
+#: src/ui/MainFrame.cpp:1315
+msgid "Type at least 3 characters in each word to search."
+msgstr "请为每个词输入至少 3 个字符以进行搜索。"
+
+#: src/ui/MainFrame.cpp:1350
+msgid "Searching..."
+msgstr "正在搜索..."
+
+#: src/ui/MainFrame.cpp:1385
+#, c-format
+msgid "Sorted in %.0f ms"
+msgstr "排序耗时 %.0f ms"
+
+#: src/ui/MainFrame.cpp:1393
+msgid "Search failed"
+msgstr "搜索失败"
+
+#: src/ui/MainFrame.cpp:1406
+msgid "No books found"
+msgstr "未找到书籍"
+
+#: src/ui/MainFrame.cpp:1407
+msgid "No books match the query."
+msgstr "没有符合查询条件的书籍。"
+
+#: src/ui/MainFrame.cpp:1411
+#, c-format
+msgid "Found %s book"
+msgid_plural "Found %s books"
+msgstr[0] "找到 %s 本书"
+
+#: src/ui/MainFrame.cpp:1415
+#, c-format
+msgid "Search finished in %.0f ms"
+msgstr "搜索完成，耗时 %.0f ms"
+
+#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+msgid "Sorting..."
+msgstr "正在排序..."
+
+#: src/ui/MainFrame.cpp:1459
+#, c-format
+msgid "Shown %s of %s"
+msgstr "已显示 %s / %s"
+
+#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
+#: src/ui/MainFrame.cpp:1463
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (已隐藏 %s 本已删除书籍)"
+
+#: src/ui/MainFrame.cpp:1557
+msgid "Select a book to see its details."
+msgstr "选择一本书籍以查看详情。"
+
+#: src/ui/MainFrame.cpp:1584
+msgid "Keywords"
+msgstr "关键词"
+
+#: src/ui/MainFrame.cpp:1629
+msgid "Authors"
+msgstr "作者"
+
+#: src/ui/MainFrame.cpp:1641
+msgid "Genres"
+msgstr "分类"
+
+#: src/ui/MainFrame.cpp:1644
+msgid "Date"
+msgstr "日期"
+
+#: src/ui/MainFrame.cpp:1661
+msgid "Archive"
+msgstr "归档"
+
+#: src/ui/MainFrame.cpp:1664
+msgid "LibID"
+msgstr "LibID"
+
+#: src/ui/MainFrame.cpp:1673
+msgid "Collection"
+msgstr "书库集合"
+
+#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+msgid "Annotation"
+msgstr "简介"
+
+#: src/ui/MainFrame.cpp:1798
+#, c-format
+msgid "Save %s book"
+msgid_plural "Save %s books"
+msgstr[0] "保存 %s 本书"
+
+#: src/ui/MainFrame.cpp:1828
+#, c-format
+msgid "Save %s book (%s)"
+msgid_plural "Save %s books (%s)"
+msgstr[0] "保存 %s 本书 (%s)"
+
+#: src/ui/MainFrame.cpp:1834
+#, c-format
+msgid "Save as %s"
+msgstr "另存为 %s"
+
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Save %s book..."
+msgid_plural "Save %s books..."
+msgstr[0] "保存 %s 本书..."
+
+#: src/ui/MainFrame.cpp:2014
+#, c-format
+msgid "Save %s book as..."
+msgid_plural "Save %s books as..."
+msgstr[0] "将 %s 本书另存为..."
+
+#: src/ui/MainFrame.cpp:2018
+msgid "Save entire series"
+msgstr "保存整个系列"
+
+#: src/ui/MainFrame.cpp:2022
+msgid "Show all books by author"
+msgstr "显示该作者的全部书籍"
+
+#: src/ui/MainFrame.cpp:2024
+msgid "Show series"
+msgstr "显示该系列"
+
+#: src/ui/MainFrame.cpp:2028
+msgid "Copy title and author"
+msgstr "复制书名和作者"
+
+#: src/ui/MainFrame.cpp:2029
+msgid "Copy LibID"
+msgstr "复制 LibID"
+
+#: src/ui/MainFrame.cpp:2243
+msgid "Select output folder"
+msgstr "选择输出文件夹"
+
+#: src/ui/MainFrame.cpp:2292
+#, c-format
+msgid "Export %s book to the output folder?"
+msgid_plural "Export %s books to the output folder?"
+msgstr[0] "将 %s 本书导出到输出文件夹？"
+
+#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
+#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2512
+msgid "Save books"
+msgstr "保存书籍"
+
+#: src/ui/MainFrame.cpp:2319
+msgid "Saving book..."
+msgstr "正在保存书籍..."
+
+#: src/ui/MainFrame.cpp:2320
+#, c-format
+msgid "Exporting 0/%s..."
+msgstr "正在导出 0/%s..."
+
+#: src/ui/MainFrame.cpp:2331
+msgid "Opening book..."
+msgstr "正在打开书籍..."
+
+#: src/ui/MainFrame.cpp:2342
+#, c-format
+msgid "Exporting %s/%s..."
+msgstr "正在导出 %s/%s..."
+
+#: src/ui/MainFrame.cpp:2359
+msgid "Opened:"
+msgstr "已打开："
+
+#: src/ui/MainFrame.cpp:2363
+msgid "Could not launch the system application for this file."
+msgstr "无法为此文件启动系统应用程序。"
+
+#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+msgid "Open failed"
+msgstr "打开失败"
+
+#: src/ui/MainFrame.cpp:2391
+#, c-format
+msgid "... and %s more"
+msgstr "... 还有 %s 项"
+
+#: src/ui/MainFrame.cpp:2409
+msgid "Saved:"
+msgstr "已保存："
+
+#: src/ui/MainFrame.cpp:2410
+#, c-format
+msgid "Saved: %s"
+msgstr "已保存：%s"
+
+#: src/ui/MainFrame.cpp:2415
+#, c-format
+msgid "Saved %s book"
+msgid_plural "Saved %s books"
+msgstr[0] "已保存 %s 本书"
+
+#: src/ui/MainFrame.cpp:2417
+#, c-format
+msgid ""
+"Saved %s book to:\n"
+"%s"
+msgid_plural ""
+"Saved %s books to:\n"
+"%s"
+msgstr[0] ""
+"已将 %s 本书保存至：\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#, c-format
+msgid ""
+"Output folder:\n"
+"%s"
+msgstr ""
+"输出文件夹：\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#, c-format
+msgid "Saved (%s):"
+msgstr "已保存 (%s)："
+
+#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#, c-format
+msgid "Skipped (already exists, %s):"
+msgid_plural "Skipped (already exist, %s):"
+msgstr[0] "已跳过（已存在，%s）："
+
+#: src/ui/MainFrame.cpp:2451
+#, c-format
+msgid "Skipped %s existing file"
+msgid_plural "Skipped %s existing files"
+msgstr[0] "已跳过 %s 个已存在的文件"
+
+#: src/ui/MainFrame.cpp:2458
+#, c-format
+msgid "Saved %s, skipped %s"
+msgstr "已保存 %s，已跳过 %s"
+
+#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#, c-format
+msgid ""
+"Failed: %s\n"
+"First error: %s"
+msgstr ""
+"失败：%s\n"
+"首个错误：%s"
+
+#: src/ui/MainFrame.cpp:2486
+msgid "Export failed"
+msgstr "导出失败"
+
+#: src/ui/MainFrame.cpp:2516
+#, c-format
+msgid "Saved %s, skipped %s, failed %s"
+msgstr "已保存 %s，已跳过 %s，失败 %s"
+
+#: src/ui/MainFrame.cpp:2602
+msgid "The language change takes effect after restart."
+msgstr "语言更改将在重启后生效。"
+
+#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
+#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:464
+msgid "Settings"
+msgstr "设置"
+
+#: src/ui/MainFrame.cpp:2715
+msgid "No output folder is configured yet."
+msgstr "尚未配置输出文件夹。"
+
+#: src/ui/MainFrame.cpp:2722
+msgid "The configured output folder does not exist."
+msgstr "已配置的输出文件夹不存在。"
+
+#: src/ui/MainFrame.cpp:2871
+msgid "(Empty)"
+msgstr "（空）"
+
+#: src/ui/MainFrame.cpp:2885
+msgid "Clear recent"
+msgstr "清空最近列表"
+
+#: src/ui/SettingsDialog.cpp:71
+msgid "Library (INPX):"
+msgstr "书库 (INPX)："
+
+#: src/ui/SettingsDialog.cpp:78
+msgid "Select a file"
+msgstr "选择文件"
+
+#: src/ui/SettingsDialog.cpp:87
+msgid "Clear"
+msgstr "清除"
+
+#: src/ui/SettingsDialog.cpp:88
+msgid "Clear the configured library path"
+msgstr "清除已配置的书库路径"
+
+#: src/ui/SettingsDialog.cpp:104
+msgid "Output folder:"
+msgstr "输出文件夹："
+
+#: src/ui/SettingsDialog.cpp:109
+msgid "Select a folder"
+msgstr "选择文件夹"
+
+#: src/ui/SettingsDialog.cpp:120
+msgid "Export format:"
+msgstr "导出格式："
+
+#: src/ui/SettingsDialog.cpp:137
+msgid "Theme:"
+msgstr "主题："
+
+#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+msgid "System default"
+msgstr "跟随系统"
+
+#: src/ui/SettingsDialog.cpp:140
+msgid "Classic Light"
+msgstr "经典浅色"
+
+#: src/ui/SettingsDialog.cpp:141
+msgid "Classic Dark"
+msgstr "经典深色"
+
+#: src/ui/SettingsDialog.cpp:155
+msgid "Language:"
+msgstr "语言："
+
+#: src/ui/SettingsDialog.cpp:185
+msgid "Double-click book:"
+msgstr "双击书籍："
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Open in reader"
+msgstr "在阅读器中打开"
+
+#: src/ui/SettingsDialog.cpp:198
+msgid "File name template:"
+msgstr "文件名模板："
+
+#: src/ui/SettingsDialog.cpp:205
+msgid "Reset"
+msgstr "重置"
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Restore the default file name template"
+msgstr "恢复默认文件名模板"
+
+#: src/ui/SettingsDialog.cpp:221
+msgid "Insert variable:"
+msgstr "插入变量："
+
+#: src/ui/SettingsDialog.cpp:224
+msgid "Click or focus a variable to insert it at the cursor."
+msgstr "点击或聚焦变量以将其插入光标处。"
+
+#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+msgid "Preview:"
+msgstr "预览："
+
+#: src/ui/SettingsDialog.cpp:261
+msgid "OK"
+msgstr "确定"
+
+#: src/ui/SettingsDialog.cpp:262
+msgid "Cancel"
+msgstr "取消"
+
+#: src/ui/SettingsDialog.cpp:450
+msgid "The selected output folder does not exist."
+msgstr "所选输出文件夹不存在。"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Active"
+msgstr "正常"
+
+#: src/ui/TactileControls.cpp:567
+msgid "All"
+msgstr "全部"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Deleted"
+msgstr "已删除"
+
+#: src/ui/TactileControls.cpp:856
+msgid "Search author, title, series..."
+msgstr "搜索作者、书名、系列..."
+
+#: src/ui/TactileControls.cpp:1197
+msgid "Clear search"
+msgstr "清空搜索"
+
+#: src/ui/TactileControls.cpp:1201
+msgid "Search syntax and shortcuts (F1)"
+msgstr "搜索语法与快捷键 (F1)"
+
+#: src/ui/TactileControls.cpp:1293
+msgid "Open an INPX library (Ctrl+O)"
+msgstr "打开 INPX 书库 (Ctrl+O)"
+
+#: src/ui/TactileControls.cpp:1295
+msgid "Save"
+msgstr "保存"
+
+#: src/ui/TactileControls.cpp:1296
+msgid "Save selected book (Ctrl+S)"
+msgstr "保存所选书籍 (Ctrl+S)"
+
+#: src/ui/TactileControls.cpp:1299
+msgid "Open output folder (Ctrl+Shift+O)"
+msgstr "打开输出文件夹 (Ctrl+Shift+O)"
+
+#: src/ui/TactileControls.cpp:1302
+msgid "Settings (Ctrl+,)"
+msgstr "设置 (Ctrl+,)"
+
+#: src/ui/TactileControls.cpp:1305
+msgid "Filter active or deleted books"
+msgstr "筛选正常或已删除书籍"
+
+#: src/ui/TactileControls.cpp:1308
+msgid "Previous search (Alt+Left)"
+msgstr "上一条搜索 (Alt+Left)"
+
+#: src/ui/TactileControls.cpp:1312
+msgid "Next search (Alt+Right)"
+msgstr "下一条搜索 (Alt+Right)"
+
+#: src/ui/TactileControls.cpp:1426
+msgid "Dismiss"
+msgstr "关闭"
+
+#: src/ui/TactileControls.cpp:1602
+#, c-format
+msgid "Format: %s"
+msgstr "格式：%s"
+
+#: src/ui/TactileControls.cpp:1745
+msgid "Click to change default export format"
+msgstr "点击更改默认导出格式"
+
+#: src/ui/TactileControls.cpp:2053
+msgid "Series:"
+msgstr "系列："
+
+#: src/ui/TactileControls.cpp:2108
+msgctxt "book status"
+msgid "Deleted"
+msgstr "已删除"
+
+#: src/books_export.cpp:45
+msgid "Original format"
+msgstr "原始格式"
+
+#: src/books_export.cpp:46
+msgid "FB2.ZIP"
+msgstr "FB2.ZIP"
+
+#: src/books_export.cpp:47
+msgid "EPUB 2"
+msgstr "EPUB 2"
+
+#: src/books_export.cpp:48
+msgid "EPUB 3 (Recommended / Send to Kindle)"
+msgstr "EPUB 3（推荐 / Send to Kindle）"
+
+#: src/books_export.cpp:49
+msgid "KEPUB (Kobo EPUB 2)"
+msgstr "KEPUB (Kobo EPUB 2)"
+
+#: src/books_export.cpp:50
+msgid "KEPUB 3 (Kobo EPUB 3)"
+msgstr "KEPUB 3 (Kobo EPUB 3)"
+
+#: src/books_export.cpp:51
+msgid "TXT (UTF-8)"
+msgstr "TXT (UTF-8)"
+
+#: src/books_export.cpp:52
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/books_export.cpp:175
+#, c-format
+msgid "converting from .%s to %s is not supported"
+msgstr "不支持从 .%s 转换为 %s"
+
+#. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+#: src/books_export.cpp:244
+msgid "First author: last, first, and middle name"
+msgstr "第一作者：姓、名及中间名"
+
+#: src/books_export.cpp:245
+msgid "All authors separated by a comma"
+msgstr "所有作者（逗号分隔）"
+
+#: src/books_export.cpp:246
+msgid "Book title"
+msgstr "书名"
+
+#: src/books_export.cpp:247
+msgid "Series name"
+msgstr "系列名"
+
+#: src/books_export.cpp:248
+msgid "Number in the series"
+msgstr "系列编号"
+
+#: src/books_export.cpp:249
+msgid "Library book id (recommended for unique file names)"
+msgstr "书库图书 ID（推荐用于保证文件名唯一）"
+
+#: src/books_export.cpp:250
+msgid "Publication year"
+msgstr "出版年份"
+
+#: src/books_export.cpp:251
+msgid "Language code"
+msgstr "语言代码"
+
+#: src/books_export.cpp:252
+msgid "First genre code"
+msgstr "首个分类代码"
+
+#: src/books_export.cpp:655
+msgid "filename template is empty"
+msgstr "文件名模板为空"
+
+#: src/books_export.cpp:662
+msgid "filename template has an unexpected '}'"
+msgstr "文件名模板包含意外的 '}'"
+
+#: src/books_export.cpp:674
+msgid "filename template has an unclosed variable"
+msgstr "文件名模板包含未闭合的变量"
+
+#: src/books_export.cpp:681
+#, c-format
+msgid "unknown filename variable: %s"
+msgstr "未知的文件名变量：%s"
+
+#: src/books_export.cpp:767
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "输出目录不存在：“%s”"
+
+#: src/books_export.cpp:780
+#, c-format
+msgid "source archive does not exist: \"%s\""
+msgstr "源归档不存在：“%s”"
+
+#: src/books_export.cpp:906
+msgid "the temporary file already exists"
+msgstr "临时文件已存在"
+
+#: src/books_export.cpp:909
+#, c-format
+msgid "can not create file \"%s\": %s"
+msgstr "无法创建文件“%s”：%s"
+
+#: src/books_export.cpp:920
+#, c-format
+msgid "can not write file: \"%s\""
+msgstr "无法写入文件：“%s”"
+
+#: src/books_export.cpp:952
+#, c-format
+msgid ""
+"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgstr "无法替换文件“%s”：“%s”已存在或无法检查"
+
+#: src/books_export.cpp:980
+#, c-format
+msgid ""
+"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
+"is kept as \"%s\""
+msgstr "无法替换文件“%s”：%s；恢复原文件失败（%s），已保留为“%s”"
+
+#: src/books_export.cpp:998
+#, c-format
+msgid "can not replace file \"%s\": %s"
+msgstr "无法替换文件“%s”：%s"
+
+#: src/inpx/book_source.hpp:14
+#, c-format
+msgid "book %u has no source archive"
+msgstr "书籍 %u 没有源归档"
+
+#: src/inpx/book_source.hpp:22 src/inpx/book_source.hpp:30
+#, c-format
+msgid "book %u has an invalid source archive path"
+msgstr "书籍 %u 的源归档路径无效"
+
+#: src/inpx/book_source.hpp:44
+#, c-format
+msgid "book %u has no file name"
+msgstr "书籍 %u 没有文件名"
+
+#: src/inpx/inpx_loader.hpp:97
+#, c-format
+msgid "can not stat archive \"%s\": %s"
+msgstr "无法获取归档“%s”的信息：%s"
+
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#, c-format
+msgid "can not open archive \"%s\""
+msgstr "无法打开归档“%s”"
+
+#: src/inpx/inpx_loader.hpp:121
+#, c-format
+msgid "can not read archive \"%s\""
+msgstr "无法读取归档“%s”"
+
+#: src/inpx/inpx_loader.hpp:628
+msgid "All thread workers failed to load"
+msgstr "所有工作线程加载失败"
+
+#: src/inpx/inpx_loader.hpp:708 src/inpx/inpx_loader.hpp:716
+#, c-format
+msgid "Can not read the INPX archive: %s"
+msgstr "无法读取 INPX 归档：%s"
+
+#: src/inpx/inpx_loader.hpp:721
+msgid "Unknown collection info"
+msgstr "未知集合信息"
+
+#: src/inpx/inpx_loader.hpp:722
+msgid "Unknown version info"
+msgstr "未知版本信息"
+
+#: src/inpx/inpx_loader.hpp:778
+msgid "Can not find inp files in inpx archive"
+msgstr "INPX 归档中未找到 .inp 文件"
+
+#: src/inpx/inpx_loader.hpp:827
+msgid "No data for thread workers"
+msgstr "没有可供工作线程处理的数据"
+
+#: src/inpx/zip_reader.hpp:43
+#, c-format
+msgid "can not read archive \"%s\": %s"
+msgstr "无法读取归档“%s”：%s"
+
+#: src/inpx/zip_reader.hpp:61
+msgid "archive is empty"
+msgstr "归档为空"
+
+#: src/inpx/zip_reader.hpp:68
+#, c-format
+msgid "can not read archive from memory: %s"
+msgstr "无法从内存读取归档：%s"
+
+#: src/inpx/zip_reader.hpp:105
+msgid "archive is not open"
+msgstr "归档未打开"
+
+#: src/inpx/zip_reader.hpp:113
+#, c-format
+msgid "member not found: \"%s\""
+msgstr "未在归档中找到文件：“%s”"
+
+#: src/inpx/zip_reader.hpp:126
+#, c-format
+msgid "member is too large: \"%s\""
+msgstr "归档中的文件过大：“%s”"

@@ -1,0 +1,1066 @@
+# Spanish translations for LitRealm.
+# Copyright (C) 2026 LitRealm contributors
+# This file is distributed under the same license as the LitRealm package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: LitRealm 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:55+0100\n"
+"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"Last-Translator: LitRealm Contributors\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/books_cover.cpp:410
+msgid "cover image is empty"
+msgstr "la imagen de portada está vacía"
+
+#: src/books_cover.cpp:415 src/books_cover.cpp:428
+msgid "cover image is too large"
+msgstr "la imagen de portada es demasiado grande"
+
+#: src/books_cover.cpp:423
+msgid "can not decode cover image"
+msgstr "no se puede decodificar la imagen de portada"
+
+#: src/books_cover.cpp:462
+msgid "archive has no fb2 member"
+msgstr "el archivo comprimido no contiene ningún archivo FB2"
+
+#: src/books_cover.cpp:469 src/books_cover.cpp:919
+msgid "FB2 is empty"
+msgstr "el archivo FB2 está vacío"
+
+#: src/ui/BookListCtrl.cpp:50
+msgid "Author"
+msgstr "Autor"
+
+#: src/ui/BookListCtrl.cpp:51
+msgid "Title"
+msgstr "Título"
+
+#: src/ui/BookListCtrl.cpp:52
+msgid "Series"
+msgstr "Serie"
+
+#: src/ui/BookListCtrl.cpp:53
+msgid "Year"
+msgstr "Año"
+
+#: src/ui/BookListCtrl.cpp:54
+msgid "Lang"
+msgstr "Idioma"
+
+#: src/ui/BookListCtrl.cpp:55
+msgid "Size"
+msgstr "Tamaño"
+
+#: src/ui/CoverCanvas.cpp:70
+msgid "Cover preview"
+msgstr "Vista previa de la portada"
+
+#: src/ui/CoverCanvas.cpp:407
+msgid "Click to view full cover"
+msgstr "Haga clic para ver la portada completa"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+msgid "Unknown author"
+msgstr "Autor desconocido"
+
+#. TRANSLATORS: %u is the file size; keep the unit short.
+#: src/ui/Format.cpp:151
+#, c-format
+msgid "%u B"
+msgstr "%u B"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:157
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#. TRANSLATORS: %.1f is the file size; keep the unit short.
+#: src/ui/Format.cpp:161
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#: src/ui/Format.cpp:219 src/ui/Format.cpp:235
+msgid "Original"
+msgstr "Original"
+
+#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/ui/MainFrame.cpp:189
+msgid "Search syntax and shortcuts"
+msgstr "Sintaxis de búsqueda y atajos"
+
+#: src/ui/MainFrame.cpp:205
+msgid "Search operators"
+msgstr "Operadores de búsqueda"
+
+#: src/ui/MainFrame.cpp:207
+msgid ""
+"Each plain word must contain at least 3 characters. Prefix any clause with "
+"'-' to exclude matches, and wrap multi-word values in quotes."
+msgstr "Cada palabra normal debe tener al menos 3 caracteres. Anteponga '-' a cualquier término para excluir coincidencias y encierre valores de varias palabras entre comillas."
+
+#: src/ui/MainFrame.cpp:214
+msgid "Match author name (short initials allowed with full name)"
+msgstr "Buscar por autor (se permiten iniciales cortas con el nombre completo)"
+
+#: src/ui/MainFrame.cpp:215
+msgid "Match book title"
+msgstr "Buscar por título del libro"
+
+#: src/ui/MainFrame.cpp:216
+msgid "Match series name"
+msgstr "Buscar por nombre de serie"
+
+#: src/ui/MainFrame.cpp:217
+msgid "Filter by genre code"
+msgstr "Filtrar por código de género"
+
+#: src/ui/MainFrame.cpp:218
+msgid "Filter by language code"
+msgstr "Filtrar por código de idioma"
+
+#: src/ui/MainFrame.cpp:219
+msgid "Filter by file extension"
+msgstr "Filtrar por extensión de archivo"
+
+#: src/ui/MainFrame.cpp:220
+msgid "Publication year or range (2020.., ..2010, 2018)"
+msgstr "Año de publicación o rango (2020.., ..2010, 2018)"
+
+#: src/ui/MainFrame.cpp:221
+msgid "Rating value or range (0..5)"
+msgstr "Valoración o rango (0..5)"
+
+#: src/ui/MainFrame.cpp:222
+msgid "Exclude matching books"
+msgstr "Excluir libros coincidentes"
+
+#: src/ui/MainFrame.cpp:225
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+#: src/ui/MainFrame.cpp:227
+msgid "Focus search field"
+msgstr "Enfocar campo de búsqueda"
+
+#: src/ui/MainFrame.cpp:228
+msgid "Clear search or return focus to book list"
+msgstr "Limpiar búsqueda o devolver el foco a la lista de libros"
+
+#: src/ui/MainFrame.cpp:229
+msgid "Move from search field to book list"
+msgstr "Pasar del campo de búsqueda a la lista de libros"
+
+#: src/ui/MainFrame.cpp:230
+msgid "Navigate search history"
+msgstr "Navegar por el historial de búsqueda"
+
+#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+msgid "Open INPX library"
+msgstr "Abrir biblioteca INPX"
+
+#: src/ui/MainFrame.cpp:232
+msgid "Save selected book(s)"
+msgstr "Guardar libro(s) seleccionado(s)"
+
+#: src/ui/MainFrame.cpp:233
+msgid "Open selected book in system reader"
+msgstr "Abrir libro seleccionado en el lector del sistema"
+
+#: src/ui/MainFrame.cpp:234
+msgid "Open configured output folder"
+msgstr "Abrir la carpeta de salida configurada"
+
+#: src/ui/MainFrame.cpp:235
+msgid "Open Settings"
+msgstr "Abrir Configuración"
+
+#: src/ui/MainFrame.cpp:236
+msgid "Show this help"
+msgstr "Mostrar esta ayuda"
+
+#: src/ui/MainFrame.cpp:259
+msgid "About LitRealm"
+msgstr "Acerca de LitRealm"
+
+#: src/ui/MainFrame.cpp:294
+msgid "A fast desktop browser and converter for local INPX book libraries."
+msgstr "Un navegador y conversor de escritorio rápido para bibliotecas locales de libros INPX."
+
+#: src/ui/MainFrame.cpp:299
+msgid ""
+"Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
+"TXT, Markdown."
+msgstr "Formatos de exportación nativos: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, TXT, Markdown."
+
+#: src/ui/MainFrame.cpp:307
+msgid "License: MIT"
+msgstr "Licencia: MIT"
+
+#: src/ui/MainFrame.cpp:590
+msgid "Open..."
+msgstr "Abrir..."
+
+#: src/ui/MainFrame.cpp:593
+msgid "Recent libraries"
+msgstr "Bibliotecas recientes"
+
+#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
+#: src/ui/MainFrame.cpp:2373
+msgid "Open book"
+msgstr "Abrir libro"
+
+#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
+#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
+#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+msgid "Save book"
+msgstr "Guardar libro"
+
+#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+msgid "Save as..."
+msgstr "Guardar como..."
+
+#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+msgid "Open output folder"
+msgstr "Abrir carpeta de salida"
+
+#: src/ui/MainFrame.cpp:611
+msgid "Settings..."
+msgstr "Configuración..."
+
+#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+msgid "Exit"
+msgstr "Salir"
+
+#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+msgid "File"
+msgstr "Archivo"
+
+#: src/ui/MainFrame.cpp:622
+msgid "Active only"
+msgstr "Solo activos"
+
+#: src/ui/MainFrame.cpp:623
+msgid "All books"
+msgstr "Todos los libros"
+
+#: src/ui/MainFrame.cpp:624
+msgid "Deleted only"
+msgstr "Solo eliminados"
+
+#: src/ui/MainFrame.cpp:626
+msgid "Search back"
+msgstr "Búsqueda anterior"
+
+#: src/ui/MainFrame.cpp:627
+msgid "Search forward"
+msgstr "Búsqueda siguiente"
+
+#: src/ui/MainFrame.cpp:629
+msgid "Reset column widths"
+msgstr "Restablecer ancho de columnas"
+
+#: src/ui/MainFrame.cpp:630
+msgid "View"
+msgstr "Ver"
+
+#: src/ui/MainFrame.cpp:634
+msgid "Search syntax and shortcuts..."
+msgstr "Sintaxis de búsqueda y atajos..."
+
+#: src/ui/MainFrame.cpp:636
+msgid "About LitRealm..."
+msgstr "Acerca de LitRealm..."
+
+#: src/ui/MainFrame.cpp:637
+msgid "Help"
+msgstr "Ayuda"
+
+#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+msgid "Open"
+msgstr "Abrir"
+
+#: src/ui/MainFrame.cpp:695
+msgid "Open book in system reader (Ctrl+Enter)"
+msgstr "Abrir libro en el lector del sistema (Ctrl+Enter)"
+
+#: src/ui/MainFrame.cpp:697
+msgid "Save in default format, or click the arrow to choose another format"
+msgstr "Guardar en formato predeterminado o haga clic en la flecha para elegir otro formato"
+
+#: src/ui/MainFrame.cpp:822
+msgid "Open a library to start"
+msgstr "Abra una biblioteca para comenzar"
+
+#: src/ui/MainFrame.cpp:824
+msgid "No library loaded"
+msgstr "Ninguna biblioteca cargada"
+
+#: src/ui/MainFrame.cpp:826
+msgid "LitRealm"
+msgstr "LitRealm"
+
+#: src/ui/MainFrame.cpp:827
+msgid "Open an INPX library to browse, search, and convert books."
+msgstr "Abra una biblioteca INPX para explorar, buscar y convertir libros."
+
+#. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
+#. descriptions before each '|'.
+#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
+msgstr "Archivos INPX (*.inpx)|*.inpx|Todos los archivos (*.*)|*.*"
+
+#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+msgid "The selected INPX file does not exist."
+msgstr "El archivo INPX seleccionado no existe."
+
+#: src/ui/MainFrame.cpp:868
+msgid "Open library"
+msgstr "Abrir biblioteca"
+
+#: src/ui/MainFrame.cpp:885
+msgid "Loading library..."
+msgstr "Cargando biblioteca..."
+
+#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+msgid "Library loaded"
+msgstr "Biblioteca cargada"
+
+#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+msgid "Library load failed"
+msgstr "Error al cargar la biblioteca"
+
+#: src/ui/MainFrame.cpp:1094
+#, c-format
+msgid "Selected: %s"
+msgstr "Seleccionados: %s"
+
+#: src/ui/MainFrame.cpp:1113
+msgid "Library"
+msgstr "Biblioteca"
+
+#: src/ui/MainFrame.cpp:1128
+#, c-format
+msgid "%s item skipped"
+msgid_plural "%s items skipped"
+msgstr[0] "%s elemento omitido"
+msgstr[1] "%s elementos omitidos"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Preparing catalog..."
+msgstr "Preparando catálogo..."
+
+#: src/ui/MainFrame.cpp:1153
+#, c-format
+msgid "Loading %s/%s, %s book"
+msgid_plural "Loading %s/%s, %s books"
+msgstr[0] "Cargando %s/%s, %s libro"
+msgstr[1] "Cargando %s/%s, %s libros"
+
+#: src/ui/MainFrame.cpp:1313
+msgid "Type at least 3 characters in each word"
+msgstr "Escriba al menos 3 caracteres en cada palabra"
+
+#: src/ui/MainFrame.cpp:1315
+msgid "Type at least 3 characters in each word to search."
+msgstr "Escriba al menos 3 caracteres en cada palabra para buscar."
+
+#: src/ui/MainFrame.cpp:1350
+msgid "Searching..."
+msgstr "Buscando..."
+
+#: src/ui/MainFrame.cpp:1385
+#, c-format
+msgid "Sorted in %.0f ms"
+msgstr "Ordenado en %.0f ms"
+
+#: src/ui/MainFrame.cpp:1393
+msgid "Search failed"
+msgstr "Error de búsqueda"
+
+#: src/ui/MainFrame.cpp:1406
+msgid "No books found"
+msgstr "No se encontraron libros"
+
+#: src/ui/MainFrame.cpp:1407
+msgid "No books match the query."
+msgstr "Ningún libro coincide con la consulta."
+
+#: src/ui/MainFrame.cpp:1411
+#, c-format
+msgid "Found %s book"
+msgid_plural "Found %s books"
+msgstr[0] "%s libro encontrado"
+msgstr[1] "%s libros encontrados"
+
+#: src/ui/MainFrame.cpp:1415
+#, c-format
+msgid "Search finished in %.0f ms"
+msgstr "Búsqueda finalizada en %.0f ms"
+
+#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+msgid "Sorting..."
+msgstr "Ordenando..."
+
+#: src/ui/MainFrame.cpp:1459
+#, c-format
+msgid "Shown %s of %s"
+msgstr "Mostrando %s de %s"
+
+#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
+#: src/ui/MainFrame.cpp:1463
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (%s ocultos por eliminados)"
+
+#: src/ui/MainFrame.cpp:1557
+msgid "Select a book to see its details."
+msgstr "Seleccione un libro para ver sus detalles."
+
+#: src/ui/MainFrame.cpp:1584
+msgid "Keywords"
+msgstr "Palabras clave"
+
+#: src/ui/MainFrame.cpp:1629
+msgid "Authors"
+msgstr "Autores"
+
+#: src/ui/MainFrame.cpp:1641
+msgid "Genres"
+msgstr "Géneros"
+
+#: src/ui/MainFrame.cpp:1644
+msgid "Date"
+msgstr "Fecha"
+
+#: src/ui/MainFrame.cpp:1661
+msgid "Archive"
+msgstr "Archivo comprimido"
+
+#: src/ui/MainFrame.cpp:1664
+msgid "LibID"
+msgstr "LibID"
+
+#: src/ui/MainFrame.cpp:1673
+msgid "Collection"
+msgstr "Colección"
+
+#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+msgid "Annotation"
+msgstr "Sinopsis"
+
+#: src/ui/MainFrame.cpp:1798
+#, c-format
+msgid "Save %s book"
+msgid_plural "Save %s books"
+msgstr[0] "Guardar %s libro"
+msgstr[1] "Guardar %s libros"
+
+#: src/ui/MainFrame.cpp:1828
+#, c-format
+msgid "Save %s book (%s)"
+msgid_plural "Save %s books (%s)"
+msgstr[0] "Guardar %s libro (%s)"
+msgstr[1] "Guardar %s libros (%s)"
+
+#: src/ui/MainFrame.cpp:1834
+#, c-format
+msgid "Save as %s"
+msgstr "Guardar como %s"
+
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Save %s book..."
+msgid_plural "Save %s books..."
+msgstr[0] "Guardar %s libro..."
+msgstr[1] "Guardar %s libros..."
+
+#: src/ui/MainFrame.cpp:2014
+#, c-format
+msgid "Save %s book as..."
+msgid_plural "Save %s books as..."
+msgstr[0] "Guardar %s libro como..."
+msgstr[1] "Guardar %s libros como..."
+
+#: src/ui/MainFrame.cpp:2018
+msgid "Save entire series"
+msgstr "Guardar toda la serie"
+
+#: src/ui/MainFrame.cpp:2022
+msgid "Show all books by author"
+msgstr "Mostrar todos los libros del autor"
+
+#: src/ui/MainFrame.cpp:2024
+msgid "Show series"
+msgstr "Mostrar serie"
+
+#: src/ui/MainFrame.cpp:2028
+msgid "Copy title and author"
+msgstr "Copiar título y autor"
+
+#: src/ui/MainFrame.cpp:2029
+msgid "Copy LibID"
+msgstr "Copiar LibID"
+
+#: src/ui/MainFrame.cpp:2243
+msgid "Select output folder"
+msgstr "Seleccionar carpeta de salida"
+
+#: src/ui/MainFrame.cpp:2292
+#, c-format
+msgid "Export %s book to the output folder?"
+msgid_plural "Export %s books to the output folder?"
+msgstr[0] "¿Exportar %s libro a la carpeta de salida?"
+msgstr[1] "¿Exportar %s libros a la carpeta de salida?"
+
+#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
+#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2512
+msgid "Save books"
+msgstr "Guardar libros"
+
+#: src/ui/MainFrame.cpp:2319
+msgid "Saving book..."
+msgstr "Guardando libro..."
+
+#: src/ui/MainFrame.cpp:2320
+#, c-format
+msgid "Exporting 0/%s..."
+msgstr "Exportando 0/%s..."
+
+#: src/ui/MainFrame.cpp:2331
+msgid "Opening book..."
+msgstr "Abriendo libro..."
+
+#: src/ui/MainFrame.cpp:2342
+#, c-format
+msgid "Exporting %s/%s..."
+msgstr "Exportando %s/%s..."
+
+#: src/ui/MainFrame.cpp:2359
+msgid "Opened:"
+msgstr "Abierto:"
+
+#: src/ui/MainFrame.cpp:2363
+msgid "Could not launch the system application for this file."
+msgstr "No se pudo iniciar la aplicación del sistema para este archivo."
+
+#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+msgid "Open failed"
+msgstr "Error al abrir"
+
+#: src/ui/MainFrame.cpp:2391
+#, c-format
+msgid "... and %s more"
+msgstr "... y %s más"
+
+#: src/ui/MainFrame.cpp:2409
+msgid "Saved:"
+msgstr "Guardado:"
+
+#: src/ui/MainFrame.cpp:2410
+#, c-format
+msgid "Saved: %s"
+msgstr "Guardado: %s"
+
+#: src/ui/MainFrame.cpp:2415
+#, c-format
+msgid "Saved %s book"
+msgid_plural "Saved %s books"
+msgstr[0] "%s libro guardado"
+msgstr[1] "%s libros guardados"
+
+#: src/ui/MainFrame.cpp:2417
+#, c-format
+msgid ""
+"Saved %s book to:\n"
+"%s"
+msgid_plural ""
+"Saved %s books to:\n"
+"%s"
+msgstr[0] ""
+"%s libro guardado en:\n"
+"%s"
+msgstr[1] ""
+"%s libros guardados en:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#, c-format
+msgid ""
+"Output folder:\n"
+"%s"
+msgstr ""
+"Carpeta de salida:\n"
+"%s"
+
+#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#, c-format
+msgid "Saved (%s):"
+msgstr "Guardados (%s):"
+
+#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#, c-format
+msgid "Skipped (already exists, %s):"
+msgid_plural "Skipped (already exist, %s):"
+msgstr[0] "Omitido (ya existe, %s):"
+msgstr[1] "Omitidos (ya existen, %s):"
+
+#: src/ui/MainFrame.cpp:2451
+#, c-format
+msgid "Skipped %s existing file"
+msgid_plural "Skipped %s existing files"
+msgstr[0] "%s archivo existente omitido"
+msgstr[1] "%s archivos existentes omitidos"
+
+#: src/ui/MainFrame.cpp:2458
+#, c-format
+msgid "Saved %s, skipped %s"
+msgstr "Guardados: %s, omitidos: %s"
+
+#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#, c-format
+msgid ""
+"Failed: %s\n"
+"First error: %s"
+msgstr ""
+"Errores: %s\n"
+"Primer error: %s"
+
+#: src/ui/MainFrame.cpp:2486
+msgid "Export failed"
+msgstr "Error de exportación"
+
+#: src/ui/MainFrame.cpp:2516
+#, c-format
+msgid "Saved %s, skipped %s, failed %s"
+msgstr "Guardados: %s, omitidos: %s, errores: %s"
+
+#: src/ui/MainFrame.cpp:2602
+msgid "The language change takes effect after restart."
+msgstr "El cambio de idioma tendrá efecto tras reiniciar."
+
+#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
+#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:464
+msgid "Settings"
+msgstr "Configuración"
+
+#: src/ui/MainFrame.cpp:2715
+msgid "No output folder is configured yet."
+msgstr "Aún no se ha configurado ninguna carpeta de salida."
+
+#: src/ui/MainFrame.cpp:2722
+msgid "The configured output folder does not exist."
+msgstr "La carpeta de salida configurada no existe."
+
+#: src/ui/MainFrame.cpp:2871
+msgid "(Empty)"
+msgstr "(Vacío)"
+
+#: src/ui/MainFrame.cpp:2885
+msgid "Clear recent"
+msgstr "Limpiar recientes"
+
+#: src/ui/SettingsDialog.cpp:71
+msgid "Library (INPX):"
+msgstr "Biblioteca (INPX):"
+
+#: src/ui/SettingsDialog.cpp:78
+msgid "Select a file"
+msgstr "Seleccionar un archivo"
+
+#: src/ui/SettingsDialog.cpp:87
+msgid "Clear"
+msgstr "Limpiar"
+
+#: src/ui/SettingsDialog.cpp:88
+msgid "Clear the configured library path"
+msgstr "Borrar la ruta de biblioteca configurada"
+
+#: src/ui/SettingsDialog.cpp:104
+msgid "Output folder:"
+msgstr "Carpeta de salida:"
+
+#: src/ui/SettingsDialog.cpp:109
+msgid "Select a folder"
+msgstr "Seleccionar una carpeta"
+
+#: src/ui/SettingsDialog.cpp:120
+msgid "Export format:"
+msgstr "Formato de exportación:"
+
+#: src/ui/SettingsDialog.cpp:137
+msgid "Theme:"
+msgstr "Tema:"
+
+#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+msgid "System default"
+msgstr "Predeterminado del sistema"
+
+#: src/ui/SettingsDialog.cpp:140
+msgid "Classic Light"
+msgstr "Claro clásico"
+
+#: src/ui/SettingsDialog.cpp:141
+msgid "Classic Dark"
+msgstr "Oscuro clásico"
+
+#: src/ui/SettingsDialog.cpp:155
+msgid "Language:"
+msgstr "Idioma:"
+
+#: src/ui/SettingsDialog.cpp:185
+msgid "Double-click book:"
+msgstr "Doble clic en libro:"
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Open in reader"
+msgstr "Abrir en lector"
+
+#: src/ui/SettingsDialog.cpp:198
+msgid "File name template:"
+msgstr "Plantilla de nombre de archivo:"
+
+#: src/ui/SettingsDialog.cpp:205
+msgid "Reset"
+msgstr "Restablecer"
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Restore the default file name template"
+msgstr "Restaurar la plantilla de nombre de archivo predeterminada"
+
+#: src/ui/SettingsDialog.cpp:221
+msgid "Insert variable:"
+msgstr "Insertar variable:"
+
+#: src/ui/SettingsDialog.cpp:224
+msgid "Click or focus a variable to insert it at the cursor."
+msgstr "Haga clic o enfoque una variable para insertarla en el cursor."
+
+#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+msgid "Preview:"
+msgstr "Vista previa:"
+
+#: src/ui/SettingsDialog.cpp:261
+msgid "OK"
+msgstr "Aceptar"
+
+#: src/ui/SettingsDialog.cpp:262
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/ui/SettingsDialog.cpp:450
+msgid "The selected output folder does not exist."
+msgstr "La carpeta de salida seleccionada no existe."
+
+#: src/ui/TactileControls.cpp:567
+msgid "Active"
+msgstr "Activos"
+
+#: src/ui/TactileControls.cpp:567
+msgid "All"
+msgstr "Todos"
+
+#: src/ui/TactileControls.cpp:567
+msgid "Deleted"
+msgstr "Eliminados"
+
+#: src/ui/TactileControls.cpp:856
+msgid "Search author, title, series..."
+msgstr "Buscar autor, título, serie..."
+
+#: src/ui/TactileControls.cpp:1197
+msgid "Clear search"
+msgstr "Limpiar búsqueda"
+
+#: src/ui/TactileControls.cpp:1201
+msgid "Search syntax and shortcuts (F1)"
+msgstr "Sintaxis de búsqueda y atajos (F1)"
+
+#: src/ui/TactileControls.cpp:1293
+msgid "Open an INPX library (Ctrl+O)"
+msgstr "Abrir una biblioteca INPX (Ctrl+O)"
+
+#: src/ui/TactileControls.cpp:1295
+msgid "Save"
+msgstr "Guardar"
+
+#: src/ui/TactileControls.cpp:1296
+msgid "Save selected book (Ctrl+S)"
+msgstr "Guardar libro seleccionado (Ctrl+S)"
+
+#: src/ui/TactileControls.cpp:1299
+msgid "Open output folder (Ctrl+Shift+O)"
+msgstr "Abrir carpeta de salida (Ctrl+Shift+O)"
+
+#: src/ui/TactileControls.cpp:1302
+msgid "Settings (Ctrl+,)"
+msgstr "Configuración (Ctrl+,)"
+
+#: src/ui/TactileControls.cpp:1305
+msgid "Filter active or deleted books"
+msgstr "Filtrar libros activos o eliminados"
+
+#: src/ui/TactileControls.cpp:1308
+msgid "Previous search (Alt+Left)"
+msgstr "Búsqueda anterior (Alt+Left)"
+
+#: src/ui/TactileControls.cpp:1312
+msgid "Next search (Alt+Right)"
+msgstr "Búsqueda siguiente (Alt+Right)"
+
+#: src/ui/TactileControls.cpp:1426
+msgid "Dismiss"
+msgstr "Cerrar"
+
+#: src/ui/TactileControls.cpp:1602
+#, c-format
+msgid "Format: %s"
+msgstr "Formato: %s"
+
+#: src/ui/TactileControls.cpp:1745
+msgid "Click to change default export format"
+msgstr "Haga clic para cambiar el formato de exportación predeterminado"
+
+#: src/ui/TactileControls.cpp:2053
+msgid "Series:"
+msgstr "Serie:"
+
+#: src/ui/TactileControls.cpp:2108
+msgctxt "book status"
+msgid "Deleted"
+msgstr "Eliminado"
+
+#: src/books_export.cpp:45
+msgid "Original format"
+msgstr "Formato original"
+
+#: src/books_export.cpp:46
+msgid "FB2.ZIP"
+msgstr "FB2.ZIP"
+
+#: src/books_export.cpp:47
+msgid "EPUB 2"
+msgstr "EPUB 2"
+
+#: src/books_export.cpp:48
+msgid "EPUB 3 (Recommended / Send to Kindle)"
+msgstr "EPUB 3 (Recomendado / Send to Kindle)"
+
+#: src/books_export.cpp:49
+msgid "KEPUB (Kobo EPUB 2)"
+msgstr "KEPUB (Kobo EPUB 2)"
+
+#: src/books_export.cpp:50
+msgid "KEPUB 3 (Kobo EPUB 3)"
+msgstr "KEPUB 3 (Kobo EPUB 3)"
+
+#: src/books_export.cpp:51
+msgid "TXT (UTF-8)"
+msgstr "TXT (UTF-8)"
+
+#: src/books_export.cpp:52
+msgid "Markdown (.md)"
+msgstr "Markdown (.md)"
+
+#: src/books_export.cpp:175
+#, c-format
+msgid "converting from .%s to %s is not supported"
+msgstr "no se admite la conversión de .%s a %s"
+
+#. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
+#: src/books_export.cpp:244
+msgid "First author: last, first, and middle name"
+msgstr "Primer autor: apellido, nombre y segundo nombre"
+
+#: src/books_export.cpp:245
+msgid "All authors separated by a comma"
+msgstr "Todos los autores separados por comas"
+
+#: src/books_export.cpp:246
+msgid "Book title"
+msgstr "Título del libro"
+
+#: src/books_export.cpp:247
+msgid "Series name"
+msgstr "Nombre de la serie"
+
+#: src/books_export.cpp:248
+msgid "Number in the series"
+msgstr "Número en la serie"
+
+#: src/books_export.cpp:249
+msgid "Library book id (recommended for unique file names)"
+msgstr "ID del libro en la biblioteca (recomendado para nombres únicos)"
+
+#: src/books_export.cpp:250
+msgid "Publication year"
+msgstr "Año de publicación"
+
+#: src/books_export.cpp:251
+msgid "Language code"
+msgstr "Código de idioma"
+
+#: src/books_export.cpp:252
+msgid "First genre code"
+msgstr "Código del primer género"
+
+#: src/books_export.cpp:655
+msgid "filename template is empty"
+msgstr "la plantilla de nombre de archivo está vacía"
+
+#: src/books_export.cpp:662
+msgid "filename template has an unexpected '}'"
+msgstr "la plantilla de nombre de archivo tiene una '}' inesperada"
+
+#: src/books_export.cpp:674
+msgid "filename template has an unclosed variable"
+msgstr "la plantilla de nombre de archivo tiene una variable sin cerrar"
+
+#: src/books_export.cpp:681
+#, c-format
+msgid "unknown filename variable: %s"
+msgstr "variable de nombre de archivo desconocida: %s"
+
+#: src/books_export.cpp:767
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "la carpeta de salida no existe: «%s»"
+
+#: src/books_export.cpp:780
+#, c-format
+msgid "source archive does not exist: \"%s\""
+msgstr "el archivo comprimido fuente no existe: «%s»"
+
+#: src/books_export.cpp:906
+msgid "the temporary file already exists"
+msgstr "el archivo temporal ya existe"
+
+#: src/books_export.cpp:909
+#, c-format
+msgid "can not create file \"%s\": %s"
+msgstr "no se puede crear el archivo «%s»: %s"
+
+#: src/books_export.cpp:920
+#, c-format
+msgid "can not write file: \"%s\""
+msgstr "no se puede escribir el archivo: «%s»"
+
+#: src/books_export.cpp:952
+#, c-format
+msgid ""
+"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgstr "no se puede reemplazar el archivo «%s»: «%s» ya existe o no se puede comprobar"
+
+#: src/books_export.cpp:980
+#, c-format
+msgid ""
+"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
+"is kept as \"%s\""
+msgstr "no se puede reemplazar el archivo «%s»: %s; falló la restauración del archivo anterior (%s), se conserva como «%s»"
+
+#: src/books_export.cpp:998
+#, c-format
+msgid "can not replace file \"%s\": %s"
+msgstr "no se puede reemplazar el archivo «%s»: %s"
+
+#: src/inpx/book_source.hpp:14
+#, c-format
+msgid "book %u has no source archive"
+msgstr "el libro %u no tiene archivo comprimido fuente"
+
+#: src/inpx/book_source.hpp:22 src/inpx/book_source.hpp:30
+#, c-format
+msgid "book %u has an invalid source archive path"
+msgstr "el libro %u tiene una ruta de archivo comprimido fuente no válida"
+
+#: src/inpx/book_source.hpp:44
+#, c-format
+msgid "book %u has no file name"
+msgstr "el libro %u no tiene nombre de archivo"
+
+#: src/inpx/inpx_loader.hpp:97
+#, c-format
+msgid "can not stat archive \"%s\": %s"
+msgstr "no se puede consultar la información del archivo «%s»: %s"
+
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#, c-format
+msgid "can not open archive \"%s\""
+msgstr "no se puede abrir el archivo «%s»"
+
+#: src/inpx/inpx_loader.hpp:121
+#, c-format
+msgid "can not read archive \"%s\""
+msgstr "no se puede leer el archivo «%s»"
+
+#: src/inpx/inpx_loader.hpp:628
+msgid "All thread workers failed to load"
+msgstr "Todos los hilos de trabajo fallaron al cargar"
+
+#: src/inpx/inpx_loader.hpp:708 src/inpx/inpx_loader.hpp:716
+#, c-format
+msgid "Can not read the INPX archive: %s"
+msgstr "No se puede leer el archivo INPX: %s"
+
+#: src/inpx/inpx_loader.hpp:721
+msgid "Unknown collection info"
+msgstr "Colección desconocida"
+
+#: src/inpx/inpx_loader.hpp:722
+msgid "Unknown version info"
+msgstr "Versión desconocida"
+
+#: src/inpx/inpx_loader.hpp:778
+msgid "Can not find inp files in inpx archive"
+msgstr "No se encontraron archivos .inp en el archivo comprimido INPX"
+
+#: src/inpx/inpx_loader.hpp:827
+msgid "No data for thread workers"
+msgstr "No hay datos para los hilos de trabajo"
+
+#: src/inpx/zip_reader.hpp:43
+#, c-format
+msgid "can not read archive \"%s\": %s"
+msgstr "no se puede leer el archivo «%s»: %s"
+
+#: src/inpx/zip_reader.hpp:61
+msgid "archive is empty"
+msgstr "el archivo está vacío"
+
+#: src/inpx/zip_reader.hpp:68
+#, c-format
+msgid "can not read archive from memory: %s"
+msgstr "no se puede leer el archivo desde la memoria: %s"
+
+#: src/inpx/zip_reader.hpp:105
+msgid "archive is not open"
+msgstr "el archivo no está abierto"
+
+#: src/inpx/zip_reader.hpp:113
+#, c-format
+msgid "member not found: \"%s\""
+msgstr "elemento no encontrado en el archivo: «%s»"
+
+#: src/inpx/zip_reader.hpp:126
+#, c-format
+msgid "member is too large: \"%s\""
+msgstr "elemento demasiado grande en el archivo: «%s»"
