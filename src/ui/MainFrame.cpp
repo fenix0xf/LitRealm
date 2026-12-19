@@ -7,6 +7,7 @@
 #include "ui/CoverService.hpp"
 #include "ui/ExportService.hpp"
 #include "ui/Format.hpp"
+#include "ui/I18n.hpp"
 #include "ui/Icons.hpp"
 #include "ui/SearchService.hpp"
 #include "ui/SettingsDialog.hpp"
@@ -2569,7 +2570,9 @@ namespace ui
         }
 
         const auto values           = dialog.values();
-        const bool language_changed = values.language != current.language;
+        const bool language_changed =
+            canonical_language_code(values.language.ToStdString(wxConvUTF8)) !=
+            canonical_language_code(current.language.ToStdString(wxConvUTF8));
         const bool inpx_changed     = values.inpx_path != current.inpx_path;
         const bool theme_changed    = values.theme != current.theme;
 

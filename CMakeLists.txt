@@ -177,7 +177,9 @@ else ()
 
     include(GNUInstallDirs)
     install(TARGETS ${TARGET_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets" DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets"
+            DESTINATION "${CMAKE_INSTALL_BINDIR}"
+            PATTERN "*.mo" EXCLUDE)
     install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm.desktop"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
             COMPONENT desktop)
@@ -193,10 +195,13 @@ endif ()
 ######################################
 ### Copy assets to build directory ###
 ######################################
-add_custom_command(TARGET ${TARGET_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory
-                   "${CMAKE_SOURCE_DIR}/assets"
-                   "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets"
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+                   COMMAND ${CMAKE_COMMAND}
+                           -DASSETS_SRC=${CMAKE_SOURCE_DIR}/assets
+                           -DASSETS_DST=$<TARGET_FILE_DIR:${TARGET_NAME}>/assets
+                           -P ${CMAKE_SOURCE_DIR}/cmake/CopyAssets.cmake
                    COMMENT "Copy assets to build directory"
+                   VERBATIM
 )
 
 find_program(MSGFMT_EXECUTABLE msgfmt)
@@ -221,6 +226,12 @@ if (MSGFMT_EXECUTABLE)
 
     add_custom_target(translations ALL DEPENDS "${TRANSLATIONS_STAMP}")
     add_dependencies(${TARGET_NAME} translations)
+
+    if (NOT WIN32)
+        install(DIRECTORY "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets/i18n"
+                DESTINATION "${CMAKE_INSTALL_BINDIR}/assets"
+                FILES_MATCHING PATTERN "*.mo")
+    endif ()
 else ()
     message(STATUS "msgfmt has not been found. UI translations will not be compiled.")
 endif ()

@@ -7,7 +7,6 @@
 
 #include "books_export.hpp"
 
-#include <wx/intl.h>
 #include <wx/statline.h>
 #include <wx/wrapsizer.h>
 
@@ -15,21 +14,6 @@
 
 namespace ui
 {
-    namespace
-    {
-        wxString language_label(const std::string& code)
-        {
-            const wxString code_string = wxString::FromAscii(code.c_str());
-
-            if (const auto* info = wxLocale::FindLanguageInfo(code_string); info)
-            {
-                return info->Description + " (" + code_string + ")";
-            }
-
-            return code_string;
-        }
-    }
-
     SettingsDialog::SettingsDialog(wxWindow*                    parent,
                                    const settings_values&       current,
                                    const litrealm::book_item*   sample,
@@ -156,17 +140,19 @@ namespace ui
         m_languageChoice = new wxChoice(this, wxID_ANY);
         m_languageChoice->Append(_("System default"));
         m_languages.emplace_back();
-        for (const auto& code : available_translations(i18n_dir))
+
+        for (const auto& entry : ui_languages(i18n_dir))
         {
-            m_languageChoice->Append(language_label(code));
-            m_languages.push_back(code);
+            m_languageChoice->Append(entry.label);
+            m_languages.push_back(entry.code);
         }
 
-        int               lang_sel     = 0;
-        const std::string current_lang = current.language.ToStdString(wxConvUTF8);
+        int               lang_sel      = 0;
+        const std::string current_lang  = current.language.ToStdString(wxConvUTF8);
+        const std::string matched_canon = canonical_language_code(current_lang);
         for (size_t i = 1; i < m_languages.size(); ++i)
         {
-            if (m_languages[i] == current_lang)
+            if (m_languages[i] == current_lang || m_languages[i] == matched_canon)
             {
                 lang_sel = static_cast<int>(i);
                 break;
@@ -467,7 +453,8 @@ namespace ui
 
         m_values.inpx_path         = inpx_path;
         m_values.output_dir        = output_dir;
-        m_values.language          = wxString::FromAscii(m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))].c_str());
+        const auto& selected_lang = m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))];
+        m_values.language         = wxString::FromUTF8(selected_lang.data(), selected_lang.size());
         m_values.filename_template = filename_template;
         m_values.export_format     = selected_format();
         m_values.theme             = selected_theme();

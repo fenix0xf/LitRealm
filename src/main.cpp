@@ -126,11 +126,12 @@ public:
             const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
             const auto       assets_dir = ui::to_fs_path(executable.GetPath()) / "assets";
 
-            const auto i18n = ui::init_i18n({assets_dir / "i18n", language.ToStdString()});
+            const std::string configured_language = language.ToStdString(wxConvUTF8);
+            const auto        i18n                = ui::init_i18n({assets_dir / "i18n", configured_language});
 
-            if (!language.empty() && !i18n.app_catalog_loaded)
+            if (!configured_language.empty() && !i18n.app_catalog_loaded)
             {
-                std::println("The translation catalog for \"{}\" did not load; the UI stays in English.", language.ToStdString());
+                std::println("The translation catalog for \"{}\" did not load; the UI stays in English.", configured_language);
             }
 
             auto frame = new ui::MainFrame{};

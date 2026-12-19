@@ -11,7 +11,7 @@ foreach(relative IN LISTS PO_FILES)
     file(MAKE_DIRECTORY "${output_dir}")
 
     execute_process(
-        COMMAND "${MSGFMT}" -o "${output_dir}/litrealm.mo" "${ASSETS_SRC}/i18n/${relative}"
+        COMMAND "${MSGFMT}" --check -o "${output_dir}/litrealm.mo" "${ASSETS_SRC}/i18n/${relative}"
         RESULT_VARIABLE result
         ERROR_VARIABLE error
     )

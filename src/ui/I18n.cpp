@@ -10,6 +10,37 @@
 
 namespace ui
 {
+    std::string canonical_language_code(const std::string_view code)
+    {
+        if (code.empty())
+        {
+            return {};
+        }
+
+        wxString normalized = wxString::FromUTF8(code.data(), code.size());
+        normalized.Replace("-", "_");
+        if (const auto* info = wxLocale::FindLanguageInfo(normalized); info && !info->CanonicalName.empty())
+        {
+            return info->CanonicalName.ToStdString(wxConvUTF8);
+        }
+
+        return std::string{code};
+    }
+
+    wxString language_label(const std::string_view code)
+    {
+        const wxString code_string = wxString::FromUTF8(code.data(), code.size());
+        wxString       normalized  = code_string;
+        normalized.Replace("-", "_");
+
+        if (const auto* info = wxLocale::FindLanguageInfo(normalized); info)
+        {
+            return info->Description + wxString::FromUTF8(" — ") + code_string;
+        }
+
+        return code_string;
+    }
+
     i18n_result init_i18n(const i18n_options& options)
     {
         i18n_result result;
@@ -23,21 +54,12 @@ namespace ui
             wxFileTranslationsLoader::AddCatalogLookupPathPrefix(to_wx_string(options.catalog_dir));
         }
 
-        wxString language;
-
+        // Leave wxTranslations language empty for "System default" so wxLocaleIdent::GetBestMatch
+        // matches preferred UI languages (including region-qualified catalogs like zh_CN and pt_BR).
         if (!options.language.empty())
         {
-            language = wxString::FromAscii(options.language.data(), options.language.size());
-        }
-        else
-        {
-            const int system_language = wxLocale::GetSystemLanguage();
-            language                  = wxLocale::GetLanguageCanonicalName(system_language);
-        }
-
-        if (!language.empty())
-        {
-            translations->SetLanguage(language);
+            const std::string canonical = canonical_language_code(options.language);
+            translations->SetLanguage(wxString::FromUTF8(canonical.data(), canonical.size()));
         }
 
         translations->AddStdCatalog();
@@ -87,5 +109,27 @@ namespace ui
 
         std::ranges::sort(result);
         return result;
+    }
+
+    std::vector<ui_language_entry> ui_languages(const std::filesystem::path& catalog_dir)
+    {
+        std::vector<ui_language_entry> entries;
+        entries.push_back({"en", language_label("en")});
+
+        for (const auto& code : available_translations(catalog_dir))
+        {
+            if (code == "en")
+            {
+                continue;
+            }
+            entries.push_back({code, language_label(code)});
+        }
+
+        std::ranges::sort(entries, [](const ui_language_entry& a, const ui_language_entry& b)
+        {
+            return a.label.CmpNoCase(b.label) < 0;
+        });
+
+        return entries;
     }
 }
