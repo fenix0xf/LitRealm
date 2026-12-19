@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.1)
 
-project(LitRealm LANGUAGES C CXX)
+project(LitRealm VERSION 1.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -88,6 +88,35 @@ add_subdirectory("${wx_source_dir}" "${CMAKE_CURRENT_BINARY_DIR}/wxWidgets" EXCL
 set(litrealm_wx_libraries wx::core wx::base wx::html)
 
 
+#################################
+### Generated version header  ###
+#################################
+set(LITREALM_VERSION_HEADER "${CMAKE_SOURCE_DIR}/src/version.h")
+set(LITREALM_VERSION_STAMP "${CMAKE_CURRENT_BINARY_DIR}/version.stamp")
+set(LITREALM_VERSION_ARGS
+    -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+    -DTEMPLATE_FILE=${CMAKE_SOURCE_DIR}/cmake/version.h.in
+    -DOUTPUT_FILE=${LITREALM_VERSION_HEADER}
+    -DSTAMP_FILE=${LITREALM_VERSION_STAMP}
+    -DVERSION=${PROJECT_VERSION}
+    -DVERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    -DVERSION_MINOR=${PROJECT_VERSION_MINOR}
+    -DVERSION_PATCH=${PROJECT_VERSION_PATCH}
+    -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersion.cmake
+)
+# Ensure src/version.h exists immediately after configure (for IDEs and dependency scanning).
+execute_process(COMMAND ${CMAKE_COMMAND} ${LITREALM_VERSION_ARGS} COMMAND_ERROR_IS_FATAL ANY)
+
+# Refresh commit hash, dirty state, and build date/time on every build.
+# Track a build-local stamp byproduct so dependent TUs recompile in the same build while `--target clean`
+# in one preset never deletes the shared src/version.h.
+add_custom_target(generate_version ALL
+                  COMMAND ${CMAKE_COMMAND} ${LITREALM_VERSION_ARGS}
+                  BYPRODUCTS "${LITREALM_VERSION_STAMP}"
+                  COMMENT "Update src/version.h"
+                  VERBATIM)
+
+
 ####################
 ### Source files ###
 ####################
@@ -114,11 +143,15 @@ set_source_files_properties(src/lib/pugixml/pugixml.cpp ${LITREALM_CONVERT_SOURC
 set_source_files_properties(src/lib/roaring/roaring.c PROPERTIES LANGUAGE CXX SKIP_PRECOMPILE_HEADERS ON)
 list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_CONVERT_SOURCES} ${LITREALM_VENDOR_SOURCES})
 
+set_source_files_properties(src/ui/MainFrame.cpp PROPERTIES
+    OBJECT_DEPENDS "${LITREALM_VERSION_STAMP}"
+)
+
 if (WIN32)
     list(APPEND SRC_FILES winspec/manifest.rc)
     set_source_files_properties(winspec/manifest.rc PROPERTIES
         INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/winspec"
-        OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/winspec/manifest.xml;${CMAKE_SOURCE_DIR}/assets/LitRealm.ico"
+        OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/winspec/manifest.xml;${CMAKE_SOURCE_DIR}/assets/LitRealm.ico;${LITREALM_VERSION_HEADER};${LITREALM_VERSION_STAMP}"
     )
 endif ()
 
@@ -128,6 +161,7 @@ endif ()
 ####################
 set(TARGET_NAME LitRealm)
 add_executable(${TARGET_NAME} ${SRC_FILES})
+add_dependencies(${TARGET_NAME} generate_version)
 
 
 ######################
@@ -243,6 +277,9 @@ endif ()
 enable_testing()
 
 file(GLOB TEST_SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} tests/*.cpp)
+set_source_files_properties(tests/test_version.cpp PROPERTIES
+    OBJECT_DEPENDS "${LITREALM_VERSION_STAMP}"
+)
 
 add_executable(litrealm_tests
     ${TEST_SRC_FILES}
@@ -278,6 +315,7 @@ endif ()
 if (TARGET translations)
     add_dependencies(litrealm_tests translations)
 endif ()
+add_dependencies(litrealm_tests generate_version)
 
 add_test(NAME litrealm_tests COMMAND litrealm_tests)
 set_tests_properties(litrealm_tests PROPERTIES TIMEOUT 1800)

@@ -2,6 +2,8 @@
 
 #include "ui/MainFrame.hpp"
 
+#include "version.h"
+
 #include "ui/BookListCtrl.hpp"
 #include "ui/BookSort.hpp"
 #include "ui/CoverService.hpp"
@@ -284,7 +286,7 @@ namespace
         }
 
         auto* info = new wxBoxSizer(wxVERTICAL);
-        auto* name = new wxStaticText(&dlg, wxID_ANY, "LitRealm");
+        auto* name = new wxStaticText(&dlg, wxID_ANY, wxString::FromUTF8("LitRealm " LITREALM_VERSION));
         wxFont nf  = name->GetFont();
         nf.SetPointSize(nf.GetPointSize() + 5);
         nf.MakeBold();
@@ -293,7 +295,7 @@ namespace
 
         auto* desc = new wxStaticText(&dlg, wxID_ANY,
                                       _("A fast desktop browser and converter for local INPX book libraries."));
-        desc->Wrap(dlg.FromDIP(320));
+        desc->Wrap(dlg.FromDIP(340));
         info->Add(desc, 0, wxBOTTOM, dlg.FromDIP(8));
 
         auto* formats = new wxStaticText(&dlg, wxID_ANY,
@@ -302,13 +304,26 @@ namespace
         sf.MakeSmaller();
         formats->SetFont(sf);
         formats->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
-        formats->Wrap(dlg.FromDIP(320));
-        info->Add(formats, 0, wxBOTTOM, dlg.FromDIP(8));
+        formats->Wrap(dlg.FromDIP(340));
+        info->Add(formats, 0, wxBOTTOM, dlg.FromDIP(10));
 
-        auto* lic = new wxStaticText(&dlg, wxID_ANY, _("License: MIT"));
-        lic->SetFont(sf);
-        lic->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
-        info->Add(lic, 0);
+        auto* meta     = new wxFlexGridSizer(2, dlg.FromDIP(3), dlg.FromDIP(10));
+        auto  add_meta = [&](const wxString& label, const wxString& value)
+        {
+            auto* k = new wxStaticText(&dlg, wxID_ANY, label);
+            k->SetFont(sf);
+            k->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
+            auto* v = new wxStaticText(&dlg, wxID_ANY, value);
+            v->SetFont(sf);
+            meta->Add(k, 0, wxALIGN_CENTER_VERTICAL);
+            meta->Add(v, 0, wxALIGN_CENTER_VERTICAL);
+        };
+        add_meta(_("Version:"), wxString::FromUTF8(LITREALM_VERSION));
+        add_meta(_("Commit:"), wxString::FromUTF8(LITREALM_GIT_REVISION));
+        add_meta(_("Built:"), wxString::FromUTF8(LITREALM_BUILD_TIMESTAMP));
+        add_meta(_("Author:"), wxString::FromUTF8(LITREALM_AUTHOR));
+        add_meta(_("License:"), wxString::FromUTF8(LITREALM_LICENSE));
+        info->Add(meta, 0, wxEXPAND);
 
         top->Add(info, 1, wxEXPAND);
         root->Add(top, 1, wxEXPAND | wxALL, dlg.FromDIP(16));

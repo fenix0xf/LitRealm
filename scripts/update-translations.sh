@@ -12,6 +12,11 @@ pot)
     sources=(src/main.cpp src/books_cover.cpp src/ui/*.cpp src/ui/*.hpp
              src/books_common.hpp src/books_export.cpp
              src/inpx/book_source.hpp src/inpx/inpx_loader.hpp src/inpx/zip_reader.hpp)
+    app_version="$(tr '\n' ' ' < CMakeLists.txt | sed -n 's/.*project([[:space:]]*LitRealm[^)]*VERSION[[:space:]]\+\([0-9][0-9.]*\).*/\1/p')"
+    if [ -z "$app_version" ]; then
+        echo "error: failed to read LitRealm VERSION from CMakeLists.txt" >&2
+        exit 1
+    fi
     mkdir -p "$(dirname "$pot")"
     xgettext \
         --language=C++ \
@@ -22,7 +27,7 @@ pot)
         --keyword=wxTRANSLATE \
         --add-comments=TRANSLATORS \
         --package-name=LitRealm \
-        --package-version=0.1 \
+        --package-version="$app_version" \
         --output="$pot" \
         "${sources[@]}"
     sed -i 's/charset=CHARSET/charset=UTF-8/' "$pot"

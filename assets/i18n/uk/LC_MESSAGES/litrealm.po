@@ -4,17 +4,18 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: LitRealm 0.1\n"
+"Project-Id-Version: LitRealm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 00:55+0100\n"
-"PO-Revision-Date: 2026-12-19 20:45+0100\n"
+"POT-Creation-Date: 2026-12-19 21:19+0100\n"
+"PO-Revision-Date: 2026-12-19 21:50+0100\n"
 "Last-Translator: LitRealm Contributors\n"
 "Language-Team: Ukrainian\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: src/books_cover.cpp:410
 msgid "cover image is empty"
@@ -94,269 +95,294 @@ msgstr "%.1f МБ"
 msgid "Original"
 msgstr "Оригінал"
 
-#: src/ui/MainFrame.cpp:181 src/ui/TactileControls.cpp:1424
+#: src/ui/MainFrame.cpp:184 src/ui/TactileControls.cpp:1424
 msgid "Open folder"
 msgstr "Відкрити папку"
 
-#: src/ui/MainFrame.cpp:181 src/ui/MainFrame.cpp:243 src/ui/MainFrame.cpp:316
+#: src/ui/MainFrame.cpp:184 src/ui/MainFrame.cpp:246 src/ui/MainFrame.cpp:332
 msgid "Close"
 msgstr "Закрити"
 
-#: src/ui/MainFrame.cpp:189
+#: src/ui/MainFrame.cpp:192
 msgid "Search syntax and shortcuts"
 msgstr "Синтаксис пошуку та гарячі клавіші"
 
-#: src/ui/MainFrame.cpp:205
+#: src/ui/MainFrame.cpp:208
 msgid "Search operators"
 msgstr "Оператори пошуку"
 
-#: src/ui/MainFrame.cpp:207
+#: src/ui/MainFrame.cpp:210
 msgid ""
 "Each plain word must contain at least 3 characters. Prefix any clause with "
 "'-' to exclude matches, and wrap multi-word values in quotes."
-msgstr "Кожне звичайне слово має містити щонайменше 3 символи. Додайте '-' перед умовою, щоб виключити збіги, і беріть значення з кількох слів у лапки."
+msgstr ""
+"Кожне звичайне слово має містити щонайменше 3 символи. Додайте '-' перед "
+"умовою, щоб виключити збіги, і беріть значення з кількох слів у лапки."
 
-#: src/ui/MainFrame.cpp:214
+#: src/ui/MainFrame.cpp:217
 msgid "Match author name (short initials allowed with full name)"
 msgstr "Пошук за автором (допускаються короткі ініціали разом із повним ім'ям)"
 
-#: src/ui/MainFrame.cpp:215
+#: src/ui/MainFrame.cpp:218
 msgid "Match book title"
 msgstr "Пошук за назвою книги"
 
-#: src/ui/MainFrame.cpp:216
+#: src/ui/MainFrame.cpp:219
 msgid "Match series name"
 msgstr "Пошук за назвою серії"
 
-#: src/ui/MainFrame.cpp:217
+#: src/ui/MainFrame.cpp:220
 msgid "Filter by genre code"
 msgstr "Фільтр за кодом жанру"
 
-#: src/ui/MainFrame.cpp:218
+#: src/ui/MainFrame.cpp:221
 msgid "Filter by language code"
 msgstr "Фільтр за кодом мови"
 
-#: src/ui/MainFrame.cpp:219
+#: src/ui/MainFrame.cpp:222
 msgid "Filter by file extension"
 msgstr "Фільтр за розширенням файлу"
 
-#: src/ui/MainFrame.cpp:220
+#: src/ui/MainFrame.cpp:223
 msgid "Publication year or range (2020.., ..2010, 2018)"
 msgstr "Рік видання або діапазон (2020.., ..2010, 2018)"
 
-#: src/ui/MainFrame.cpp:221
+#: src/ui/MainFrame.cpp:224
 msgid "Rating value or range (0..5)"
 msgstr "Оцінка або діапазон (0..5)"
 
-#: src/ui/MainFrame.cpp:222
+#: src/ui/MainFrame.cpp:225
 msgid "Exclude matching books"
 msgstr "Виключити відповідні книги"
 
-#: src/ui/MainFrame.cpp:225
+#: src/ui/MainFrame.cpp:228
 msgid "Keyboard shortcuts"
 msgstr "Гарячі клавіші"
 
-#: src/ui/MainFrame.cpp:227
+#: src/ui/MainFrame.cpp:230
 msgid "Focus search field"
 msgstr "Перейти до поля пошуку"
 
-#: src/ui/MainFrame.cpp:228
+#: src/ui/MainFrame.cpp:231
 msgid "Clear search or return focus to book list"
 msgstr "Очистити пошук або повернути фокус до списку книг"
 
-#: src/ui/MainFrame.cpp:229
+#: src/ui/MainFrame.cpp:232
 msgid "Move from search field to book list"
 msgstr "Перейти з поля пошуку до списку книг"
 
-#: src/ui/MainFrame.cpp:230
+#: src/ui/MainFrame.cpp:233
 msgid "Navigate search history"
 msgstr "Навігація історією пошуку"
 
-#: src/ui/MainFrame.cpp:231 src/ui/MainFrame.cpp:844
+#: src/ui/MainFrame.cpp:234 src/ui/MainFrame.cpp:860
 msgid "Open INPX library"
 msgstr "Відкрити бібліотеку INPX"
 
-#: src/ui/MainFrame.cpp:232
+#: src/ui/MainFrame.cpp:235
 msgid "Save selected book(s)"
 msgstr "Зберегти вибрані книги"
 
-#: src/ui/MainFrame.cpp:233
+#: src/ui/MainFrame.cpp:236
 msgid "Open selected book in system reader"
 msgstr "Відкрити вибрану книгу в системній читалці"
 
-#: src/ui/MainFrame.cpp:234
+#: src/ui/MainFrame.cpp:237
 msgid "Open configured output folder"
 msgstr "Відкрити налаштовану папку збереження"
 
-#: src/ui/MainFrame.cpp:235
+#: src/ui/MainFrame.cpp:238
 msgid "Open Settings"
 msgstr "Відкрити Налаштування"
 
-#: src/ui/MainFrame.cpp:236
+#: src/ui/MainFrame.cpp:239
 msgid "Show this help"
 msgstr "Показати цю довідку"
 
-#: src/ui/MainFrame.cpp:259
+#: src/ui/MainFrame.cpp:262
 msgid "About LitRealm"
 msgstr "Про LitRealm"
 
-#: src/ui/MainFrame.cpp:294
+#: src/ui/MainFrame.cpp:297
 msgid "A fast desktop browser and converter for local INPX book libraries."
-msgstr "Швидкий настільний браузер і конвертер для локальних книжкових бібліотек INPX."
+msgstr ""
+"Швидкий настільний браузер і конвертер для локальних книжкових бібліотек "
+"INPX."
 
-#: src/ui/MainFrame.cpp:299
+#: src/ui/MainFrame.cpp:302
 msgid ""
 "Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
 "TXT, Markdown."
-msgstr "Вбудовані формати експорту: Оригінал, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, TXT, Markdown."
+msgstr ""
+"Вбудовані формати експорту: Оригінал, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB "
+"3, TXT, Markdown."
 
-#: src/ui/MainFrame.cpp:307
-msgid "License: MIT"
-msgstr "Ліцензія: MIT"
+#: src/ui/MainFrame.cpp:321
+msgid "Version:"
+msgstr "Версія:"
 
-#: src/ui/MainFrame.cpp:590
+#: src/ui/MainFrame.cpp:322
+msgid "Commit:"
+msgstr "Коміт:"
+
+#: src/ui/MainFrame.cpp:323
+msgid "Built:"
+msgstr "Збірка:"
+
+#: src/ui/MainFrame.cpp:324
+msgid "Author:"
+msgstr "Автор:"
+
+#: src/ui/MainFrame.cpp:325
+msgid "License:"
+msgstr "Ліцензія:"
+
+#: src/ui/MainFrame.cpp:606
 msgid "Open..."
 msgstr "Відкрити..."
 
-#: src/ui/MainFrame.cpp:593
+#: src/ui/MainFrame.cpp:609
 msgid "Recent libraries"
 msgstr "Недавні бібліотеки"
 
-#: src/ui/MainFrame.cpp:596 src/ui/MainFrame.cpp:1990 src/ui/MainFrame.cpp:2364
-#: src/ui/MainFrame.cpp:2373
+#: src/ui/MainFrame.cpp:612 src/ui/MainFrame.cpp:2006 src/ui/MainFrame.cpp:2380
+#: src/ui/MainFrame.cpp:2389
 msgid "Open book"
 msgstr "Відкрити книгу"
 
-#: src/ui/MainFrame.cpp:597 src/ui/MainFrame.cpp:696 src/ui/MainFrame.cpp:1799
-#: src/ui/MainFrame.cpp:2001 src/ui/MainFrame.cpp:2463
-#: src/ui/MainFrame.cpp:2479 src/ui/SettingsDialog.cpp:187
+#: src/ui/MainFrame.cpp:613 src/ui/MainFrame.cpp:712 src/ui/MainFrame.cpp:1815
+#: src/ui/MainFrame.cpp:2017 src/ui/MainFrame.cpp:2479
+#: src/ui/MainFrame.cpp:2495 src/ui/SettingsDialog.cpp:173
 msgid "Save book"
 msgstr "Зберегти книгу"
 
-#: src/ui/MainFrame.cpp:607 src/ui/MainFrame.cpp:2016
+#: src/ui/MainFrame.cpp:623 src/ui/MainFrame.cpp:2032
 msgid "Save as..."
 msgstr "Зберегти як..."
 
-#: src/ui/MainFrame.cpp:609 src/ui/MainFrame.cpp:2715 src/ui/MainFrame.cpp:2722
+#: src/ui/MainFrame.cpp:625 src/ui/MainFrame.cpp:2733 src/ui/MainFrame.cpp:2740
 msgid "Open output folder"
 msgstr "Відкрити папку збереження"
 
-#: src/ui/MainFrame.cpp:611
+#: src/ui/MainFrame.cpp:627
 msgid "Settings..."
 msgstr "Налаштування..."
 
-#: src/ui/MainFrame.cpp:614 src/ui/MainFrame.cpp:616
+#: src/ui/MainFrame.cpp:630 src/ui/MainFrame.cpp:632
 msgid "Exit"
 msgstr "Вихід"
 
-#: src/ui/MainFrame.cpp:618 src/ui/MainFrame.cpp:1657
+#: src/ui/MainFrame.cpp:634 src/ui/MainFrame.cpp:1673
 msgid "File"
 msgstr "Файл"
 
-#: src/ui/MainFrame.cpp:622
+#: src/ui/MainFrame.cpp:638
 msgid "Active only"
 msgstr "Лише активні"
 
-#: src/ui/MainFrame.cpp:623
+#: src/ui/MainFrame.cpp:639
 msgid "All books"
 msgstr "Усі книги"
 
-#: src/ui/MainFrame.cpp:624
+#: src/ui/MainFrame.cpp:640
 msgid "Deleted only"
 msgstr "Лише видалені"
 
-#: src/ui/MainFrame.cpp:626
+#: src/ui/MainFrame.cpp:642
 msgid "Search back"
 msgstr "Пошук назад"
 
-#: src/ui/MainFrame.cpp:627
+#: src/ui/MainFrame.cpp:643
 msgid "Search forward"
 msgstr "Пошук вперед"
 
-#: src/ui/MainFrame.cpp:629
+#: src/ui/MainFrame.cpp:645
 msgid "Reset column widths"
 msgstr "Скинути ширину стовпців"
 
-#: src/ui/MainFrame.cpp:630
+#: src/ui/MainFrame.cpp:646
 msgid "View"
 msgstr "Вигляд"
 
-#: src/ui/MainFrame.cpp:634
+#: src/ui/MainFrame.cpp:650
 msgid "Search syntax and shortcuts..."
 msgstr "Синтаксис пошуку та гарячі клавіші..."
 
-#: src/ui/MainFrame.cpp:636
+#: src/ui/MainFrame.cpp:652
 msgid "About LitRealm..."
 msgstr "Про LitRealm..."
 
-#: src/ui/MainFrame.cpp:637
+#: src/ui/MainFrame.cpp:653
 msgid "Help"
 msgstr "Довідка"
 
-#: src/ui/MainFrame.cpp:694 src/ui/TactileControls.cpp:1292
+#: src/ui/MainFrame.cpp:710 src/ui/TactileControls.cpp:1292
 msgid "Open"
 msgstr "Відкрити"
 
-#: src/ui/MainFrame.cpp:695
+#: src/ui/MainFrame.cpp:711
 msgid "Open book in system reader (Ctrl+Enter)"
 msgstr "Відкрити книгу в системній читалці (Ctrl+Enter)"
 
-#: src/ui/MainFrame.cpp:697
+#: src/ui/MainFrame.cpp:713
 msgid "Save in default format, or click the arrow to choose another format"
-msgstr "Зберегти у форматі за замовчуванням або натисніть стрілку, щоб вибрати інший формат"
+msgstr ""
+"Зберегти у форматі за замовчуванням або натисніть стрілку, щоб вибрати інший "
+"формат"
 
-#: src/ui/MainFrame.cpp:822
+#: src/ui/MainFrame.cpp:838
 msgid "Open a library to start"
 msgstr "Відкрийте бібліотеку, щоб почати"
 
-#: src/ui/MainFrame.cpp:824
+#: src/ui/MainFrame.cpp:840
 msgid "No library loaded"
 msgstr "Бібліотеку не завантажено"
 
-#: src/ui/MainFrame.cpp:826
+#: src/ui/MainFrame.cpp:842
 msgid "LitRealm"
 msgstr "LitRealm"
 
-#: src/ui/MainFrame.cpp:827
+#: src/ui/MainFrame.cpp:843
 msgid "Open an INPX library to browse, search, and convert books."
 msgstr "Відкрийте бібліотеку INPX для перегляду, пошуку та конвертації книг."
 
 #. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
 #. descriptions before each '|'.
-#: src/ui/MainFrame.cpp:849 src/ui/SettingsDialog.cpp:79
+#: src/ui/MainFrame.cpp:865 src/ui/SettingsDialog.cpp:63
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr "Файли INPX (*.inpx)|*.inpx|Усі файли (*.*)|*.*"
 
-#: src/ui/MainFrame.cpp:868 src/ui/SettingsDialog.cpp:434
+#: src/ui/MainFrame.cpp:884 src/ui/SettingsDialog.cpp:420
 msgid "The selected INPX file does not exist."
 msgstr "Вибраний файл INPX не існує."
 
-#: src/ui/MainFrame.cpp:868
+#: src/ui/MainFrame.cpp:884
 msgid "Open library"
 msgstr "Відкрити бібліотеку"
 
-#: src/ui/MainFrame.cpp:885
+#: src/ui/MainFrame.cpp:901
 msgid "Loading library..."
 msgstr "Завантаження бібліотеки..."
 
-#: src/ui/MainFrame.cpp:982 src/ui/MainFrame.cpp:1231
+#: src/ui/MainFrame.cpp:998 src/ui/MainFrame.cpp:1247
 msgid "Library loaded"
 msgstr "Бібліотеку завантажено"
 
-#: src/ui/MainFrame.cpp:992 src/ui/MainFrame.cpp:1189 src/ui/MainFrame.cpp:1190
+#: src/ui/MainFrame.cpp:1008 src/ui/MainFrame.cpp:1205
+#: src/ui/MainFrame.cpp:1206
 msgid "Library load failed"
 msgstr "Не вдалося завантажити бібліотеку"
 
-#: src/ui/MainFrame.cpp:1094
+#: src/ui/MainFrame.cpp:1110
 #, c-format
 msgid "Selected: %s"
 msgstr "Вибрано: %s"
 
-#: src/ui/MainFrame.cpp:1113
+#: src/ui/MainFrame.cpp:1129
 msgid "Library"
 msgstr "Бібліотека"
 
-#: src/ui/MainFrame.cpp:1128
+#: src/ui/MainFrame.cpp:1144
 #, c-format
 msgid "%s item skipped"
 msgid_plural "%s items skipped"
@@ -364,11 +390,11 @@ msgstr[0] "%s запис пропущено"
 msgstr[1] "%s записи пропущено"
 msgstr[2] "%s записів пропущено"
 
-#: src/ui/MainFrame.cpp:1149
+#: src/ui/MainFrame.cpp:1165
 msgid "Preparing catalog..."
 msgstr "Підготовка каталогу..."
 
-#: src/ui/MainFrame.cpp:1153
+#: src/ui/MainFrame.cpp:1169
 #, c-format
 msgid "Loading %s/%s, %s book"
 msgid_plural "Loading %s/%s, %s books"
@@ -376,36 +402,36 @@ msgstr[0] "Завантаження %s/%s, %s книга"
 msgstr[1] "Завантаження %s/%s, %s книги"
 msgstr[2] "Завантаження %s/%s, %s книг"
 
-#: src/ui/MainFrame.cpp:1313
+#: src/ui/MainFrame.cpp:1329
 msgid "Type at least 3 characters in each word"
 msgstr "Введіть щонайменше 3 символи в кожному слові"
 
-#: src/ui/MainFrame.cpp:1315
+#: src/ui/MainFrame.cpp:1331
 msgid "Type at least 3 characters in each word to search."
 msgstr "Введіть щонайменше 3 символи в кожному слові для пошуку."
 
-#: src/ui/MainFrame.cpp:1350
+#: src/ui/MainFrame.cpp:1366
 msgid "Searching..."
 msgstr "Пошук..."
 
-#: src/ui/MainFrame.cpp:1385
+#: src/ui/MainFrame.cpp:1401
 #, c-format
 msgid "Sorted in %.0f ms"
 msgstr "Відсортовано за %.0f мс"
 
-#: src/ui/MainFrame.cpp:1393
+#: src/ui/MainFrame.cpp:1409
 msgid "Search failed"
 msgstr "Помилка пошуку"
 
-#: src/ui/MainFrame.cpp:1406
+#: src/ui/MainFrame.cpp:1422
 msgid "No books found"
 msgstr "Книги не знайдено"
 
-#: src/ui/MainFrame.cpp:1407
+#: src/ui/MainFrame.cpp:1423
 msgid "No books match the query."
 msgstr "Жодна книга не відповідає запиту."
 
-#: src/ui/MainFrame.cpp:1411
+#: src/ui/MainFrame.cpp:1427
 #, c-format
 msgid "Found %s book"
 msgid_plural "Found %s books"
@@ -413,63 +439,63 @@ msgstr[0] "Знайдено %s книгу"
 msgstr[1] "Знайдено %s книги"
 msgstr[2] "Знайдено %s книг"
 
-#: src/ui/MainFrame.cpp:1415
+#: src/ui/MainFrame.cpp:1431
 #, c-format
 msgid "Search finished in %.0f ms"
 msgstr "Пошук завершено за %.0f мс"
 
-#: src/ui/MainFrame.cpp:1433 src/ui/MainFrame.cpp:1917
+#: src/ui/MainFrame.cpp:1449 src/ui/MainFrame.cpp:1933
 msgid "Sorting..."
 msgstr "Сортування..."
 
-#: src/ui/MainFrame.cpp:1459
+#: src/ui/MainFrame.cpp:1475
 #, c-format
 msgid "Shown %s of %s"
 msgstr "Показано %s із %s"
 
 #. TRANSLATORS: %s is the number of books hidden by the Active only filter.
-#: src/ui/MainFrame.cpp:1463
+#: src/ui/MainFrame.cpp:1479
 #, c-format
 msgid " (%s hidden as deleted)"
 msgstr " (%s приховано як видалені)"
 
-#: src/ui/MainFrame.cpp:1557
+#: src/ui/MainFrame.cpp:1573
 msgid "Select a book to see its details."
 msgstr "Виберіть книгу, щоб побачити відомості."
 
-#: src/ui/MainFrame.cpp:1584
+#: src/ui/MainFrame.cpp:1600
 msgid "Keywords"
 msgstr "Ключові слова"
 
-#: src/ui/MainFrame.cpp:1629
+#: src/ui/MainFrame.cpp:1645
 msgid "Authors"
 msgstr "Автори"
 
-#: src/ui/MainFrame.cpp:1641
+#: src/ui/MainFrame.cpp:1657
 msgid "Genres"
 msgstr "Жанри"
 
-#: src/ui/MainFrame.cpp:1644
+#: src/ui/MainFrame.cpp:1660
 msgid "Date"
 msgstr "Дата"
 
-#: src/ui/MainFrame.cpp:1661
+#: src/ui/MainFrame.cpp:1677
 msgid "Archive"
 msgstr "Архів"
 
-#: src/ui/MainFrame.cpp:1664
+#: src/ui/MainFrame.cpp:1680
 msgid "LibID"
 msgstr "LibID"
 
-#: src/ui/MainFrame.cpp:1673
+#: src/ui/MainFrame.cpp:1689
 msgid "Collection"
 msgstr "Колекція"
 
-#: src/ui/MainFrame.cpp:1686 src/ui/MainFrame.cpp:1944
+#: src/ui/MainFrame.cpp:1702 src/ui/MainFrame.cpp:1960
 msgid "Annotation"
 msgstr "Анотація"
 
-#: src/ui/MainFrame.cpp:1798
+#: src/ui/MainFrame.cpp:1814
 #, c-format
 msgid "Save %s book"
 msgid_plural "Save %s books"
@@ -477,7 +503,7 @@ msgstr[0] "Зберегти %s книгу"
 msgstr[1] "Зберегти %s книги"
 msgstr[2] "Зберегти %s книг"
 
-#: src/ui/MainFrame.cpp:1828
+#: src/ui/MainFrame.cpp:1844
 #, c-format
 msgid "Save %s book (%s)"
 msgid_plural "Save %s books (%s)"
@@ -485,12 +511,12 @@ msgstr[0] "Зберегти %s книгу (%s)"
 msgstr[1] "Зберегти %s книги (%s)"
 msgstr[2] "Зберегти %s книг (%s)"
 
-#: src/ui/MainFrame.cpp:1834
+#: src/ui/MainFrame.cpp:1850
 #, c-format
 msgid "Save as %s"
 msgstr "Зберегти як %s"
 
-#: src/ui/MainFrame.cpp:1996
+#: src/ui/MainFrame.cpp:2012
 #, c-format
 msgid "Save %s book..."
 msgid_plural "Save %s books..."
@@ -498,7 +524,7 @@ msgstr[0] "Зберегти %s книгу..."
 msgstr[1] "Зберегти %s книги..."
 msgstr[2] "Зберегти %s книг..."
 
-#: src/ui/MainFrame.cpp:2014
+#: src/ui/MainFrame.cpp:2030
 #, c-format
 msgid "Save %s book as..."
 msgid_plural "Save %s books as..."
@@ -506,31 +532,31 @@ msgstr[0] "Зберегти %s книгу як..."
 msgstr[1] "Зберегти %s книги як..."
 msgstr[2] "Зберегти %s книг як..."
 
-#: src/ui/MainFrame.cpp:2018
+#: src/ui/MainFrame.cpp:2034
 msgid "Save entire series"
 msgstr "Зберегти всю серію"
 
-#: src/ui/MainFrame.cpp:2022
+#: src/ui/MainFrame.cpp:2038
 msgid "Show all books by author"
 msgstr "Показати всі книги автора"
 
-#: src/ui/MainFrame.cpp:2024
+#: src/ui/MainFrame.cpp:2040
 msgid "Show series"
 msgstr "Показати серію"
 
-#: src/ui/MainFrame.cpp:2028
+#: src/ui/MainFrame.cpp:2044
 msgid "Copy title and author"
 msgstr "Копіювати назву й автора"
 
-#: src/ui/MainFrame.cpp:2029
+#: src/ui/MainFrame.cpp:2045
 msgid "Copy LibID"
 msgstr "Копіювати LibID"
 
-#: src/ui/MainFrame.cpp:2243
+#: src/ui/MainFrame.cpp:2259
 msgid "Select output folder"
 msgstr "Виберіть папку збереження"
 
-#: src/ui/MainFrame.cpp:2292
+#: src/ui/MainFrame.cpp:2308
 #, c-format
 msgid "Export %s book to the output folder?"
 msgid_plural "Export %s books to the output folder?"
@@ -538,57 +564,57 @@ msgstr[0] "Експортувати %s книгу до папки збереже
 msgstr[1] "Експортувати %s книги до папки збереження?"
 msgstr[2] "Експортувати %s книг до папки збереження?"
 
-#: src/ui/MainFrame.cpp:2296 src/ui/MainFrame.cpp:2421
-#: src/ui/MainFrame.cpp:2463 src/ui/MainFrame.cpp:2479
-#: src/ui/MainFrame.cpp:2512
+#: src/ui/MainFrame.cpp:2312 src/ui/MainFrame.cpp:2437
+#: src/ui/MainFrame.cpp:2479 src/ui/MainFrame.cpp:2495
+#: src/ui/MainFrame.cpp:2528
 msgid "Save books"
 msgstr "Збереження книг"
 
-#: src/ui/MainFrame.cpp:2319
+#: src/ui/MainFrame.cpp:2335
 msgid "Saving book..."
 msgstr "Збереження книги..."
 
-#: src/ui/MainFrame.cpp:2320
+#: src/ui/MainFrame.cpp:2336
 #, c-format
 msgid "Exporting 0/%s..."
 msgstr "Експорт 0/%s..."
 
-#: src/ui/MainFrame.cpp:2331
+#: src/ui/MainFrame.cpp:2347
 msgid "Opening book..."
 msgstr "Відкриття книги..."
 
-#: src/ui/MainFrame.cpp:2342
+#: src/ui/MainFrame.cpp:2358
 #, c-format
 msgid "Exporting %s/%s..."
 msgstr "Експорт %s/%s..."
 
-#: src/ui/MainFrame.cpp:2359
+#: src/ui/MainFrame.cpp:2375
 msgid "Opened:"
 msgstr "Відкрито:"
 
-#: src/ui/MainFrame.cpp:2363
+#: src/ui/MainFrame.cpp:2379
 msgid "Could not launch the system application for this file."
 msgstr "Не вдалося запустити системний застосунок для цього файлу."
 
-#: src/ui/MainFrame.cpp:2367 src/ui/MainFrame.cpp:2374
+#: src/ui/MainFrame.cpp:2383 src/ui/MainFrame.cpp:2390
 msgid "Open failed"
 msgstr "Помилка відкриття"
 
-#: src/ui/MainFrame.cpp:2391
+#: src/ui/MainFrame.cpp:2407
 #, c-format
 msgid "... and %s more"
 msgstr "... та ще %s"
 
-#: src/ui/MainFrame.cpp:2409
+#: src/ui/MainFrame.cpp:2425
 msgid "Saved:"
 msgstr "Збережено:"
 
-#: src/ui/MainFrame.cpp:2410
+#: src/ui/MainFrame.cpp:2426
 #, c-format
 msgid "Saved: %s"
 msgstr "Збережено: %s"
 
-#: src/ui/MainFrame.cpp:2415
+#: src/ui/MainFrame.cpp:2431
 #, c-format
 msgid "Saved %s book"
 msgid_plural "Saved %s books"
@@ -596,7 +622,7 @@ msgstr[0] "Збережено %s книгу"
 msgstr[1] "Збережено %s книги"
 msgstr[2] "Збережено %s книг"
 
-#: src/ui/MainFrame.cpp:2417
+#: src/ui/MainFrame.cpp:2433
 #, c-format
 msgid ""
 "Saved %s book to:\n"
@@ -614,7 +640,7 @@ msgstr[2] ""
 "Збережено %s книг до:\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2431 src/ui/MainFrame.cpp:2490
+#: src/ui/MainFrame.cpp:2447 src/ui/MainFrame.cpp:2506
 #, c-format
 msgid ""
 "Output folder:\n"
@@ -623,12 +649,12 @@ msgstr ""
 "Папка збереження:\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2435 src/ui/MainFrame.cpp:2498
+#: src/ui/MainFrame.cpp:2451 src/ui/MainFrame.cpp:2514
 #, c-format
 msgid "Saved (%s):"
 msgstr "Збережено (%s):"
 
-#: src/ui/MainFrame.cpp:2442 src/ui/MainFrame.cpp:2505
+#: src/ui/MainFrame.cpp:2458 src/ui/MainFrame.cpp:2521
 #, c-format
 msgid "Skipped (already exists, %s):"
 msgid_plural "Skipped (already exist, %s):"
@@ -636,7 +662,7 @@ msgstr[0] "Пропущено (вже існує, %s):"
 msgstr[1] "Пропущено (вже існують, %s):"
 msgstr[2] "Пропущено (вже існують, %s):"
 
-#: src/ui/MainFrame.cpp:2451
+#: src/ui/MainFrame.cpp:2467
 #, c-format
 msgid "Skipped %s existing file"
 msgid_plural "Skipped %s existing files"
@@ -644,12 +670,12 @@ msgstr[0] "Пропущено %s наявний файл"
 msgstr[1] "Пропущено %s наявні файли"
 msgstr[2] "Пропущено %s наявних файлів"
 
-#: src/ui/MainFrame.cpp:2458
+#: src/ui/MainFrame.cpp:2474
 #, c-format
 msgid "Saved %s, skipped %s"
 msgstr "Збережено: %s, пропущено: %s"
 
-#: src/ui/MainFrame.cpp:2482 src/ui/MainFrame.cpp:2492
+#: src/ui/MainFrame.cpp:2498 src/ui/MainFrame.cpp:2508
 #, c-format
 msgid ""
 "Failed: %s\n"
@@ -658,130 +684,132 @@ msgstr ""
 "Помилок: %s\n"
 "Перша помилка: %s"
 
-#: src/ui/MainFrame.cpp:2486
+#: src/ui/MainFrame.cpp:2502
 msgid "Export failed"
 msgstr "Помилка експорту"
 
-#: src/ui/MainFrame.cpp:2516
+#: src/ui/MainFrame.cpp:2532
 #, c-format
 msgid "Saved %s, skipped %s, failed %s"
 msgstr "Збережено: %s, пропущено: %s, помилок: %s"
 
-#: src/ui/MainFrame.cpp:2602
+#: src/ui/MainFrame.cpp:2620
 msgid "The language change takes effect after restart."
 msgstr "Зміна мови набуде чинності після перезапуску."
 
-#: src/ui/MainFrame.cpp:2602 src/ui/SettingsDialog.cpp:39
-#: src/ui/SettingsDialog.cpp:434 src/ui/SettingsDialog.cpp:450
-#: src/ui/SettingsDialog.cpp:464
+#: src/ui/MainFrame.cpp:2620 src/ui/SettingsDialog.cpp:23
+#: src/ui/SettingsDialog.cpp:420 src/ui/SettingsDialog.cpp:436
+#: src/ui/SettingsDialog.cpp:450
 msgid "Settings"
 msgstr "Налаштування"
 
-#: src/ui/MainFrame.cpp:2715
+#: src/ui/MainFrame.cpp:2733
 msgid "No output folder is configured yet."
 msgstr "Папку збереження ще не налаштовано."
 
-#: src/ui/MainFrame.cpp:2722
+#: src/ui/MainFrame.cpp:2740
 msgid "The configured output folder does not exist."
 msgstr "Налаштована папка збереження не існує."
 
-#: src/ui/MainFrame.cpp:2871
+#: src/ui/MainFrame.cpp:2889
 msgid "(Empty)"
 msgstr "(Порожньо)"
 
-#: src/ui/MainFrame.cpp:2885
+#: src/ui/MainFrame.cpp:2903
 msgid "Clear recent"
 msgstr "Очистити список"
 
-#: src/ui/SettingsDialog.cpp:71
+#: src/ui/SettingsDialog.cpp:55
 msgid "Library (INPX):"
 msgstr "Бібліотека (INPX):"
 
-#: src/ui/SettingsDialog.cpp:78
+#: src/ui/SettingsDialog.cpp:62
 msgid "Select a file"
 msgstr "Виберіть файл"
 
-#: src/ui/SettingsDialog.cpp:87
+#: src/ui/SettingsDialog.cpp:71
 msgid "Clear"
 msgstr "Очистити"
 
-#: src/ui/SettingsDialog.cpp:88
+#: src/ui/SettingsDialog.cpp:72
 msgid "Clear the configured library path"
 msgstr "Очистити налаштований шлях до бібліотеки"
 
-#: src/ui/SettingsDialog.cpp:104
+#: src/ui/SettingsDialog.cpp:88
 msgid "Output folder:"
 msgstr "Папка збереження:"
 
-#: src/ui/SettingsDialog.cpp:109
+#: src/ui/SettingsDialog.cpp:93
 msgid "Select a folder"
 msgstr "Виберіть папку"
 
-#: src/ui/SettingsDialog.cpp:120
+#: src/ui/SettingsDialog.cpp:104
 msgid "Export format:"
 msgstr "Формат експорту:"
 
-#: src/ui/SettingsDialog.cpp:137
+#: src/ui/SettingsDialog.cpp:121
 msgid "Theme:"
 msgstr "Тема:"
 
-#: src/ui/SettingsDialog.cpp:139 src/ui/SettingsDialog.cpp:157
+#: src/ui/SettingsDialog.cpp:123 src/ui/SettingsDialog.cpp:141
 msgid "System default"
 msgstr "Системна за замовчуванням"
 
-#: src/ui/SettingsDialog.cpp:140
+#: src/ui/SettingsDialog.cpp:124
 msgid "Classic Light"
 msgstr "Класична світла"
 
-#: src/ui/SettingsDialog.cpp:141
+#: src/ui/SettingsDialog.cpp:125
 msgid "Classic Dark"
 msgstr "Класична темна"
 
-#: src/ui/SettingsDialog.cpp:155
+#: src/ui/SettingsDialog.cpp:139
 msgid "Language:"
 msgstr "Мова:"
 
-#: src/ui/SettingsDialog.cpp:185
+#: src/ui/SettingsDialog.cpp:171
 msgid "Double-click book:"
 msgstr "Подвійне клацання по книзі:"
 
-#: src/ui/SettingsDialog.cpp:188
+#: src/ui/SettingsDialog.cpp:174
 msgid "Open in reader"
 msgstr "Відкрити в читалці"
 
-#: src/ui/SettingsDialog.cpp:198
+#: src/ui/SettingsDialog.cpp:184
 msgid "File name template:"
 msgstr "Шаблон імені файлу:"
 
-#: src/ui/SettingsDialog.cpp:205
+#: src/ui/SettingsDialog.cpp:191
 msgid "Reset"
 msgstr "Скинути"
 
-#: src/ui/SettingsDialog.cpp:206
+#: src/ui/SettingsDialog.cpp:192
 msgid "Restore the default file name template"
 msgstr "Відновити шаблон імені файлу за замовчуванням"
 
-#: src/ui/SettingsDialog.cpp:221
+#: src/ui/SettingsDialog.cpp:207
 msgid "Insert variable:"
 msgstr "Вставити змінну:"
 
-#: src/ui/SettingsDialog.cpp:224
+#: src/ui/SettingsDialog.cpp:210
 msgid "Click or focus a variable to insert it at the cursor."
-msgstr "Натисніть або виберіть змінну з клавіатури, щоб вставити її в позицію курсора."
+msgstr ""
+"Натисніть або виберіть змінну з клавіатури, щоб вставити її в позицію "
+"курсора."
 
-#: src/ui/SettingsDialog.cpp:255 src/ui/SettingsDialog.cpp:383
+#: src/ui/SettingsDialog.cpp:241 src/ui/SettingsDialog.cpp:369
 msgid "Preview:"
 msgstr "Приклад:"
 
-#: src/ui/SettingsDialog.cpp:261
+#: src/ui/SettingsDialog.cpp:247
 msgid "OK"
 msgstr "ОК"
 
-#: src/ui/SettingsDialog.cpp:262
+#: src/ui/SettingsDialog.cpp:248
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: src/ui/SettingsDialog.cpp:450
+#: src/ui/SettingsDialog.cpp:436
 msgid "The selected output folder does not exist."
 msgstr "Вибрана папка збереження не існує."
 
@@ -982,14 +1010,17 @@ msgstr "не вдалося записати файл: «%s»"
 #, c-format
 msgid ""
 "can not replace file \"%s\": \"%s\" already exists or can not be checked"
-msgstr "не вдалося замінити файл «%s»: «%s» уже існує або недоступний для перевірки"
+msgstr ""
+"не вдалося замінити файл «%s»: «%s» уже існує або недоступний для перевірки"
 
 #: src/books_export.cpp:980
 #, c-format
 msgid ""
 "can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
 "is kept as \"%s\""
-msgstr "не вдалося замінити файл «%s»: %s; відновити попередній файл не вдалося (%s), його збережено як «%s»"
+msgstr ""
+"не вдалося замінити файл «%s»: %s; відновити попередній файл не вдалося "
+"(%s), його збережено як «%s»"
 
 #: src/books_export.cpp:998
 #, c-format

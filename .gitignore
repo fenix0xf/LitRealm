@@ -3,3 +3,4 @@
 .idea/
 cmake-build-*/
 assets/i18n/**/*.mo
+src/version.h
