@@ -94,6 +94,26 @@ cmake --preset win64-debug
 cmake --build --preset win64-debug -j
 ```
 
+### Release Archives
+
+To build both Release presets (`linux-release` and `win64-release`), run their
+unit test suites, verify clean version metadata and stripped local source paths,
+and package standalone archives ready for GitHub Releases:
+
+```sh
+./scripts/build-release.py
+```
+
+Requirements: a clean working tree (including submodules), at least one git tag
+on `HEAD`, Python 3, `git`, `cmake`, `ninja`, `gettext` (`msgfmt`, required so
+all UI translation catalogs are compiled), `7z`, the Linux GCC/GTK 3 and
+MinGW-w64 toolchains (`gcc`/`g++`/`windres`), and `ctest` + `wine`/`wine64`
+(unless `--skip-tests` is passed). Output files
+(`LitRealm-<version>-linux-x86_64.tar.gz`,
+`LitRealm-<version>-windows-x86_64.7z`, and `SHA256SUMS.txt`) are written to
+the gitignored `cmake-build-releases/<version>/` directory (optional flags:
+`--clean`, `--skip-tests`, `-j/--jobs`).
+
 ## Run
 
 Open a library from `File -> Open...`, or pass its path as the first command
