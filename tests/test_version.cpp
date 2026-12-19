@@ -60,9 +60,22 @@ namespace
         const std::regex date_re{R"(^\d{4}-\d{2}-\d{2}$)"};
         const std::regex time_re{R"(^\d{2}:\d{2}:\d{2}$)"};
         tests::expect(std::regex_match(std::string{build_date}, date_re), "build date must be YYYY-MM-DD");
-        tests::expect(std::regex_match(std::string{build_time}, time_re), "build time must be HH:MM:SS");
+#ifdef NDEBUG
+        tests::expect(std::regex_match(std::string{build_time}, time_re), "release build time must be HH:MM:SS");
         tests::expect(build_timestamp == std::string{build_date} + " " + std::string{build_time},
-                      "build timestamp must combine build date and build time");
+                      "release build timestamp must combine build date and build time");
+#else
+        if (build_time.empty())
+        {
+            tests::expect(build_timestamp == build_date, "debug build timestamp must equal build date");
+        }
+        else
+        {
+            tests::expect(std::regex_match(std::string{build_time}, time_re), "non-empty build time must be HH:MM:SS");
+            tests::expect(build_timestamp == std::string{build_date} + " " + std::string{build_time},
+                          "build timestamp must combine build date and build time");
+        }
+#endif
 
         tests::expect(!author.empty() && !copyright.empty() && license == "MIT",
                       "author, copyright, and license metadata must be populated");
@@ -116,13 +129,12 @@ namespace
                            const std::string&           maj,
                            const std::string&           min,
                            const std::string&           pat,
-                           const std::string&           env_prefix = {})
+                           const std::string&           build_type = "Release")
         {
             const std::string cmd = std::format(
-                "{}cmake -DSOURCE_DIR=\"{}\" -DTEMPLATE_FILE=\"{}\" -DOUTPUT_FILE=\"{}\" "
+                "cmake -DSOURCE_DIR=\"{}\" -DTEMPLATE_FILE=\"{}\" -DOUTPUT_FILE=\"{}\" "
                 "-DVERSION=\"{}\" -DVERSION_MAJOR=\"{}\" -DVERSION_MINOR=\"{}\" -DVERSION_PATCH=\"{}\" "
-                "-P \"{}\" >/dev/null 2>&1",
-                env_prefix,
+                "-DBUILD_TYPE=\"{}\" -P \"{}\" >/dev/null 2>&1",
                 src_dir.string(),
                 tmpl.string(),
                 out_header.string(),
@@ -130,12 +142,13 @@ namespace
                 maj,
                 min,
                 pat,
+                build_type,
                 script.string());
             return std::system(cmd.c_str());
         };
 
-        // 1. Clean git repo + empty PATCH defaults to 0.
-        tests::expect(run_gen(repo_dir, "2.3", "2", "3", "") == 0, "clean repo generation must succeed");
+        // 1. Clean git repo in Release mode + empty PATCH defaults to 0 + full date & time.
+        tests::expect(run_gen(repo_dir, "2.3", "2", "3", "", "Release") == 0, "clean repo generation must succeed");
         {
             const std::string h = read_file_text(out_header);
             tests::expect(h.contains("#define LITREALM_VERSION         \"2.3\""), "version string 2.3");
@@ -143,6 +156,18 @@ namespace
             tests::expect(h.contains("#define LITREALM_GIT_DIRTY       0"), "clean repo must have DIRTY=0");
             tests::expect(!h.contains("-dirty\""), "clean repo revision must not end with -dirty");
             tests::expect(!h.contains("\"unknown\""), "clean repo must resolve commit hash");
+            tests::expect(!h.contains("#define LITREALM_BUILD_TIME      \"\""),
+                          "Release build must populate build time");
+        }
+
+        // 1b. Debug mode omits build time and keeps date-only timestamp (stable across same-day rebuilds).
+        tests::expect(run_gen(repo_dir, "1.0", "1", "0", "", "Debug") == 0, "debug generation must succeed");
+        {
+            const std::string h = read_file_text(out_header);
+            tests::expect(h.contains("#define LITREALM_BUILD_TIME      \"\""), "Debug build time must be empty");
+            const std::regex debug_ts_re{R"(#define LITREALM_BUILD_TIMESTAMP "\d{4}-\d{2}-\d{2}")"};
+            tests::expect(std::regex_search(h, debug_ts_re), "Debug build timestamp must be date-only YYYY-MM-DD");
+            tests::expect(h.contains("#define LITREALM_GIT_DIRTY       0"), "Debug still reports clean git state");
         }
 
         // 2. Non-git directory nested inside an enclosing git repo must fall back to "unknown".

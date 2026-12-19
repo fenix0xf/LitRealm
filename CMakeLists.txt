@@ -93,7 +93,7 @@ set(litrealm_wx_libraries wx::core wx::base wx::html)
 #################################
 set(LITREALM_VERSION_HEADER "${CMAKE_SOURCE_DIR}/src/version.h")
 set(LITREALM_VERSION_STAMP "${CMAKE_CURRENT_BINARY_DIR}/version.stamp")
-set(LITREALM_VERSION_ARGS
+set(LITREALM_VERSION_COMMON_ARGS
     -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
     -DTEMPLATE_FILE=${CMAKE_SOURCE_DIR}/cmake/version.h.in
     -DOUTPUT_FILE=${LITREALM_VERSION_HEADER}
@@ -102,16 +102,22 @@ set(LITREALM_VERSION_ARGS
     -DVERSION_MAJOR=${PROJECT_VERSION_MAJOR}
     -DVERSION_MINOR=${PROJECT_VERSION_MINOR}
     -DVERSION_PATCH=${PROJECT_VERSION_PATCH}
-    -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersion.cmake
 )
 # Ensure src/version.h exists immediately after configure (for IDEs and dependency scanning).
-execute_process(COMMAND ${CMAKE_COMMAND} ${LITREALM_VERSION_ARGS} COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${CMAKE_COMMAND}
+                        ${LITREALM_VERSION_COMMON_ARGS}
+                        -DBUILD_TYPE=${CMAKE_BUILD_TYPE}
+                        -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersion.cmake
+                COMMAND_ERROR_IS_FATAL ANY)
 
-# Refresh commit hash, dirty state, and build date/time on every build.
+# Refresh commit hash, dirty state, and build date (plus time outside Debug) on every build.
 # Track a build-local stamp byproduct so dependent TUs recompile in the same build while `--target clean`
 # in one preset never deletes the shared src/version.h.
 add_custom_target(generate_version ALL
-                  COMMAND ${CMAKE_COMMAND} ${LITREALM_VERSION_ARGS}
+                  COMMAND ${CMAKE_COMMAND}
+                          ${LITREALM_VERSION_COMMON_ARGS}
+                          -DBUILD_TYPE=$<CONFIG>
+                          -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersion.cmake
                   BYPRODUCTS "${LITREALM_VERSION_STAMP}"
                   COMMENT "Update src/version.h"
                   VERBATIM)
