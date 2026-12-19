@@ -22,6 +22,14 @@ if (NOT ((LINUX OR (WIN32 AND MINGW))
         "Supported targets: Linux (GCC) and Windows cross-compilation (MinGW-w64 GCC).")
 endif ()
 
+# Strip local absolute source and build paths from __FILE__ and debug metadata in Release builds
+# (including static wxWidgets libraries built via add_subdirectory below).
+# GCC applies the last matching -ffile-prefix-map, so map CMAKE_BINARY_DIR after CMAKE_SOURCE_DIR.
+add_compile_options(
+    "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.>"
+    "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANGUAGE:C,CXX>>:-ffile-prefix-map=${CMAKE_BINARY_DIR}=build>"
+)
+
 
 ###########################
 ### Find wxWidgets libs ###
