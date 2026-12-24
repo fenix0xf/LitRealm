@@ -629,4 +629,132 @@ namespace
             }
         }
     }};
+
+    tests::test_adder export_policies_and_open_format{"export.conflict_policies_and_open_format", []
+    {
+        wxInitializer initializer;
+        tests::expect(initializer.IsOk(), "wxWidgets must initialize");
+
+        auto f1 = tests::make_default_fields("6101", "ConflictBook");
+        auto f2 = tests::make_default_fields("6102", "ConflictBook");
+        auto f3 = tests::make_default_fields("6103", "PdfBook");
+        f3[9]   = "pdf";
+
+        const auto inpx_path = tests::write_temp_inpx("export_policies.inpx",
+        {
+            {"a.inp", tests::make_inp_line(f1) + "\n" + tests::make_inp_line(f2) + "\n" + tests::make_inp_line(f3) + "\n"},
+        });
+
+        const std::string fb2_xml =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+            "<FictionBook xmlns=\"http://www.gribuser.ru/xml/fictionbook/2.0\">"
+            "<description><title-info><book-title>ConflictBook</book-title><lang>ru</lang></title-info></description>"
+            "<body><section><p>Hello world</p></section></body></FictionBook>";
+
+        const auto zip_path = inpx_path.parent_path() / "a.zip";
+        {
+            mzip::zip_file arc;
+            (void)arc.writestr("f1.fb2", fb2_xml);
+            (void)arc.writestr("f1.pdf", "%PDF-1.4\n");
+            (void)arc.save(zip_path);
+        }
+
+        litrealm::inpx_loader loader;
+        auto                  loaded = loader.load(inpx_path);
+        tests::expect(loaded.has_value(), "load succeeded");
+
+        if (loaded)
+        {
+            auto       col     = std::make_shared<litrealm::book_collection>(std::move(*loaded));
+            const auto out_dir = std::filesystem::temp_directory_path() / "litrealm_tests" / "svc_policies";
+            std::error_code ec;
+            std::filesystem::remove_all(out_dir, ec);
+            std::filesystem::create_directories(out_dir, ec);
+
+            struct sink_handler : wxEvtHandler
+            {
+                std::mutex                         mu;
+                std::condition_variable            cv;
+                std::shared_ptr<ui::export_result> last;
+                size_t                             count{};
+
+                void QueueEvent(wxEvent* event) override
+                {
+                    std::unique_ptr<wxEvent> owned{event};
+                    if (owned->GetEventType() == EVT_EXPORT_DONE)
+                    {
+                        auto* te = static_cast<wxThreadEvent*>(owned.get());
+                        {
+                            std::lock_guard lk{mu};
+                            last = te->GetPayload<std::shared_ptr<ui::export_result>>();
+                            ++count;
+                        }
+                        cv.notify_all();
+                    }
+                }
+
+                std::shared_ptr<ui::export_result> wait_for(size_t expected)
+                {
+                    std::unique_lock lk{mu};
+                    cv.wait_for(lk, std::chrono::seconds{10}, [&] { return count >= expected; });
+                    return count >= expected ? last : nullptr;
+                }
+            };
+
+            sink_handler     sink;
+            ui::ExportService svc{&sink};
+
+            const auto& b1  = col->data.at(6101);
+            const auto& b2  = col->data.at(6102);
+            const auto& pdf = col->data.at(6103);
+
+            // 1. Pre-create target file, then overwrite it.
+            const auto existing = out_dir / "ConflictBook.fb2";
+            {
+                std::ofstream out{existing};
+                out << "OLD";
+            }
+            svc.export_books(col, {&b1}, out_dir, "{title}", litrealm::export_format::original, false, litrealm::conflict_policy::overwrite);
+            auto r1 = sink.wait_for(1);
+            tests::expect(r1 && r1->succeeded == 1 && r1->skipped == 0, "overwrite replaces existing file");
+            {
+                std::ifstream in{existing};
+                std::string   content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+                tests::expect(content.find("<FictionBook") != std::string::npos, "overwritten file has new content");
+            }
+
+            // 2. Auto-rename handles both existing on disk and same-batch collision on compound .fb2.zip.
+            svc.export_books(col, {&b1, &b2}, out_dir, "{title}", litrealm::export_format::fb2_zip, false, litrealm::conflict_policy::auto_rename);
+            auto r2 = sink.wait_for(2);
+            tests::expect(r2 && r2->succeeded == 2 && r2->skipped == 0, "auto_rename saves both colliding books");
+            tests::expect(std::filesystem::exists(out_dir / "ConflictBook.fb2.zip"), "first .fb2.zip created");
+            tests::expect(std::filesystem::exists(out_dir / "ConflictBook (2).fb2.zip"), "second .fb2.zip auto-renamed before compound ext");
+
+            // 3. open_book converts FB2 to EPUB 3 and falls back to Original for PDF.
+            const auto open_dir = out_dir / "open";
+            svc.open_book(col, b1, open_dir, litrealm::export_format::epub3);
+            auto r3 = sink.wait_for(3);
+            tests::expect(r3 && r3->open_in_reader && r3->succeeded == 1 && r3->last_path.extension() == ".epub",
+                          "open_book converts FB2 to EPUB 3");
+
+            svc.open_book(col, pdf, open_dir, litrealm::export_format::epub3);
+            auto r4 = sink.wait_for(4);
+            tests::expect(r4 && r4->open_in_reader && r4->succeeded == 1 && r4->last_path.extension() == ".pdf",
+                          "open_book falls back to Original for PDF");
+
+            // 4. cancel_current cancels queued/in-flight batch cleanly without exporting the full batch.
+            std::vector<const litrealm::book_item*> many(200, &b1);
+            svc.export_books(col, std::move(many), out_dir, "{title}-{libid}", litrealm::export_format::epub3, false, litrealm::conflict_policy::auto_rename);
+            svc.cancel_current();
+            auto r5 = sink.wait_for(5);
+            tests::expect(r5 != nullptr && r5->cancelled && r5->succeeded < 200,
+                          "cancelled batch emits EVT_EXPORT_DONE with cancelled=true and stops early");
+
+            svc.stop();
+            std::filesystem::remove_all(out_dir, ec);
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
 }

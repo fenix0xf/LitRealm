@@ -237,6 +237,47 @@ namespace
         std::filesystem::remove(inpx_path);
     }};
 
+    tests::test_adder cover_fb2_in_zip_ext{"cover.fb2_in_zip_ext", []
+    {
+        // INPX records with FILE="f1.fb2" and EXT="zip" must also extract FB2 covers.
+        mzip::zip_file inner;
+        tests::expect(inner.writestr("book.fb2", make_fb2("utf-8", true, true)).has_value(), "write inner FB2");
+        auto inner_bytes = inner.save_to_bytes();
+        tests::expect(inner_bytes.has_value(), "build inner zip");
+        if (!inner_bytes) return;
+
+        auto fields = tests::make_default_fields("5009", "Nested zip cover");
+        fields[5]   = "f1.fb2";
+        fields[9]   = "zip";
+
+        const auto inpx_path = tests::write_temp_inpx("cover_fb2_in_zip_ext.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+        const auto zip_path = inpx_path.parent_path() / "a.zip";
+
+        mzip::zip_file outer;
+        tests::expect(outer.writestr("f1.fb2.zip", std::span<const std::byte>{*inner_bytes}).has_value(), "write outer member");
+        tests::expect(outer.save(zip_path).has_value(), "save outer zip");
+
+        litrealm::inpx_loader loader;
+        auto                  collection = loader.load(inpx_path);
+        tests::expect(collection.has_value(), "load must succeed");
+        if (collection)
+        {
+            const auto it = collection->data.find(5009);
+            tests::expect(it != collection->data.end(), "book 5009 present");
+            if (it != collection->data.end())
+            {
+                const auto cover = litrealm::extract_cover(*collection, it->second);
+                tests::expect(cover.has_value() && is_png(*cover), "FILE=*.fb2 EXT=zip cover is decoded as PNG");
+            }
+        }
+
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
+
     tests::test_adder cover_broken_only{"cover.broken_only", []
     {
         // Without a cover page and with the only image broken, the book has no cover and the reason matters.

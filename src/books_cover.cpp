@@ -61,14 +61,20 @@ namespace litrealm
             return text.size() >= suffix.size() && ascii_equal_ci(text.substr(text.size() - suffix.size()), suffix);
         }
 
-        bool is_fb2_extension(std::string_view ext)
+        bool is_fb2_book(const book_item& book)
         {
+            std::string_view ext = book.file.ext;
             while (!ext.empty() && ext.front() == '.')
             {
                 ext.remove_prefix(1);
             }
 
-            return ext.empty() || ascii_equal_ci(ext, "fb2") || ascii_equal_ci(ext, "fb2.zip");
+            if (ext.empty() || ascii_equal_ci(ext, "fb2") || ascii_equal_ci(ext, "fb2.zip"))
+            {
+                return true;
+            }
+
+            return ascii_equal_ci(ext, "zip") && ends_with_ascii_ci(book.file.name, ".fb2");
         }
 
         size_t find_ci(std::string_view text, std::string_view needle, size_t start = 0)
@@ -462,14 +468,23 @@ namespace litrealm
             return std::unexpected{to_utf8(_("archive has no fb2 member"))};
         }
 
-        std::expected<std::vector<std::byte>, std::string> extract_from_fb2(std::string_view data)
+        std::expected<std::vector<std::byte>, std::string> extract_from_fb2(std::string_view       data,
+                                                                            const std::atomic<bool>* cancel = nullptr)
         {
             if (data.empty())
             {
                 return std::unexpected{to_utf8(_("FB2 is empty"))};
             }
+            if (cancel && cancel->load(std::memory_order_relaxed))
+            {
+                return std::unexpected{"cancelled"};
+            }
 
             const auto binaries = find_binaries(data);
+            if (cancel && cancel->load(std::memory_order_relaxed))
+            {
+                return std::unexpected{"cancelled"};
+            }
             const auto href     = find_cover_href(data);
 
             std::string cover_error;
@@ -488,6 +503,10 @@ namespace litrealm
 
                     tried_index = i;
 
+                    if (cancel && cancel->load(std::memory_order_relaxed))
+                    {
+                        return std::unexpected{"cancelled"};
+                    }
                     if (auto cover = decode_binary(binaries[i]); cover)
                     {
                         return cover;
@@ -513,6 +532,10 @@ namespace litrealm
 
                 if (is_image_type(binary.content_type) || looks_like_image_id(binary.id))
                 {
+                    if (cancel && cancel->load(std::memory_order_relaxed))
+                    {
+                        return std::unexpected{"cancelled"};
+                    }
                     if (auto cover = decode_binary(binary); cover)
                     {
                         return cover;
@@ -912,7 +935,7 @@ namespace litrealm
             return has_text ? html : std::string{};
         }
 
-        std::expected<book_preview, std::string> extract_preview_from_fb2(std::string_view data)
+        std::expected<book_preview, std::string> extract_preview_from_fb2(std::string_view data, const std::atomic<bool>* cancel)
         {
             if (data.empty())
             {
@@ -921,8 +944,12 @@ namespace litrealm
 
             book_preview preview;
             preview.annotation_html = extract_annotation_html(data);
+            if (cancel && cancel->load(std::memory_order_relaxed))
+            {
+                return std::unexpected{"cancelled"};
+            }
 
-            auto cover = extract_from_fb2(data);
+            auto cover = extract_from_fb2(data, cancel);
 
             if (cover)
             {
@@ -935,72 +962,118 @@ namespace litrealm
 
             return preview;
         }
+        std::expected<std::vector<std::byte>, std::string> read_fb2_bytes(const book_collection& collection,
+                                                                          const book_item&       book,
+                                                                          export_archive_cache*  archive_cache,
+                                                                          const std::atomic<bool>* cancel)
+        {
+            if (cancel && cancel->load(std::memory_order_relaxed))
+            {
+                return std::unexpected{"cancelled"};
+            }
+            const auto archive_path = book_archive_path(collection, book);
+
+            if (!archive_path)
+            {
+                return std::unexpected{archive_path.error()};
+            }
+
+            const auto member = book_member_name(book);
+
+            if (!member)
+            {
+                return std::unexpected{member.error()};
+            }
+
+            std::expected<std::vector<std::byte>, std::string> data = std::unexpected{"uninitialized"};
+
+            if (archive_cache)
+            {
+                if (archive_cache->archive_path != *archive_path)
+                {
+                    if (const auto opened = archive_cache->reader.open(*archive_path); !opened)
+                    {
+                        archive_cache->clear();
+                        return std::unexpected{opened.error()};
+                    }
+                    archive_cache->archive_path = *archive_path;
+                }
+                data = archive_cache->reader.read_member(*member);
+            }
+            else
+            {
+                zip_reader reader;
+
+                if (const auto opened = reader.open(*archive_path); !opened)
+                {
+                    return std::unexpected{opened.error()};
+                }
+
+                data = reader.read_member(*member);
+            }
+
+            if (cancel && cancel->load(std::memory_order_relaxed))
+            {
+                return std::unexpected{"cancelled"};
+            }
+            if (!data)
+            {
+                return std::unexpected{std::format("{}: {}", path_to_utf8(*archive_path), data.error())};
+            }
+
+            if (looks_like_zip(*data))
+            {
+                auto fb2 = read_fb2_from_zip(*data);
+
+                if (!fb2)
+                {
+                    return std::unexpected{std::format("{}: {}", member->c_str(), fb2.error())};
+                }
+
+                data = std::move(*fb2);
+            }
+
+            return data;
+        }
     }
 
-    std::expected<book_preview, std::string> extract_preview(const book_collection& collection, const book_item& book)
+    std::expected<book_preview, std::string> extract_preview(const book_collection& collection,
+                                                             const book_item&       book,
+                                                             export_archive_cache*  archive_cache,
+                                                             const std::atomic<bool>* cancel)
     {
-        if (!is_fb2_extension(book.file.ext))
+        if (!is_fb2_book(book))
         {
             return book_preview{};
         }
 
-        const auto archive_path = book_archive_path(collection, book);
-
-        if (!archive_path)
-        {
-            return std::unexpected{archive_path.error()};
-        }
-
-        const auto member = book_member_name(book);
-
-        if (!member)
-        {
-            return std::unexpected{member.error()};
-        }
-
-        zip_reader reader;
-
-        if (const auto opened = reader.open(*archive_path); !opened)
-        {
-            return std::unexpected{opened.error()};
-        }
-
-        auto data = reader.read_member(*member);
+        auto data = read_fb2_bytes(collection, book, archive_cache, cancel);
 
         if (!data)
         {
-            return std::unexpected{std::format("{}: {}", path_to_utf8(*archive_path), data.error())};
+            return std::unexpected{data.error()};
         }
 
-        if (looks_like_zip(*data))
-        {
-            auto fb2 = read_fb2_from_zip(*data);
-
-            if (!fb2)
-            {
-                return std::unexpected{std::format("{}: {}", member->c_str(), fb2.error())};
-            }
-
-            data = std::move(*fb2);
-        }
-
-        return extract_preview_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()});
+        return extract_preview_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()}, cancel);
     }
 
-    std::expected<std::vector<std::byte>, std::string> extract_cover(const book_collection& collection, const book_item& book)
+    std::expected<std::vector<std::byte>, std::string> extract_cover(const book_collection& collection,
+                                                                     const book_item&       book,
+                                                                     export_archive_cache*  archive_cache,
+                                                                     const std::atomic<bool>* cancel)
     {
-        auto preview = extract_preview(collection, book);
-
-        if (!preview)
+        if (!is_fb2_book(book))
         {
-            return std::unexpected{preview.error()};
+            return std::vector<std::byte>{};
         }
 
-        if (!preview->cover_error.empty() && preview->cover_bytes.empty())
+        auto data = read_fb2_bytes(collection, book, archive_cache, cancel);
+
+        if (!data)
         {
-            return std::unexpected{preview->cover_error};
+            return std::unexpected{data.error()};
         }
 
-        return std::move(preview->cover_bytes);
+        return extract_from_fb2(std::string_view{reinterpret_cast<const char*>(data->data()), data->size()}, cancel);
     }
 }

@@ -477,4 +477,114 @@ namespace
         std::filesystem::remove(zip_path);
         std::filesystem::remove(inpx_path);
     }};
+
+    tests::test_adder export_advanced_templates{"export.advanced_templates_and_translit", []
+    {
+        litrealm::book_item book;
+        book.unique_id = 5001;
+        book.authors.emplace_back("Стругацкий,Аркадий,Натанович", ',');
+        book.title                = "Понедельник/начинается";
+        book.series.name          = "Мир Полудня";
+        book.series.num_in_series = 3;
+        book.file.name            = "5001";
+        book.file.ext             = "fb2";
+
+        // 1. Subfolders + conditional [...] + zero-padded {serno:02}.
+        const std::string tpl = "{author}/[{series}/][{serno:02} - ]{title}";
+        tests::expect(litrealm::validate_filename_template(tpl).has_value(), "valid subfolder + conditional template");
+        const auto with_series = litrealm::make_export_filename(book, tpl, litrealm::export_format::epub3);
+        tests::expect(with_series.has_value(), "expanded path with series");
+        tests::expect(with_series && *with_series == "Стругацкий Аркадий Натанович/Мир Полудня/03 - Понедельник_начинается.epub",
+                      "expected subfolder path with sanitized slash in title, got: " + (with_series ? *with_series : with_series.error()));
+
+        // 2. Empty series omits conditional folders and number prefix cleanly.
+        book.series.name.clear();
+        book.series.num_in_series = 0;
+        const auto without_series = litrealm::make_export_filename(book, tpl, litrealm::export_format::epub3);
+        tests::expect(without_series.has_value() && *without_series == "Стругацкий Аркадий Натанович/Понедельник_начинается.epub",
+                      "empty conditional sections dropped cleanly, got: " + (without_series ? *without_series : without_series.error()));
+
+        // 3. Transliteration Cyrillic + accented Latin (including NFD combining marks).
+        book.series.name          = "Мир Полудня";
+        book.series.num_in_series = 7;
+        book.title                = "Brontë Щука";
+        litrealm::export_options t_opts;
+        t_opts.filename_template = tpl;
+        t_opts.format            = litrealm::export_format::kepub3;
+        t_opts.transliterate     = true;
+        const auto translit = litrealm::make_export_filename(book, t_opts);
+        tests::expect(translit.has_value() && *translit == "Strugatskiy Arkadiy Natanovich/Mir Poludnya/07 - Bronte Shchuka.kepub.epub",
+                      "transliteration expected, got: " + (translit ? *translit : translit.error()));
+        tests::expect(litrealm::transliterate_to_latin("e\xCC\x88") == "e",
+                      "NFD Latin combining diaeresis is stripped cleanly");
+        tests::expect(litrealm::transliterate_to_latin("И\xCC\x86") == "I",
+                      "NFD Cyrillic combining breve is stripped cleanly");
+
+        // 3b. Authorless book uses "Unknown author" in non-conditional default template, while conditional [{author}/] drops it.
+        litrealm::book_item anon;
+        anon.unique_id = 5003;
+        anon.title     = "Без автора";
+        anon.file.name = "5003";
+        anon.file.ext  = "fb2";
+        const auto anon_def = litrealm::make_export_filename(anon);
+        tests::expect(anon_def.has_value() && *anon_def == "Unknown author-Без автора-5003.fb2",
+                      "authorless default filename does not start with '-', got: " + (anon_def ? *anon_def : anon_def.error()));
+        const auto anon_cond = litrealm::make_export_filename(anon, "[{author}/]{title}");
+        tests::expect(anon_cond.has_value() && *anon_cond == "Без автора.fb2",
+                      "authorless conditional block is omitted, got: " + (anon_cond ? *anon_cond : anon_cond.error()));
+
+        // 4. Template validation errors (unbalanced, nested, literal-only conditional, invalid pad width).
+        tests::expect(!litrealm::validate_filename_template("[{series}").has_value(), "unclosed '[' rejected");
+        tests::expect(!litrealm::validate_filename_template("{series}]").has_value(), "unexpected ']' rejected");
+        tests::expect(!litrealm::validate_filename_template("[[{series}]]").has_value(), "nested '[' rejected");
+        tests::expect(!litrealm::validate_filename_template("[literal only]-{title}").has_value(), "literal-only '[...]' rejected");
+        tests::expect(!litrealm::validate_filename_template("{serno:09}").has_value(), "unsupported pad width rejected");
+
+        // 5. Reserved Windows name per segment + path traversal rejection via variable.
+        book.authors.clear();
+        book.authors.emplace_back("CON,,", ',');
+        book.series.name = "../etc";
+        book.title       = "NUL";
+        const auto safe = litrealm::make_export_filename(book, "{author}/{series}/{title}");
+        tests::expect(safe.has_value() && *safe == "_CON/_etc/_NUL.fb2",
+                      "reserved names and '..' sanitized per segment, got: " + (safe ? *safe : safe.error()));
+
+        // 6. append_filename_suffix preserves compound extensions (.fb2.zip, .kepub.epub).
+        tests::expect(litrealm::append_filename_suffix("Dir/Book.fb2.zip", "fb2.zip", 2) == "Dir/Book (2).fb2.zip",
+                      "compound .fb2.zip suffix");
+        tests::expect(litrealm::append_filename_suffix("Dir/Book.kepub.epub", "kepub.epub", 3) == "Dir/Book (3).kepub.epub",
+                      "compound .kepub.epub suffix");
+
+        // 7. fb2_zip inner member name is basename only (no subdir prefix inside zip!).
+        auto fields = tests::make_default_fields("5002", "InnerCheck");
+        const auto inpx_path = tests::write_temp_inpx("export_subdir_fb2zip.inpx",
+        {
+            {"a.inp", tests::make_inp_line(fields) + "\n"},
+        });
+        const auto zip_path = create_archive(inpx_path, "a.inp", "f1.fb2", "<FictionBook/>");
+        litrealm::inpx_loader loader;
+        auto collection = loader.load(inpx_path);
+        tests::expect(collection.has_value(), "load must succeed");
+        if (collection)
+        {
+            const auto& loaded_book = collection->data.at(5002);
+            const auto  out_dir     = make_output_dir("export_subdir_fb2zip");
+            litrealm::export_options opts;
+            opts.filename_template = "{author}/[{series}/]{title}";
+            opts.format            = litrealm::export_format::fb2_zip;
+            const auto exported = litrealm::export_book(*collection, loaded_book, out_dir, opts);
+            tests::expect(exported.has_value(), "subdir fb2.zip export succeeded");
+            if (exported)
+            {
+                litrealm::zip_reader zr;
+                tests::expect(zr.open(*exported).has_value(), "open created fb2.zip");
+                const auto names = zr.namelist();
+                tests::expect(names.size() == 1 && names.front() == "InnerCheck.fb2",
+                              "fb2.zip inner member must be basename only, got: " + (names.empty() ? std::string{"<empty>"} : names.front()));
+            }
+            std::filesystem::remove_all(out_dir);
+        }
+        std::filesystem::remove(zip_path);
+        std::filesystem::remove(inpx_path);
+    }};
 }

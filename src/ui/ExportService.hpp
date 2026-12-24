@@ -23,6 +23,7 @@ namespace ui
     struct export_result
     {
         bool                               open_in_reader{};
+        bool                               cancelled{};
         size_t                             succeeded{};
         size_t                             skipped{};
         size_t                             failed{};
@@ -46,11 +47,17 @@ namespace ui
                           std::vector<const litrealm::book_item*>          books,
                           std::filesystem::path                            output_dir,
                           std::string                                      filename_template,
-                          litrealm::export_format                          format = litrealm::export_format::original);
+                          litrealm::export_format                          format        = litrealm::export_format::original,
+                          bool                                             transliterate = false,
+                          litrealm::conflict_policy                        conflict      = litrealm::conflict_policy::skip);
 
         void open_book(std::shared_ptr<const litrealm::book_collection> collection,
                        const litrealm::book_item&                       book,
-                       std::filesystem::path                            open_dir);
+                       std::filesystem::path                            open_dir,
+                       litrealm::export_format                          format = litrealm::export_format::original);
+
+        // Cooperatively cancels the currently running batch export and drops queued batch exports.
+        void cancel_current();
 
         void stop();
 
@@ -67,16 +74,20 @@ namespace ui
             std::filesystem::path                            output_dir;
             std::string                                      filename_template;
             litrealm::export_format                          format{litrealm::export_format::original};
+            bool                                             transliterate{};
+            litrealm::conflict_policy                        conflict{litrealm::conflict_policy::skip};
             bool                                             open_in_reader{};
+            std::shared_ptr<std::atomic<bool>>               cancel;
         };
 
         void run();
 
-        wxEvtHandler*               m_sink;
-        mutable std::mutex          m_mutex;
-        std::condition_variable_any m_condition;
-        std::deque<export_job>      m_queue;
-        std::atomic<bool>           m_stop{};
-        std::jthread                m_thread;
+        wxEvtHandler*                      m_sink;
+        mutable std::mutex                 m_mutex;
+        std::condition_variable_any        m_condition;
+        std::deque<export_job>             m_queue;
+        std::shared_ptr<std::atomic<bool>> m_active_cancel;
+        std::atomic<bool>                  m_stop{};
+        std::jthread                       m_thread;
     };
 }

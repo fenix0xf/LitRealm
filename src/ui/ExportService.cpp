@@ -28,6 +28,12 @@ namespace ui
             std::string           error;
         };
 
+        struct work_item
+        {
+            size_t                index{};
+            std::filesystem::path target_path;
+        };
+
         std::string dedup_target_key(const std::filesystem::path& target)
         {
             std::string key = litrealm::path_to_utf8(target);
@@ -46,6 +52,13 @@ namespace ui
 #endif
             return key;
         }
+
+        bool file_or_symlink_exists(const std::filesystem::path& target)
+        {
+            std::error_code ec;
+            const auto      type = std::filesystem::symlink_status(target, ec).type();
+            return !ec && (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::symlink);
+        }
     }
 
     ExportService::ExportService(wxEvtHandler* sink) : m_sink{sink}
@@ -62,7 +75,9 @@ namespace ui
                                      std::vector<const litrealm::book_item*>          books,
                                      std::filesystem::path                            output_dir,
                                      std::string                                      filename_template,
-                                     const litrealm::export_format                    format)
+                                     const litrealm::export_format                    format,
+                                     const bool                                       transliterate,
+                                     const litrealm::conflict_policy                  conflict)
     {
         if (!collection || books.empty())
         {
@@ -76,18 +91,36 @@ namespace ui
             .output_dir        = std::move(output_dir),
             .filename_template = std::move(filename_template),
             .format            = format,
+            .transliterate     = transliterate,
+            .conflict          = conflict,
             .open_in_reader    = false,
+            .cancel            = std::make_shared<std::atomic<bool>>(false),
         });
         m_condition.notify_one();
     }
 
     void ExportService::open_book(std::shared_ptr<const litrealm::book_collection> collection,
                                   const litrealm::book_item&                       book,
-                                  std::filesystem::path                            open_dir)
+                                  std::filesystem::path                            open_dir,
+                                  const litrealm::export_format                    format)
     {
         if (!collection)
         {
             return;
+        }
+
+        // Fall back gracefully to Original when the configured open format does not support this file type (e.g. PDF/DJVU).
+        const auto effective_format =
+            litrealm::classify_export(book, format) == litrealm::export_compatibility::unsupported
+                ? litrealm::export_format::original
+                : format;
+
+        // Include format key in the open cache filename so opening as FB2 vs EPUB 3 never collides.
+        std::string tpl = std::string{litrealm::default_filename_template};
+        if (effective_format != litrealm::export_format::original)
+        {
+            tpl += "-";
+            tpl += litrealm::export_format_key(effective_format);
         }
 
         std::lock_guard lock{m_mutex};
@@ -95,11 +128,46 @@ namespace ui
             .collection        = std::move(collection),
             .books             = {&book},
             .output_dir        = std::move(open_dir),
-            .filename_template = std::string{litrealm::default_filename_template},
-            .format            = litrealm::export_format::original,
+            .filename_template = std::move(tpl),
+            .format            = effective_format,
+            .transliterate     = false,
+            .conflict          = litrealm::conflict_policy::skip,
             .open_in_reader    = true,
+            .cancel            = std::make_shared<std::atomic<bool>>(false),
         });
         m_condition.notify_one();
+    }
+
+    void ExportService::cancel_current()
+    {
+        std::lock_guard lock{m_mutex};
+        if (m_active_cancel)
+        {
+            m_active_cancel->store(true, std::memory_order_relaxed);
+            std::erase_if(m_queue, [](const export_job& job) { return !job.open_in_reader; });
+            return;
+        }
+
+        // If the worker has not picked up the queued batch yet, keep the first queued batch marked
+        // cancelled so the worker still emits EVT_EXPORT_DONE(cancelled=true), and drop later ones.
+        bool kept_first_batch = false;
+        std::erase_if(m_queue, [&](export_job& job)
+        {
+            if (job.open_in_reader)
+            {
+                return false;
+            }
+            if (!kept_first_batch)
+            {
+                kept_first_batch = true;
+                if (job.cancel)
+                {
+                    job.cancel->store(true, std::memory_order_relaxed);
+                }
+                return false;
+            }
+            return true;
+        });
     }
 
     void ExportService::stop()
@@ -107,6 +175,10 @@ namespace ui
         {
             std::lock_guard lock{m_mutex};
             m_stop.store(true);
+            if (m_active_cancel)
+            {
+                m_active_cancel->store(true, std::memory_order_relaxed);
+            }
             m_queue.clear();
             m_condition.notify_all();
         }
@@ -202,6 +274,7 @@ namespace ui
 
             {
                 std::unique_lock lock{m_mutex};
+                m_active_cancel.reset();
                 m_condition.wait(lock, [this] { return m_stop.load() || !m_queue.empty(); });
 
                 if (m_stop.load())
@@ -209,9 +282,15 @@ namespace ui
                     return;
                 }
 
-                current = std::move(m_queue.front());
+                current         = std::move(m_queue.front());
                 m_queue.pop_front();
+                m_active_cancel = current.open_in_reader ? nullptr : current.cancel;
             }
+
+            const auto is_cancelled = [&]() -> bool
+            {
+                return m_stop.load() || (current.cancel && current.cancel->load(std::memory_order_relaxed));
+            };
 
             auto result            = std::make_shared<export_result>();
             result->open_in_reader = current.open_in_reader;
@@ -232,7 +311,7 @@ namespace ui
                     else
                     {
                         const auto& book = *current.books.front();
-                        const auto  name = litrealm::make_export_filename(book, current.filename_template, litrealm::export_format::original);
+                        const auto  name = litrealm::make_export_filename(book, current.filename_template, current.format);
 
                         if (!name)
                         {
@@ -256,11 +335,10 @@ namespace ui
                             }
                             else
                             {
-                                const auto exported = litrealm::export_book(*current.collection,
-                                                                            book,
-                                                                            current.output_dir,
-                                                                            current.filename_template,
-                                                                            litrealm::export_format::original);
+                                const auto exported = litrealm::export_book_to_path(*current.collection,
+                                                                                    book,
+                                                                                    target,
+                                                                                    current.format);
 
                                 if (exported)
                                 {
@@ -279,25 +357,32 @@ namespace ui
                 }
                 else
                 {
-                    const size_t                   total = current.books.size();
-                    std::vector<book_outcome>      outcomes(total);
-                    std::vector<size_t>            work_indices;
+                    const size_t                    total = current.books.size();
+                    std::vector<book_outcome>       outcomes(total);
+                    std::vector<work_item>          work_items;
                     std::unordered_set<std::string> seen_targets;
-                    size_t                         done_count = 0;
+                    size_t                          done_count = 0;
 
-                    work_indices.reserve(total);
+                    work_items.reserve(total);
                     seen_targets.reserve(total);
 
-                    // Step 1: resolve filenames, classify compatibility, check existing files on disk,
+                    const litrealm::export_options base_opts{
+                        .filename_template = current.filename_template,
+                        .format            = current.format,
+                        .transliterate     = current.transliterate,
+                    };
+
+                    // Step 1: resolve filenames, classify compatibility, apply conflict policy,
                     // and deduplicate identical target paths sequentially before parallel dispatch.
                     for (size_t i = 0; i < total; ++i)
                     {
-                        if (m_stop.load())
+                        if (is_cancelled())
                         {
                             break;
                         }
 
-                        const auto name = litrealm::make_export_filename(*current.books[i], current.filename_template, current.format);
+                        const auto& book = *current.books[i];
+                        const auto  name = litrealm::make_export_filename(book, base_opts);
                         if (!name)
                         {
                             outcomes[i].status = outcome_status::failed;
@@ -306,31 +391,71 @@ namespace ui
                             continue;
                         }
 
-                        const auto        target = current.output_dir / litrealm::path_from_utf8(*name);
-                        const std::string key    = dedup_target_key(target);
-                        std::error_code   status_ec;
-                        const auto        type = std::filesystem::symlink_status(target, status_ec).type();
+                        auto              target = current.output_dir / litrealm::path_from_utf8(*name);
+                        std::string       key    = dedup_target_key(target);
+                        const bool        on_disk = file_or_symlink_exists(target);
+                        const bool        in_batch = seen_targets.contains(key);
 
-                        // Skip existing regular files, symlinks (including dangling symlinks), or duplicate
-                        // targets within this batch. Directories fall through to export_book() as errors.
-                        const bool already_on_disk =
-                            !status_ec && (type == std::filesystem::file_type::regular || type == std::filesystem::file_type::symlink);
-
-                        if (already_on_disk || !seen_targets.insert(key).second)
+                        if (current.conflict == litrealm::conflict_policy::skip)
                         {
-                            outcomes[i].status = outcome_status::skipped;
-                            outcomes[i].path   = target;
-                            ++done_count;
-                            continue;
+                            if (on_disk || in_batch)
+                            {
+                                outcomes[i].status = outcome_status::skipped;
+                                outcomes[i].path   = target;
+                                ++done_count;
+                                continue;
+                            }
+                            seen_targets.insert(std::move(key));
+                        }
+                        else if (current.conflict == litrealm::conflict_policy::overwrite)
+                        {
+                            // Prevent two parallel workers in the same batch from racing on the same target.
+                            if (in_batch)
+                            {
+                                outcomes[i].status = outcome_status::skipped;
+                                outcomes[i].path   = target;
+                                ++done_count;
+                                continue;
+                            }
+                            seen_targets.insert(std::move(key));
+                        }
+                        else // auto_rename
+                        {
+                            if (on_disk || in_batch)
+                            {
+                                const std::string ext     = litrealm::resolve_export_extension(book, current.format);
+                                size_t            counter = 2;
+                                while (counter < 100000)
+                                {
+                                    const auto candidate_rel  = litrealm::append_filename_suffix(*name, ext, counter);
+                                    const auto candidate_path = current.output_dir / litrealm::path_from_utf8(candidate_rel);
+                                    auto       candidate_key  = dedup_target_key(candidate_path);
+                                    if (!file_or_symlink_exists(candidate_path) && !seen_targets.contains(candidate_key))
+                                    {
+                                        target = candidate_path;
+                                        key    = std::move(candidate_key);
+                                        break;
+                                    }
+                                    ++counter;
+                                }
+                                if (counter >= 100000)
+                                {
+                                    outcomes[i].status = outcome_status::failed;
+                                    outcomes[i].error  = "could not find unique target filename";
+                                    ++done_count;
+                                    continue;
+                                }
+                            }
+                            seen_targets.insert(std::move(key));
                         }
 
-                        work_indices.push_back(i);
+                        work_items.push_back(work_item{.index = i, .target_path = std::move(target)});
                     }
 
                     std::mutex progress_mutex;
                     auto emit_progress = [&](const size_t done)
                     {
-                        if (total > 1 && m_sink && !m_stop.load())
+                        if (total > 1 && m_sink && !is_cancelled())
                         {
                             auto progress   = std::make_shared<export_progress>();
                             progress->done  = done;
@@ -342,49 +467,49 @@ namespace ui
                         }
                     };
 
-                    if (done_count > 0 && !m_stop.load())
+                    if (done_count > 0 && !is_cancelled())
                     {
                         std::lock_guard lock{progress_mutex};
                         emit_progress(done_count);
                     }
 
                     // Step 2: execute remaining exports (directly for 1 item, parallel via taskflow for >1).
-                    auto run_one = [&](const size_t idx, litrealm::export_archive_cache* cache)
+                    auto run_one = [&](const work_item& item, litrealm::export_archive_cache* cache)
                     {
-                        if (m_stop.load())
+                        if (is_cancelled())
                         {
                             return;
                         }
 
                         try
                         {
-                            const auto exported = litrealm::export_book(*current.collection,
-                                                                        *current.books[idx],
-                                                                        current.output_dir,
-                                                                        current.filename_template,
-                                                                        current.format,
-                                                                        cache);
+                            const auto exported = litrealm::export_book_to_path(*current.collection,
+                                                                                *current.books[item.index],
+                                                                                item.target_path,
+                                                                                current.format,
+                                                                                cache,
+                                                                                current.cancel.get());
 
                             if (exported)
                             {
-                                outcomes[idx].status = outcome_status::saved;
-                                outcomes[idx].path   = *exported;
+                                outcomes[item.index].status = outcome_status::saved;
+                                outcomes[item.index].path   = *exported;
                             }
-                            else
+                            else if (!is_cancelled())
                             {
-                                outcomes[idx].status = outcome_status::failed;
-                                outcomes[idx].error  = exported.error();
+                                outcomes[item.index].status = outcome_status::failed;
+                                outcomes[item.index].error  = exported.error();
                             }
                         }
                         catch (const std::exception& e)
                         {
-                            outcomes[idx].status = outcome_status::failed;
-                            outcomes[idx].error  = e.what();
+                            outcomes[item.index].status = outcome_status::failed;
+                            outcomes[item.index].error  = e.what();
                         }
                         catch (...)
                         {
-                            outcomes[idx].status = outcome_status::failed;
-                            outcomes[idx].error  = "unknown export error";
+                            outcomes[item.index].status = outcome_status::failed;
+                            outcomes[item.index].error  = "unknown export error";
                         }
 
                         std::lock_guard lock{progress_mutex};
@@ -392,36 +517,36 @@ namespace ui
                         emit_progress(done_count);
                     };
 
-                    if (work_indices.size() == 1)
+                    if (work_items.size() == 1 && !is_cancelled())
                     {
-                        run_one(work_indices.front(), nullptr);
+                        run_one(work_items.front(), nullptr);
                     }
-                    else if (work_indices.size() > 1 && !m_stop.load())
+                    else if (work_items.size() > 1 && !is_cancelled())
                     {
                         const size_t hw           = std::max<size_t>(1, std::thread::hardware_concurrency());
-                        const size_t worker_count = std::min<size_t>({hw, size_t{8}, work_indices.size()});
+                        const size_t worker_count = std::min<size_t>({hw, size_t{8}, work_items.size()});
 
-                        // Declare worker_caches before executor so worker threads are joined before
-                        // caches are destroyed even during stack unwinding.
                         std::vector<litrealm::export_archive_cache> worker_caches(worker_count);
                         tf::Executor                                executor{worker_count};
                         tf::Taskflow                                taskflow;
 
-                        taskflow.for_each_index(size_t{0}, work_indices.size(), size_t{1}, [&](const size_t pos)
+                        taskflow.for_each_index(size_t{0}, work_items.size(), size_t{1}, [&](const size_t pos)
                         {
-                            if (m_stop.load())
+                            if (is_cancelled())
                             {
                                 return;
                             }
-                            const int                     wid   = executor.this_worker_id();
+                            const int                       wid   = executor.this_worker_id();
                             litrealm::export_archive_cache* cache =
                                 (wid >= 0 && static_cast<size_t>(wid) < worker_caches.size()) ? &worker_caches[static_cast<size_t>(wid)]
                                                                                               : nullptr;
-                            run_one(work_indices[pos], cache);
+                            run_one(work_items[pos], cache);
                         });
 
                         executor.run(taskflow).wait();
                     }
+
+                    result->cancelled = current.cancel && current.cancel->load(std::memory_order_relaxed);
 
                     // Step 3: deterministically merge per-book outcomes in input order.
                     for (const auto& outcome : outcomes)
