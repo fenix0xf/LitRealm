@@ -551,8 +551,8 @@ namespace litrealm
 
         using book_ids = std::vector<book_item::book_id>;
 
-        book_ids search_normalized_tokens(const std::span<const std::string_view> tokens,
-                                          const std::atomic<bool>*                cancel = nullptr) const
+        roaring::Roaring search_normalized_tokens_bitmap(const std::span<const std::string_view> tokens,
+                                                         const std::atomic<bool>*                cancel = nullptr) const
         {
             std::vector<const roaring::Roaring*> postings;
 
@@ -560,7 +560,7 @@ namespace litrealm
             {
                 if (cancel && cancel->load(std::memory_order_relaxed))
                 {
-                    return book_ids{};
+                    return roaring::Roaring{};
                 }
 
                 std::array<char32_t, 3> cpw{space, space, space};
@@ -594,7 +594,7 @@ namespace litrealm
                     if (it == m_trigram_rindex.end())
                     {
                         // A required trigram is absent, so the intersection is empty.
-                        return book_ids{};
+                        return roaring::Roaring{};
                     }
 
                     postings.push_back(&it->second);
@@ -603,7 +603,7 @@ namespace litrealm
 
             if (postings.empty())
             {
-                return book_ids{};
+                return roaring::Roaring{};
             }
 
             std::ranges::sort(postings, [](const roaring::Roaring* lhs, const roaring::Roaring* rhs)
@@ -620,11 +620,19 @@ namespace litrealm
             {
                 if (cancel && cancel->load(std::memory_order_relaxed))
                 {
-                    return book_ids{};
+                    return roaring::Roaring{};
                 }
 
                 acc &= *postings[i];
             }
+
+            return acc;
+        }
+
+        book_ids search_normalized_tokens(const std::span<const std::string_view> tokens,
+                                          const std::atomic<bool>*                cancel = nullptr) const
+        {
+            const roaring::Roaring acc = search_normalized_tokens_bitmap(tokens, cancel);
 
             if (acc.isEmpty())
             {
@@ -782,6 +790,11 @@ struct std::formatter<std::reference_wrapper<const litrealm::book_item>> : std::
     }
 };
 
+namespace ui
+{
+    [[nodiscard]] std::string_view genre_group_for(std::string_view code) noexcept;
+}
+
 namespace litrealm
 {
     enum class books_filter
@@ -789,6 +802,70 @@ namespace litrealm
         active,
         all,
         deleted,
+    };
+
+    enum class reading_status : uint8_t
+    {
+        none    = 0,
+        want    = 1,
+        reading = 2,
+        read    = 3,
+    };
+
+    [[nodiscard]] inline std::string_view reading_status_key(const reading_status status) noexcept
+    {
+        switch (status)
+        {
+        case reading_status::none:    return "none";
+        case reading_status::want:    return "want";
+        case reading_status::reading: return "reading";
+        case reading_status::read:    return "read";
+        }
+        return "none";
+    }
+
+    [[nodiscard]] inline reading_status parse_reading_status(const std::string_view text) noexcept
+    {
+        std::string lower;
+        lower.reserve(text.size());
+        for (const unsigned char c : text)
+        {
+            lower.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c));
+        }
+        if (lower == "want")    return reading_status::want;
+        if (lower == "reading") return reading_status::reading;
+        if (lower == "read")    return reading_status::read;
+        return reading_status::none;
+    }
+
+    struct user_book_entry
+    {
+        book_item::book_id       libid{};
+        std::string              fingerprint;
+        bool                     favorite{};
+        reading_status           status{reading_status::none};
+        int8_t                   user_rating{-1};
+        std::vector<std::string> shelves;
+        std::string              note;
+        int64_t                  updated_at{};
+
+        [[nodiscard]] bool is_empty() const noexcept
+        {
+            return !favorite && status == reading_status::none && user_rating < 0
+                && shelves.empty() && note.empty();
+        }
+    };
+
+    struct user_library_view
+    {
+        uint64_t                                                      epoch{1};
+        ankerl::unordered_dense::map<book_item::book_id, user_book_entry> entries;
+
+        [[nodiscard]] const user_book_entry* find(const book_item::book_id id) const noexcept
+        {
+            const auto it = entries.find(id);
+            return it != entries.end() ? &it->second : nullptr;
+        }
     };
 
     enum class query_field
@@ -799,9 +876,17 @@ namespace litrealm
         series,
         lang,
         genre,
+        genre_group,
         ext,
         year,
         rate,
+        libid,
+        size,
+        fav,
+        status,
+        shelf,
+        urate,
+        has,
     };
 
     struct query_range
@@ -831,25 +916,83 @@ namespace litrealm
         }
     };
 
+    struct query_u64_range
+    {
+        std::optional<uint64_t> min;
+        std::optional<uint64_t> max;
+        bool                    valid{};
+
+        [[nodiscard]] bool contains(const uint64_t value) const noexcept
+        {
+            if (!valid)
+            {
+                return false;
+            }
+
+            if (min && value < *min)
+            {
+                return false;
+            }
+
+            if (max && value > *max)
+            {
+                return false;
+            }
+
+            return true;
+        }
+    };
+
     struct query_clause
     {
         query_field              field{query_field::plain};
         bool                     negated{};
         std::string              normalized_value;
         std::vector<std::string> tokens;
+        std::vector<std::string> short_tokens;
         query_range              range;
+        query_u64_range          u64_range;
+        uint32_t                 libid_value{};
+        bool                     has_libid{};
+        bool                     bool_value{};
+        bool                     has_bool{};
+        reading_status           status_value{reading_status::none};
+        bool                     has_status{};
+    };
+
+    struct search_branch
+    {
+        std::vector<query_clause> clauses;
+        std::vector<std::string>  trigram_tokens;
+        std::vector<uint32_t>     positive_libids;
+        bool                      has_positive_metadata_filter{};
+        bool                      has_positive_short_token{};
+
+        [[nodiscard]] bool is_runnable(const bool allow_short_tokens = false) const noexcept
+        {
+            if (!trigram_tokens.empty() || !positive_libids.empty() || has_positive_metadata_filter)
+            {
+                return true;
+            }
+            return allow_short_tokens && has_positive_short_token;
+        }
     };
 
     struct search_query
     {
-        std::vector<query_clause> clauses;
-        std::vector<std::string>  trigram_tokens;
-        bool                      has_positive_metadata_filter{};
-        bool                      has_any_non_space{};
+        std::vector<search_branch> branches;
+        bool                       has_any_non_space{};
 
-        [[nodiscard]] bool is_runnable() const noexcept
+        [[nodiscard]] bool is_runnable(const bool allow_short_tokens = false) const noexcept
         {
-            return !trigram_tokens.empty() || has_positive_metadata_filter;
+            for (const auto& branch : branches)
+            {
+                if (branch.is_runnable(allow_short_tokens))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     };
 
@@ -872,6 +1015,245 @@ namespace litrealm
 
             value = parsed;
             return true;
+        }
+
+        // Parses a binary byte size such as "512", "100k", "1.5m", "2gb" (1k=1024, 1m=1024^2, 1g=1024^3).
+        inline bool parse_size_bytes(const std::string_view text, uint64_t& out) noexcept
+        {
+            if (text.empty())
+            {
+                return false;
+            }
+
+            size_t i = 0;
+            while (i < text.size() && text[i] >= '0' && text[i] <= '9')
+            {
+                ++i;
+            }
+
+            const std::string_view int_part = text.substr(0, i);
+            std::string_view       frac_part;
+            if (i < text.size() && text[i] == '.')
+            {
+                ++i;
+                const size_t frac_start = i;
+                while (i < text.size() && text[i] >= '0' && text[i] <= '9')
+                {
+                    ++i;
+                }
+                frac_part = text.substr(frac_start, i - frac_start);
+                if (frac_part.empty())
+                {
+                    return false;
+                }
+            }
+
+            if (int_part.empty() && frac_part.empty())
+            {
+                return false;
+            }
+
+            const std::string_view suffix = text.substr(i);
+            std::string            unit;
+            unit.reserve(suffix.size());
+            for (const unsigned char c : suffix)
+            {
+                unit.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c));
+            }
+
+            uint64_t multiplier = 1;
+            if (unit.empty() || unit == "b")
+            {
+                multiplier = 1;
+            }
+            else if (unit == "k" || unit == "kb")
+            {
+                multiplier = uint64_t{1024};
+            }
+            else if (unit == "m" || unit == "mb")
+            {
+                multiplier = uint64_t{1024} * 1024;
+            }
+            else if (unit == "g" || unit == "gb")
+            {
+                multiplier = uint64_t{1024} * 1024 * 1024;
+            }
+            else
+            {
+                return false;
+            }
+
+            uint64_t whole = 0;
+            if (!int_part.empty())
+            {
+                const auto res = std::from_chars(int_part.data(), int_part.data() + int_part.size(), whole);
+                if (res.ec != std::errc{} || res.ptr != int_part.data() + int_part.size())
+                {
+                    return false;
+                }
+            }
+
+            if (whole > (std::numeric_limits<uint64_t>::max)() / multiplier)
+            {
+                return false;
+            }
+            uint64_t total = whole * multiplier;
+
+            if (!frac_part.empty())
+            {
+                // Cap fractional precision at 9 digits (1e9) to avoid denominator overflow while staying exact for binary units.
+                const size_t digits = std::min<size_t>(frac_part.size(), 9);
+                uint64_t     num    = 0;
+                uint64_t     den    = 1;
+                for (size_t d = 0; d < digits; ++d)
+                {
+                    num = num * 10 + static_cast<uint64_t>(frac_part[d] - '0');
+                    den *= 10;
+                }
+                const uint64_t frac_bytes = (num * multiplier) / den;
+                if (total > (std::numeric_limits<uint64_t>::max)() - frac_bytes)
+                {
+                    return false;
+                }
+                total += frac_bytes;
+            }
+
+            out = total;
+            return true;
+        }
+
+        inline query_u64_range parse_size_range(const std::string_view text) noexcept
+        {
+            query_u64_range range{};
+            if (text.empty())
+            {
+                return range;
+            }
+
+            const auto dots = text.find("..");
+            if (dots == std::string_view::npos)
+            {
+                uint64_t single{};
+                if (!parse_size_bytes(text, single))
+                {
+                    return range;
+                }
+                range.min   = single;
+                range.max   = single;
+                range.valid = true;
+                return range;
+            }
+
+            const auto lhs = text.substr(0, dots);
+            const auto rhs = text.substr(dots + 2);
+            if (lhs.empty() && rhs.empty())
+            {
+                return range;
+            }
+
+            if (!lhs.empty())
+            {
+                uint64_t lo{};
+                if (!parse_size_bytes(lhs, lo))
+                {
+                    return range;
+                }
+                range.min = lo;
+            }
+
+            if (!rhs.empty())
+            {
+                uint64_t hi{};
+                if (!parse_size_bytes(rhs, hi))
+                {
+                    return range;
+                }
+                range.max = hi;
+            }
+
+            if (range.min && range.max && *range.min > *range.max)
+            {
+                return query_u64_range{};
+            }
+
+            range.valid = true;
+            return range;
+        }
+
+        inline bool is_word_codepoint(const utf8proc_int32_t cp) noexcept
+        {
+            if (cp < 0)
+            {
+                return false;
+            }
+            const auto category = utf8proc_category(cp);
+            return category == UTF8PROC_CATEGORY_LU || category == UTF8PROC_CATEGORY_LL
+                || category == UTF8PROC_CATEGORY_LT || category == UTF8PROC_CATEGORY_LM
+                || category == UTF8PROC_CATEGORY_LO || category == UTF8PROC_CATEGORY_ND
+                || category == UTF8PROC_CATEGORY_NL || category == UTF8PROC_CATEGORY_NO;
+        }
+
+        inline bool is_word_boundary_before(const std::string_view text, const size_t pos) noexcept
+        {
+            if (pos == 0)
+            {
+                return true;
+            }
+            // Walk back to start of preceding UTF-8 codepoint.
+            size_t prev = pos - 1;
+            while (prev > 0 && (static_cast<unsigned char>(text[prev]) & 0xC0u) == 0x80u)
+            {
+                --prev;
+            }
+            utf8proc_int32_t cp{-1};
+            const auto       step = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t*>(text.data() + prev),
+                                                     static_cast<utf8proc_ssize_t>(pos - prev),
+                                                     &cp);
+            if (step <= 0)
+            {
+                return true;
+            }
+            return !is_word_codepoint(cp);
+        }
+
+        inline bool is_word_boundary_after(const std::string_view text, const size_t pos) noexcept
+        {
+            if (pos >= text.size())
+            {
+                return true;
+            }
+            utf8proc_int32_t cp{-1};
+            const auto       step = utf8proc_iterate(reinterpret_cast<const utf8proc_uint8_t*>(text.data() + pos),
+                                                     static_cast<utf8proc_ssize_t>(text.size() - pos),
+                                                     &cp);
+            if (step <= 0)
+            {
+                return true;
+            }
+            return !is_word_codepoint(cp);
+        }
+
+        inline bool contains_short_token_at_boundary(const std::string_view haystack,
+                                                     const std::string_view token,
+                                                     const bool             require_end_boundary) noexcept
+        {
+            if (token.empty())
+            {
+                return false;
+            }
+            for (size_t p = haystack.find(token); p != std::string_view::npos; p = haystack.find(token, p + 1))
+            {
+                if (!is_word_boundary_before(haystack, p))
+                {
+                    continue;
+                }
+                if (require_end_boundary && !is_word_boundary_after(haystack, p + token.size()))
+                {
+                    continue;
+                }
+                return true;
+            }
+            return false;
         }
 
         inline query_range parse_query_range(const std::string_view text) noexcept
@@ -956,9 +1338,17 @@ namespace litrealm
             if (lower == "series") return query_field::series;
             if (lower == "lang") return query_field::lang;
             if (lower == "genre") return query_field::genre;
+            if (lower == "genre_group") return query_field::genre_group;
             if (lower == "ext") return query_field::ext;
             if (lower == "year") return query_field::year;
             if (lower == "rate") return query_field::rate;
+            if (lower == "libid") return query_field::libid;
+            if (lower == "size") return query_field::size;
+            if (lower == "fav") return query_field::fav;
+            if (lower == "status") return query_field::status;
+            if (lower == "shelf") return query_field::shelf;
+            if (lower == "urate") return query_field::urate;
+            if (lower == "has") return query_field::has;
 
             return std::nullopt;
         }
@@ -1004,7 +1394,8 @@ namespace litrealm
     inline search_query parse_search_query(const std::string_view raw)
     {
         search_query query;
-        size_t       pos = 0;
+        query.branches.emplace_back();
+        size_t pos = 0;
 
         while (pos < raw.size())
         {
@@ -1020,7 +1411,21 @@ namespace litrealm
 
             query.has_any_non_space = true;
 
-            bool negated = false;
+            // Unquoted uppercase OR starts a new disjunctive branch.
+            if (raw.substr(pos, 2) == "OR"
+                && (pos + 2 == raw.size() || raw[pos + 2] == ' ' || raw[pos + 2] == '\t'
+                    || raw[pos + 2] == '\r' || raw[pos + 2] == '\n'))
+            {
+                pos += 2;
+                if (!query.branches.back().clauses.empty())
+                {
+                    query.branches.emplace_back();
+                }
+                continue;
+            }
+
+            auto& branch  = query.branches.back();
+            bool  negated = false;
 
             if (raw[pos] == '-' && pos + 1 < raw.size()
                 && raw[pos + 1] != ' ' && raw[pos + 1] != '\t' && raw[pos + 1] != '\r' && raw[pos + 1] != '\n')
@@ -1076,20 +1481,99 @@ namespace litrealm
             clause.field   = field;
             clause.negated = negated;
 
-            if (field == query_field::year || field == query_field::rate)
+            if (field == query_field::libid)
+            {
+                uint32_t id{};
+                if (detail::parse_u32(value, id))
+                {
+                    clause.libid_value = id;
+                    clause.has_libid   = true;
+                    if (!negated)
+                    {
+                        branch.positive_libids.push_back(id);
+                    }
+                }
+                branch.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::size)
+            {
+                clause.u64_range = detail::parse_size_range(value);
+                if (!negated && clause.u64_range.valid)
+                {
+                    branch.has_positive_metadata_filter = true;
+                }
+                branch.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::year || field == query_field::rate || field == query_field::urate)
             {
                 clause.range = detail::parse_query_range(value);
 
                 if (!negated && clause.range.valid)
                 {
-                    query.has_positive_metadata_filter = true;
+                    branch.has_positive_metadata_filter = true;
                 }
 
-                query.clauses.push_back(std::move(clause));
+                branch.clauses.push_back(std::move(clause));
                 continue;
             }
 
-            if (field == query_field::lang || field == query_field::genre || field == query_field::ext)
+            if (field == query_field::fav)
+            {
+                const std::string lower = book_index::normalize(value);
+                if (lower == "1" || lower == "true" || lower == "yes")
+                {
+                    clause.bool_value = true;
+                    clause.has_bool   = true;
+                }
+                else if (lower == "0" || lower == "false" || lower == "no")
+                {
+                    clause.bool_value = false;
+                    clause.has_bool   = true;
+                }
+                if (!negated && clause.has_bool)
+                {
+                    branch.has_positive_metadata_filter = true;
+                }
+                branch.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::status)
+            {
+                const std::string lower = book_index::normalize(value);
+                if (lower == "none" || lower == "want" || lower == "reading" || lower == "read")
+                {
+                    clause.status_value = parse_reading_status(lower);
+                    clause.has_status   = true;
+                    if (!negated)
+                    {
+                        branch.has_positive_metadata_filter = true;
+                    }
+                }
+                branch.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::has)
+            {
+                clause.normalized_value = book_index::normalize(value);
+                if (clause.normalized_value == "note")
+                {
+                    if (!negated)
+                    {
+                        branch.has_positive_metadata_filter = true;
+                    }
+                }
+                branch.clauses.push_back(std::move(clause));
+                continue;
+            }
+
+            if (field == query_field::lang || field == query_field::genre || field == query_field::genre_group
+                || field == query_field::ext || field == query_field::shelf)
             {
                 std::string_view sv = value;
 
@@ -1107,10 +1591,10 @@ namespace litrealm
                 {
                     if (!negated)
                     {
-                        query.has_positive_metadata_filter = true;
+                        branch.has_positive_metadata_filter = true;
                     }
 
-                    query.clauses.push_back(std::move(clause));
+                    branch.clauses.push_back(std::move(clause));
                 }
 
                 continue;
@@ -1128,19 +1612,27 @@ namespace litrealm
 
                     if (!negated)
                     {
-                        query.trigram_tokens.emplace_back(token);
+                        branch.trigram_tokens.emplace_back(token);
                     }
                 }
-                else if (field == query_field::author && !token.empty())
+                else if (!token.empty())
                 {
-                    // Short initials in author: are still kept for verification when paired with other tokens.
-                    clause.tokens.emplace_back(token);
+                    if (field == query_field::author)
+                    {
+                        // Short initials in author: are kept for verification when paired with other tokens.
+                        clause.tokens.emplace_back(token);
+                    }
+                    clause.short_tokens.emplace_back(token);
+                    if (!negated)
+                    {
+                        branch.has_positive_short_token = true;
+                    }
                 }
             }
 
-            if (!clause.tokens.empty())
+            if (!clause.tokens.empty() || !clause.short_tokens.empty())
             {
-                query.clauses.push_back(std::move(clause));
+                branch.clauses.push_back(std::move(clause));
             }
         }
 
@@ -1169,8 +1661,10 @@ namespace litrealm
 
     struct search_options
     {
-        books_filter             filter{books_filter::active};
-        const std::atomic<bool>* cancel{};
+        books_filter                             filter{books_filter::active};
+        const std::atomic<bool>*                 cancel{};
+        bool                                     allow_short_tokens{};
+        std::shared_ptr<const user_library_view> user_data;
     };
 
     struct book_collection
@@ -1220,7 +1714,19 @@ namespace litrealm
 
             const search_query parsed = parse_search_query(u8text);
 
-            if (!parsed.is_runnable())
+            // Ignore empty/unrunnable branches (e.g. "Толстой OR " or "Толстой OR -война") so they never
+            // degenerate into matching the whole catalog.
+            std::vector<const search_branch*> runnable_branches;
+            runnable_branches.reserve(parsed.branches.size());
+            for (const auto& branch : parsed.branches)
+            {
+                if (branch.is_runnable(options.allow_short_tokens))
+                {
+                    runnable_branches.push_back(&branch);
+                }
+            }
+
+            if (runnable_branches.empty())
             {
                 return books{};
             }
@@ -1230,10 +1736,117 @@ namespace litrealm
             std::string field_buffer;
             std::string normalized_field;
 
+            const auto matches_text_tokens = [&](const std::string_view haystack,
+                                                 const query_clause&    clause,
+                                                 const bool             is_author) -> bool
+            {
+                bool matched = false;
+
+                if (!clause.tokens.empty())
+                {
+                    for (const auto& token : clause.tokens)
+                    {
+                        if (is_author && book_index::codepoint_count(token) < u8trigram::size)
+                        {
+                            if (!detail::contains_short_token_at_boundary(haystack, token, false))
+                            {
+                                return false;
+                            }
+                        }
+                        else if (haystack.find(token) == std::string_view::npos)
+                        {
+                            return false;
+                        }
+                    }
+                    matched = true;
+                }
+
+                if (options.allow_short_tokens && !clause.short_tokens.empty())
+                {
+                    for (const auto& token : clause.short_tokens)
+                    {
+                        const bool require_end = !is_author && book_index::codepoint_count(token) == 1;
+                        if (!detail::contains_short_token_at_boundary(haystack, token, require_end))
+                        {
+                            return false;
+                        }
+                    }
+                    matched = true;
+                }
+
+                return matched;
+            };
+
             const auto matches_clause = [&](const book_item& book, const query_clause& clause, bool& rindex_ready) -> bool
             {
                 switch (clause.field)
                 {
+                case query_field::libid:
+                    return clause.has_libid && book.unique_id == clause.libid_value;
+
+                case query_field::size:
+                    return clause.u64_range.contains(book.file.size);
+
+                case query_field::fav:
+                {
+                    if (!clause.has_bool)
+                    {
+                        return false;
+                    }
+                    const auto* entry = options.user_data ? options.user_data->find(book.unique_id) : nullptr;
+                    const bool  is_fav = entry && entry->favorite;
+                    return is_fav == clause.bool_value;
+                }
+
+                case query_field::status:
+                {
+                    if (!clause.has_status)
+                    {
+                        return false;
+                    }
+                    const auto*          entry = options.user_data ? options.user_data->find(book.unique_id) : nullptr;
+                    const reading_status st    = entry ? entry->status : reading_status::none;
+                    return st == clause.status_value;
+                }
+
+                case query_field::shelf:
+                {
+                    const auto* entry = options.user_data ? options.user_data->find(book.unique_id) : nullptr;
+                    if (!entry)
+                    {
+                        return false;
+                    }
+                    for (const auto& s : entry->shelves)
+                    {
+                        book_index::normalize_into(s, normalized_field);
+                        if (normalized_field == clause.normalized_value)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+
+                case query_field::urate:
+                {
+                    const auto* entry = options.user_data ? options.user_data->find(book.unique_id) : nullptr;
+                    if (!entry || entry->user_rating < 0)
+                    {
+                        return false;
+                    }
+                    return clause.range.contains(entry->user_rating);
+                }
+
+                case query_field::has:
+                {
+                    if (clause.normalized_value == "note")
+                    {
+                        const auto* entry = options.user_data ? options.user_data->find(book.unique_id) : nullptr;
+                        return entry && !entry->note.empty();
+                    }
+                    return false;
+                }
+
                 case query_field::year:
                     if (!book.date.is_valid())
                     {
@@ -1274,6 +1887,17 @@ namespace litrealm
                     }
                     return false;
 
+                case query_field::genre_group:
+                    for (const auto& genre : book.genres)
+                    {
+                        const std::string_view grp = ui::genre_group_for(genre);
+                        if (grp == clause.normalized_value)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+
                 case query_field::author:
                     for (const auto& author : book.authors)
                     {
@@ -1294,38 +1918,7 @@ namespace litrealm
                         }
 
                         book_index::normalize_into(field_buffer, normalized_field);
-
-                        bool all_found = true;
-                        for (const auto& token : clause.tokens)
-                        {
-                            if (book_index::codepoint_count(token) < u8trigram::size)
-                            {
-                                // Match short initials at word boundaries so "А" does not match inside "Стругацкий".
-                                bool matched_word = false;
-                                for (size_t p = normalized_field.find(token); p != std::string::npos;
-                                     p        = normalized_field.find(token, p + 1))
-                                {
-                                    if (p == 0 || normalized_field[p - 1] == ' ')
-                                    {
-                                        matched_word = true;
-                                        break;
-                                    }
-                                }
-
-                                if (!matched_word)
-                                {
-                                    all_found = false;
-                                    break;
-                                }
-                            }
-                            else if (normalized_field.find(token) == std::string::npos)
-                            {
-                                all_found = false;
-                                break;
-                            }
-                        }
-
-                        if (all_found)
+                        if (matches_text_tokens(normalized_field, clause, true))
                         {
                             return true;
                         }
@@ -1334,14 +1927,7 @@ namespace litrealm
 
                 case query_field::title:
                     book_index::normalize_into(book.title, normalized_field);
-                    for (const auto& token : clause.tokens)
-                    {
-                        if (normalized_field.find(token) == std::string::npos)
-                        {
-                            return false;
-                        }
-                    }
-                    return true;
+                    return matches_text_tokens(normalized_field, clause, false);
 
                 case query_field::series:
                     if (book.series.name.empty())
@@ -1349,14 +1935,7 @@ namespace litrealm
                         return false;
                     }
                     book_index::normalize_into(book.series.name, normalized_field);
-                    for (const auto& token : clause.tokens)
-                    {
-                        if (normalized_field.find(token) == std::string::npos)
-                        {
-                            return false;
-                        }
-                    }
-                    return true;
+                    return matches_text_tokens(normalized_field, clause, false);
 
                 case query_field::plain:
                     if (!rindex_ready)
@@ -1365,17 +1944,53 @@ namespace litrealm
                         book_index::normalize_into(buffer, normalized_text);
                         rindex_ready = true;
                     }
-                    for (const auto& token : clause.tokens)
-                    {
-                        if (normalized_text.find(token) == std::string::npos)
-                        {
-                            return false;
-                        }
-                    }
-                    return true;
+                    return matches_text_tokens(normalized_text, clause, false);
                 }
 
                 return false;
+            };
+
+            const auto is_text_field = [](const query_field f) noexcept
+            {
+                return f == query_field::plain || f == query_field::author
+                    || f == query_field::title || f == query_field::series;
+            };
+
+            const auto matches_branch = [&](const book_item& book, const search_branch& branch, bool& rindex_ready) -> bool
+            {
+                // Evaluate cheap metadata filters first before normalizing full rindex text.
+                for (const auto& clause : branch.clauses)
+                {
+                    if (is_text_field(clause.field))
+                    {
+                        continue;
+                    }
+                    const bool matched = matches_clause(book, clause, rindex_ready);
+                    if (clause.negated ? matched : !matched)
+                    {
+                        return false;
+                    }
+                }
+
+                for (const auto& clause : branch.clauses)
+                {
+                    if (!is_text_field(clause.field))
+                    {
+                        continue;
+                    }
+                    // When allow_short_tokens is off, ignore purely short text clauses (matching historical behavior).
+                    if (clause.tokens.empty() && !options.allow_short_tokens)
+                    {
+                        continue;
+                    }
+                    const bool matched = matches_clause(book, clause, rindex_ready);
+                    if (clause.negated ? matched : !matched)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
             };
 
             const auto matches_book = [&](const book_item& book) -> bool
@@ -1391,56 +2006,75 @@ namespace litrealm
                 }
 
                 bool rindex_ready = false;
-
-                // Evaluate cheap metadata filters first before normalizing full rindex text.
-                for (const auto& clause : parsed.clauses)
+                for (const auto* branch : runnable_branches)
                 {
-                    if (clause.field == query_field::plain || clause.field == query_field::author
-                        || clause.field == query_field::title || clause.field == query_field::series)
+                    if (matches_branch(book, *branch, rindex_ready))
                     {
-                        continue;
-                    }
-
-                    const bool matched = matches_clause(book, clause, rindex_ready);
-                    if (clause.negated ? matched : !matched)
-                    {
-                        return false;
+                        return true;
                     }
                 }
-
-                for (const auto& clause : parsed.clauses)
-                {
-                    if (clause.field != query_field::plain && clause.field != query_field::author
-                        && clause.field != query_field::title && clause.field != query_field::series)
-                    {
-                        continue;
-                    }
-
-                    const bool matched = matches_clause(book, clause, rindex_ready);
-                    if (clause.negated ? matched : !matched)
-                    {
-                        return false;
-                    }
-                }
-
-                return true;
+                return false;
             };
 
             books  result{};
             size_t checked{};
 
-            if (!parsed.trigram_tokens.empty())
+            // Every runnable branch can be narrowed via O(1) libid lookup or trigram bitmap?
+            const bool all_indexed = std::ranges::all_of(runnable_branches, [](const search_branch* branch)
             {
-                std::vector<std::string_view> trigram_views;
-                trigram_views.reserve(parsed.trigram_tokens.size());
-                for (const auto& token : parsed.trigram_tokens)
+                return !branch->positive_libids.empty() || !branch->trigram_tokens.empty();
+            });
+
+            if (all_indexed)
+            {
+                roaring::Roaring candidates;
+                for (const auto* branch : runnable_branches)
                 {
-                    trigram_views.emplace_back(token);
+                    if (options.cancel && options.cancel->load())
+                    {
+                        return books{};
+                    }
+
+                    if (!branch->positive_libids.empty())
+                    {
+                        // Intersect multiple positive libid clauses in one branch (rare), O(1) per lookup.
+                        const uint32_t first_id = branch->positive_libids.front();
+                        bool           all_same = true;
+                        for (const uint32_t id : branch->positive_libids)
+                        {
+                            if (id != first_id)
+                            {
+                                all_same = false;
+                                break;
+                            }
+                        }
+                        if (all_same && data.contains(first_id))
+                        {
+                            candidates.add(first_id);
+                        }
+                    }
+                    else
+                    {
+                        std::vector<std::string_view> trigram_views;
+                        trigram_views.reserve(branch->trigram_tokens.size());
+                        for (const auto& token : branch->trigram_tokens)
+                        {
+                            trigram_views.emplace_back(token);
+                        }
+                        candidates |= index.search_normalized_tokens_bitmap(trigram_views, options.cancel);
+                    }
                 }
 
-                const book_index::book_ids ids = index.search_normalized_tokens(trigram_views, options.cancel);
+                if (candidates.isEmpty())
+                {
+                    return books{};
+                }
 
-                for (auto book_id : ids)
+                book_index::book_ids ids;
+                ids.resize(candidates.cardinality());
+                candidates.toUint32Array(ids.data());
+
+                for (const auto book_id : ids)
                 {
                     if (((++checked & 0xFFu) == 0) && options.cancel && options.cancel->load())
                     {

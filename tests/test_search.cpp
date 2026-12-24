@@ -224,4 +224,103 @@ namespace
         tests::expect(!litrealm::parse_search_query("author:а").is_runnable(), "short author-only query is not runnable");
         tests::expect(!litrealm::parse_search_query("-понедельник").is_runnable(), "negation-only query is not runnable");
     }};
+
+    tests::test_adder search_extended_syntax{"search.extended_syntax", []
+    {
+        litrealm::book_collection collection;
+
+        auto b1 = make_book(1001, "Толстой,Лев,Николаевич", "Война и мир");
+        b1.file.size = 512 * 1024; // 512 KiB
+        add_book(collection, std::move(b1));
+
+        auto b2 = make_book(1002, "Кинг,Стивен,", "IT");
+        b2.file.size = 1536 * 1024; // 1.5 MiB
+        add_book(collection, std::move(b2));
+
+        auto b3 = make_book(1003, "Азимов,Айзек,", "Я, робот");
+        b3.file.size = 256; // 256 B
+        add_book(collection, std::move(b3));
+
+        auto b4 = make_book(1004, "Мураками,Харуки,", "1Q84");
+        b4.file.size = 2 * 1024 * 1024; // 2 MiB
+        add_book(collection, std::move(b4));
+
+        auto b5 = make_book(1005, "Иванов,Иван,", "White Edition Яблоко A OR B");
+        b5.file.size = 3 * 1024 * 1024; // 3 MiB
+        add_book(collection, std::move(b5));
+
+        // 1. libid: O(1) positive, negative, and OR disjunction.
+        const auto by_id = collection.search("libid:1002");
+        tests::expect(by_id.size() == 1 && contains(by_id, 1002), "libid: finds exact book");
+
+        const auto by_ids_or = collection.search("libid:1001 OR libid:1003");
+        tests::expect(by_ids_or.size() == 2 && contains(by_ids_or, 1001) && contains(by_ids_or, 1003),
+                      "libid:1 OR libid:3 returns both books");
+
+        const auto neg_id = collection.search("libid:1001 -libid:1001");
+        tests::expect(neg_id.empty(), "-libid excludes matching book");
+
+        // 2. size: binary units, decimals, open/closed ranges, overflow rejection.
+        const auto sz_range = collection.search("size:500k..2m");
+        tests::expect(sz_range.size() == 3 && contains(sz_range, 1001) && contains(sz_range, 1002) && contains(sz_range, 1004),
+                      "size:500k..2m uses binary KiB/MiB");
+
+        const auto sz_dec = collection.search("size:1.5mb");
+        tests::expect(sz_dec.size() == 1 && contains(sz_dec, 1002), "size:1.5mb matches exact 1536 KiB");
+
+        const auto sz_open_lo = collection.search("size:2.5m..");
+        tests::expect(sz_open_lo.size() == 1 && contains(sz_open_lo, 1005), "size:2.5m.. open upper bound");
+
+        const auto sz_open_hi = collection.search("size:..1k");
+        tests::expect(sz_open_hi.size() == 1 && contains(sz_open_hi, 1003), "size:..1k open lower bound");
+
+        tests::expect(!litrealm::parse_search_query("size:99999999999999999999gb").is_runnable(),
+                      "overflowing size is rejected");
+
+        // 3. OR precedence, quoted OR literal, trailing/unrunnable OR branches.
+        const auto or_basic = collection.search("Толстой мир OR Азимов робот");
+        tests::expect(or_basic.size() == 2 && contains(or_basic, 1001) && contains(or_basic, 1003),
+                      "OR has lower precedence than implicit AND");
+
+        const auto quoted_or = collection.search(R"(title:"White Edition" title:"A OR B")");
+        tests::expect(quoted_or.size() == 1 && contains(quoted_or, 1005), "OR inside quotes is treated as literal");
+
+        const auto trailing_or = collection.search("Толстой OR ");
+        tests::expect(trailing_or.size() == 1 && contains(trailing_or, 1001),
+                      "trailing OR does not degenerate to all books");
+
+        const auto unrunnable_or = collection.search("Толстой OR -война");
+        tests::expect(unrunnable_or.size() == 1 && contains(unrunnable_or, 1001),
+                      "unrunnable negation-only OR branch is ignored");
+
+        // 4. allow_short_tokens word-boundary matching.
+        tests::expect(!litrealm::parse_search_query("IT").is_runnable(false), "2-char query not runnable during typing");
+        tests::expect(litrealm::parse_search_query("IT").is_runnable(true), "2-char query runnable on Enter");
+
+        const auto short_it = collection.search("IT", {.allow_short_tokens = true});
+        tests::expect(short_it.size() == 1 && contains(short_it, 1002),
+                      "short IT matches 'IT' at word boundary, not 'White'/'Edition'");
+
+        const auto short_ya = collection.search("Я", {.allow_short_tokens = true});
+        tests::expect(short_ya.size() == 1 && contains(short_ya, 1003),
+                      "1-char 'Я' matches standalone 'Я, робот' and not 'Яблоко'");
+
+        const auto short_1q = collection.search(R"(title:"1Q")", {.allow_short_tokens = true});
+        tests::expect(short_1q.size() == 1 && contains(short_1q, 1004),
+                      "short title:'1Q' matches '1Q84' at word start");
+
+        const auto mixed_match = collection.search("робот Я", {.allow_short_tokens = true});
+        tests::expect(mixed_match.size() == 1 && contains(mixed_match, 1003),
+                      "mixed long+short query matches when both tokens are present");
+
+        const auto mixed_ignore = collection.search("White Я", {.allow_short_tokens = true});
+        tests::expect(mixed_ignore.empty(), "mixed query does not ignore an unmatched short token");
+
+        const auto mixed_title = collection.search(R"(title:"война я")", {.allow_short_tokens = true});
+        tests::expect(mixed_title.empty(), "mixed title: query requires the short token");
+
+        const auto mixed_neg = collection.search(R"(title:"война" -title:"война я")", {.allow_short_tokens = true});
+        tests::expect(mixed_neg.size() == 1 && contains(mixed_neg, 1001),
+                      "mixed negated clause checks long and short tokens together");
+    }};
 }

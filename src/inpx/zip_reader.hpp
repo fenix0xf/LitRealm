@@ -19,6 +19,21 @@ namespace litrealm
             close();
         }
 
+        void close() noexcept
+        {
+            if (m_open)
+            {
+                mz_zip_reader_end(&m_archive);
+                m_open = false;
+            }
+
+            if (m_file)
+            {
+                std::fclose(m_file);
+                m_file = nullptr;
+            }
+        }
+
         std::expected<void, std::string> open(const std::filesystem::path& path)
         {
             close();
@@ -98,7 +113,8 @@ namespace litrealm
             return names;
         }
 
-        std::expected<std::vector<std::byte>, std::string> read_member(std::string_view name)
+        std::expected<std::vector<std::byte>, std::string> read_member(std::string_view name,
+                                                                       const size_t     max_bytes = 0)
         {
             if (!m_open)
             {
@@ -127,6 +143,11 @@ namespace litrealm
                                                                 wxString::FromUTF8(name.data(), name.size())))};
             }
 
+            if (max_bytes > 0 && stat.m_uncomp_size > max_bytes)
+            {
+                return std::unexpected{"extracted book exceeds maximum allowed size"};
+            }
+
             std::vector<std::byte> data(static_cast<size_t>(stat.m_uncomp_size));
 
             if (data.empty())
@@ -153,21 +174,6 @@ namespace litrealm
             const char* text = mz_zip_get_error_string(code);
 
             return text ? text : "unknown ZIP error";
-        }
-
-        void close() noexcept
-        {
-            if (m_open)
-            {
-                mz_zip_reader_end(&m_archive);
-                m_open = false;
-            }
-
-            if (m_file)
-            {
-                std::fclose(m_file);
-                m_file = nullptr;
-            }
         }
 
         mz_zip_archive m_archive{};

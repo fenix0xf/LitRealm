@@ -718,8 +718,8 @@ namespace litrealm
             }
 
             std::string structure_info{DEFAULT_STRUCTURE_INFO};
-            std::string collection_info = to_utf8(_("Unknown collection info"));
-            std::string version_info    = to_utf8(_("Unknown version info"));
+            std::string collection_info;
+            std::string version_info;
 
             if (auto structure = arc.read_member(STRUCTURE_INFO))
             {
