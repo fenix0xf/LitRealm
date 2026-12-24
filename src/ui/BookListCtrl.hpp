@@ -10,6 +10,8 @@
 
 #include <array>
 #include <functional>
+#include <optional>
+#include <vector>
 
 namespace ui
 {
@@ -23,14 +25,22 @@ namespace ui
         void SetSortIndicator(sort_spec spec);
         void ClearSelection();
 
-        void set_column_shares(const std::array<int, 6>& shares);
-        void reset_column_shares();
-        void set_on_shares_changed(std::function<void(const std::array<int, 6>&)> callback);
+        void set_visible_columns(std::vector<sort_column> columns);
+        [[nodiscard]] const std::vector<sort_column>& visible_columns() const noexcept { return m_visible_columns; }
+        [[nodiscard]] std::optional<sort_column>      column_at(int visual_col) const noexcept;
+        [[nodiscard]] wxString                        column_label(sort_column column) const;
+
+        void set_all_column_shares(const std::array<int, sort_column_count>& shares);
+        void reset_columns();
+        void set_on_columns_changed(
+            std::function<void(const std::vector<sort_column>&, const std::array<int, sort_column_count>&)> callback);
 
         [[nodiscard]] const litrealm::book_item*              GetBook(long index) const;
         [[nodiscard]] long                                    GetSelectedBookIndex() const;
         [[nodiscard]] size_t                                  GetSelectedCount() const;
         [[nodiscard]] std::vector<const litrealm::book_item*> GetSelectedBooks() const;
+
+        [[nodiscard]] static std::vector<sort_column> default_visible_columns();
 
     private:
         wxString    OnGetItemText(long item, long column) const override;
@@ -38,14 +48,18 @@ namespace ui
 
         void on_size(wxSizeEvent& event);
         void on_col_end_drag(wxListEvent& event);
+        void rebuild_columns();
         void schedule_column_layout();
         void update_column_widths();
         void set_column_width(int column, int width);
 
-        std::array<wxString, 6>                        m_column_labels;
-        std::array<int, 6>                             m_column_shares{default_column_shares};
-        std::function<void(const std::array<int, 6>&)> m_on_shares_changed;
-        std::vector<const litrealm::book_item*>        m_books;
+        std::array<wxString, sort_column_count> m_column_labels;
+        std::vector<sort_column>                m_visible_columns;
+        std::array<int, sort_column_count>      m_all_shares{default_all_column_shares};
+        sort_spec                               m_sort_spec{};
+        std::function<void(const std::vector<sort_column>&, const std::array<int, sort_column_count>&)>
+                                                m_on_columns_changed;
+        std::vector<const litrealm::book_item*> m_books;
 
         mutable wxItemAttr m_evenAttr;
         mutable wxItemAttr m_oddAttr;

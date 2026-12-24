@@ -3,6 +3,7 @@
 #include "ui/BookListCtrl.hpp"
 
 #include "ui/Format.hpp"
+#include "ui/Genres.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -15,6 +16,53 @@ namespace ui
 {
     namespace
     {
+        int column_alignment(const sort_column col) noexcept
+        {
+            switch (col)
+            {
+            case sort_column::year:
+            case sort_column::size:
+            case sort_column::rating:
+            case sort_column::date:
+                return wxLIST_FORMAT_RIGHT;
+            default:
+                return wxLIST_FORMAT_LEFT;
+            }
+        }
+
+        int initial_column_width(const sort_column col) noexcept
+        {
+            switch (col)
+            {
+            case sort_column::author: return 220;
+            case sort_column::title:  return 340;
+            case sort_column::series: return 180;
+            case sort_column::year:   return 60;
+            case sort_column::lang:   return 55;
+            case sort_column::size:   return 90;
+            case sort_column::rating: return 65;
+            case sort_column::format: return 70;
+            case sort_column::genre:  return 140;
+            case sort_column::date:   return 95;
+            }
+            return 100;
+        }
+
+        wxString format_ext_upper(std::string_view ext)
+        {
+            while (!ext.empty() && ext.front() == '.')
+            {
+                ext.remove_prefix(1);
+            }
+            std::string up;
+            up.reserve(ext.size());
+            for (const unsigned char c : ext)
+            {
+                up.push_back((c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : static_cast<char>(c));
+            }
+            return from_utf8(up);
+        }
+
 #ifdef __WXGTK3__
         bool uses_overlay_scrollbars(GtkWidget* widget)
         {
@@ -43,8 +91,22 @@ namespace ui
         }
 #endif
     }
+
+    std::vector<sort_column> BookListCtrl::default_visible_columns()
+    {
+        return {
+            sort_column::author,
+            sort_column::title,
+            sort_column::series,
+            sort_column::year,
+            sort_column::lang,
+            sort_column::size,
+        };
+    }
+
     BookListCtrl::BookListCtrl(wxWindow* parent) :
-        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL | wxBORDER_NONE)
+        wxListView(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_VIRTUAL | wxBORDER_NONE),
+        m_visible_columns(default_visible_columns())
     {
         m_column_labels = {
             _("Author"),
@@ -53,16 +115,13 @@ namespace ui
             _("Year"),
             _("Lang"),
             _("Size"),
+            _("Rating"),
+            _("Format"),
+            _("Genre"),
+            _("Date"),
         };
 
-        // Initial widths before the first layout event; afterwards columns follow m_column_shares.
-        InsertColumn(0, m_column_labels[0], wxLIST_FORMAT_LEFT, 220);
-        InsertColumn(1, m_column_labels[1], wxLIST_FORMAT_LEFT, 340);
-        InsertColumn(2, m_column_labels[2], wxLIST_FORMAT_LEFT, 180);
-        InsertColumn(3, m_column_labels[3], wxLIST_FORMAT_RIGHT, 60);
-        InsertColumn(4, m_column_labels[4], wxLIST_FORMAT_LEFT, 55);
-        InsertColumn(5, m_column_labels[5], wxLIST_FORMAT_RIGHT, 90);
-
+        rebuild_columns();
         apply_theme(make_theme_palette(detect_system_dark()));
 
         Bind(wxEVT_SIZE, &BookListCtrl::on_size, this);
@@ -109,25 +168,77 @@ namespace ui
         Refresh();
     }
 
-    void BookListCtrl::set_column_shares(const std::array<int, 6>& shares)
+    void BookListCtrl::rebuild_columns()
     {
-        m_column_shares = normalize_column_shares(shares);
+        if (m_visible_columns.empty())
+        {
+            m_visible_columns = {sort_column::title};
+        }
+
+        m_updating_columns = true;
+        DeleteAllColumns();
+        for (size_t i = 0; i < m_visible_columns.size(); ++i)
+        {
+            const sort_column col = m_visible_columns[i];
+            InsertColumn(static_cast<long>(i),
+                         column_label(col),
+                         column_alignment(col),
+                         FromDIP(initial_column_width(col)));
+        }
+        m_updating_columns = false;
+
+        SetSortIndicator(m_sort_spec);
+        schedule_column_layout();
+        Refresh();
+    }
+
+    void BookListCtrl::set_visible_columns(std::vector<sort_column> columns)
+    {
+        if (columns.empty())
+        {
+            columns = {sort_column::title};
+        }
+        m_visible_columns = std::move(columns);
+        rebuild_columns();
+    }
+
+    std::optional<sort_column> BookListCtrl::column_at(const int visual_col) const noexcept
+    {
+        if (visual_col < 0 || static_cast<size_t>(visual_col) >= m_visible_columns.size())
+        {
+            return std::nullopt;
+        }
+        return m_visible_columns[static_cast<size_t>(visual_col)];
+    }
+
+    wxString BookListCtrl::column_label(const sort_column column) const
+    {
+        const auto idx = static_cast<size_t>(column);
+        return idx < m_column_labels.size() ? m_column_labels[idx] : wxString{};
+    }
+
+    void BookListCtrl::set_all_column_shares(const std::array<int, sort_column_count>& shares)
+    {
+        m_all_shares = shares;
         schedule_column_layout();
     }
 
-    void BookListCtrl::reset_column_shares()
+    void BookListCtrl::reset_columns()
     {
-        m_column_shares = default_column_shares;
+        m_visible_columns = default_visible_columns();
+        m_all_shares      = default_all_column_shares;
+        rebuild_columns();
         update_column_widths();
-        if (m_on_shares_changed)
+        if (m_on_columns_changed)
         {
-            m_on_shares_changed(m_column_shares);
+            m_on_columns_changed(m_visible_columns, m_all_shares);
         }
     }
 
-    void BookListCtrl::set_on_shares_changed(std::function<void(const std::array<int, 6>&)> callback)
+    void BookListCtrl::set_on_columns_changed(
+        std::function<void(const std::vector<sort_column>&, const std::array<int, sort_column_count>&)> callback)
     {
-        m_on_shares_changed = std::move(callback);
+        m_on_columns_changed = std::move(callback);
     }
 
     void BookListCtrl::on_size(wxSizeEvent& event)
@@ -148,25 +259,44 @@ namespace ui
         // Defer reading column widths until after native header commits HDN_ENDTRACK on MSW.
         CallAfter([this]
         {
-            if (m_updating_columns)
+            if (m_updating_columns || m_visible_columns.size() <= 1)
             {
                 return;
             }
-            std::array<int, 6> widths{};
-            int                total = 0;
-            for (int col = 0; col < 6; ++col)
+            const size_t     n = m_visible_columns.size();
+            std::vector<int> widths(n, 0);
+            int              total = 0;
+            for (size_t col = 0; col < n; ++col)
             {
-                widths[static_cast<size_t>(col)] = std::max(FromDIP(24), GetColumnWidth(col));
-                total += widths[static_cast<size_t>(col)];
+                widths[col] = std::max(FromDIP(24), GetColumnWidth(static_cast<int>(col)));
+                total += widths[col];
             }
             if (total <= 0)
             {
                 return;
             }
-            m_column_shares = normalize_column_shares(widths);
-            if (m_on_shares_changed)
+
+            const std::vector<int> norm = normalize_column_shares_vec(widths);
+
+            int prior_sum = 0;
+            for (const sort_column col : m_visible_columns)
             {
-                m_on_shares_changed(m_column_shares);
+                prior_sum += std::max(min_column_share, m_all_shares[static_cast<size_t>(col)]);
+            }
+            if (prior_sum <= 0)
+            {
+                prior_sum = column_shares_total;
+            }
+
+            for (size_t i = 0; i < n; ++i)
+            {
+                const auto idx   = static_cast<size_t>(m_visible_columns[i]);
+                m_all_shares[idx] = std::max(min_column_share, static_cast<int>(static_cast<long long>(norm[i]) * prior_sum / column_shares_total));
+            }
+
+            if (m_on_columns_changed)
+            {
+                m_on_columns_changed(m_visible_columns, m_all_shares);
             }
         });
     }
@@ -187,6 +317,11 @@ namespace ui
 
     void BookListCtrl::update_column_widths()
     {
+        if (m_visible_columns.empty())
+        {
+            return;
+        }
+
         int width = GetClientSize().x;
 #ifdef __WXGTK__
         if (wxWindow* target = GetTargetWindow())
@@ -198,7 +333,7 @@ namespace ui
 #ifdef __WXGTK3__
                 // Under non-overlay scrollbars, GTK3 already excludes the vertical scrollbar from client size.
                 // Under overlay scrollbars, reserve a small right margin when scrolling so the overlay thumb
-                // does not cover the right-aligned Size column.
+                // does not cover the right-aligned last column.
                 if (uses_overlay_scrollbars(GetHandle()) && GetItemCount() > 0 && GetCountPerPage() > 0
                     && GetItemCount() > GetCountPerPage())
                 {
@@ -214,18 +349,26 @@ namespace ui
             return;
         }
 
+        std::vector<int> raw;
+        raw.reserve(m_visible_columns.size());
+        for (const sort_column col : m_visible_columns)
+        {
+            raw.push_back(m_all_shares[static_cast<size_t>(col)]);
+        }
+        const std::vector<int> shares = normalize_column_shares_vec(raw);
+
         m_updating_columns = true;
         int used           = 0;
 
-        for (size_t column = 0; column + 1 < m_column_shares.size(); ++column)
+        for (size_t column = 0; column + 1 < shares.size(); ++column)
         {
-            const int column_width = std::max(FromDIP(24), width * m_column_shares[column] / column_shares_total);
+            const int column_width = std::max(FromDIP(24), width * shares[column] / column_shares_total);
             used += column_width;
             set_column_width(static_cast<int>(column), column_width);
         }
 
         // The last column takes the remaining viewport width without overflowing.
-        set_column_width(static_cast<int>(m_column_shares.size()) - 1, std::max(FromDIP(36), width - used));
+        set_column_width(static_cast<int>(shares.size()) - 1, std::max(FromDIP(36), width - used));
         m_updating_columns = false;
     }
 
@@ -248,23 +391,24 @@ namespace ui
 
     void BookListCtrl::SetSortIndicator(const sort_spec spec)
     {
-        const int active = static_cast<int>(spec.column);
+        m_sort_spec = spec;
 
-        for (int i = 0; i < static_cast<int>(m_column_labels.size()); ++i)
+        for (size_t i = 0; i < m_visible_columns.size(); ++i)
         {
-            wxListItem item;
+            const sort_column col = m_visible_columns[i];
+            wxListItem        item;
             item.SetMask(wxLIST_MASK_TEXT);
 
-            if (i == active)
+            if (col == spec.column)
             {
-                item.SetText(m_column_labels[static_cast<size_t>(i)] + (spec.ascending ? wxString::FromUTF8(" ▲") : wxString::FromUTF8(" ▼")));
+                item.SetText(column_label(col) + (spec.ascending ? wxString::FromUTF8(" ▲") : wxString::FromUTF8(" ▼")));
             }
             else
             {
-                item.SetText(m_column_labels[static_cast<size_t>(i)]);
+                item.SetText(column_label(col));
             }
 
-            SetColumn(i, item);
+            SetColumn(static_cast<int>(i), item);
         }
     }
 
@@ -316,29 +460,38 @@ namespace ui
     wxString BookListCtrl::OnGetItemText(const long item, const long column) const
     {
         const auto* book = GetBook(item);
+        const auto  col  = column_at(static_cast<int>(column));
 
-        if (!book)
+        if (!book || !col)
         {
             return {};
         }
 
-        switch (column)
+        switch (*col)
         {
-        case 0:
+        case sort_column::author:
             return format_authors(*book, true);
-        case 1:
+        case sort_column::title:
             return from_utf8(book->title);
-        case 2:
+        case sort_column::series:
             return format_series(*book);
-        case 3:
+        case sort_column::year:
             return format_year(*book);
-        case 4:
+        case sort_column::lang:
             return from_utf8(book->lang);
-        case 5:
+        case sort_column::size:
             return format_size(book->file.size);
-        default:
-            return {};
+        case sort_column::rating:
+            return book->rate >= 0 ? wxString::Format("%d", book->rate) : wxString{};
+        case sort_column::format:
+            return format_ext_upper(book->file.ext);
+        case sort_column::genre:
+            return book->genres.empty() ? wxString{} : genre_display_label(book->genres.front());
+        case sort_column::date:
+            return format_date(*book);
         }
+
+        return {};
     }
 
     wxItemAttr* BookListCtrl::OnGetItemAttr(const long item) const

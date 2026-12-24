@@ -137,6 +137,7 @@ add_custom_target(generate_version ALL
 file(GLOB SRC_FILES RELATIVE ${CMAKE_SOURCE_DIR} src/*.[ch]*)
 file(GLOB_RECURSE SRC_FILES_RGLOB RELATIVE ${CMAKE_SOURCE_DIR}
      src/inpx/*.[ch]*
+     src/opds/*.[ch]*
      src/ui/*.[ch]*
 )
 
@@ -152,7 +153,7 @@ set(LITREALM_CONVERT_SOURCES
     src/convert/text_writer.cpp
     src/convert/zip_writer.cpp
 )
-set_source_files_properties(src/lib/pugixml/pugixml.cpp ${LITREALM_CONVERT_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+set_source_files_properties(src/lib/pugixml/pugixml.cpp src/opds/socket_platform.cpp ${LITREALM_CONVERT_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 # Compile amalgamated CRoaring as C++ so its inline helpers match C++ COMDAT linkage from roaring.hh on MinGW PE/COFF.
 set_source_files_properties(src/lib/roaring/roaring.c PROPERTIES LANGUAGE CXX SKIP_PRECOMPILE_HEADERS ON)
 list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_CONVERT_SOURCES} ${LITREALM_VENDOR_SOURCES})
@@ -201,6 +202,7 @@ target_link_options(${TARGET_NAME} PRIVATE
 ###########################
 if (WIN32)
     set_property(TARGET ${TARGET_NAME} PROPERTY WIN32_EXECUTABLE ON)
+    target_link_libraries(${TARGET_NAME} PRIVATE ws2_32 iphlpapi)
     target_link_options(${TARGET_NAME} PRIVATE -static -static-libgcc -static-libstdc++)
 else ()
     # Hide both static archive symbols (--exclude-libs) and template instantiations emitted in object files
@@ -300,10 +302,23 @@ add_executable(litrealm_tests
     src/books_common.cpp
     src/books_cover.cpp
     src/books_export.cpp
+    src/catalog_facets.cpp
+    src/json_lite.cpp
+    src/user_library.cpp
     src/inpx/index_cache.cpp
+    src/opds/socket_platform.cpp
+    src/opds/opds_cache.cpp
+    src/opds/opds_index.cpp
+    src/opds/opds_feed.cpp
+    src/opds/opds_server.cpp
+    src/opds/qr_code.cpp
+    src/ui/AppPaths.cpp
     src/ui/I18n.cpp
     src/ui/BookSort.cpp
+    src/ui/DuplicateGroup.cpp
+    src/ui/FacetIndex.cpp
     src/ui/Format.cpp
+    src/ui/Genres.cpp
     src/ui/Theme.cpp
     src/ui/SearchService.cpp
     src/ui/CoverService.cpp
@@ -315,6 +330,9 @@ add_executable(litrealm_tests
 target_include_directories(litrealm_tests PRIVATE src tests)
 target_compile_definitions(litrealm_tests PRIVATE MZIP_USE_PCH=1 UTF8PROC_STATIC LITREALM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(litrealm_tests PRIVATE ${litrealm_wx_libraries} stdc++exp)
+if (WIN32)
+    target_link_libraries(litrealm_tests PRIVATE ws2_32 iphlpapi)
+endif ()
 target_precompile_headers(litrealm_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:${CMAKE_SOURCE_DIR}/src/pch.hpp>)
 
 if (WIN32)

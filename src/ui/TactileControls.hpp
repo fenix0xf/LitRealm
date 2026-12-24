@@ -18,8 +18,11 @@ wxDECLARE_EVENT(EVT_TACTILE_CLICK, wxCommandEvent);
 wxDECLARE_EVENT(EVT_TACTILE_DROPDOWN, wxCommandEvent);
 wxDECLARE_EVENT(EVT_SEGMENTED_CHANGE, wxCommandEvent);
 wxDECLARE_EVENT(EVT_SEARCH_HELP, wxCommandEvent);
+wxDECLARE_EVENT(EVT_SEARCH_HISTORY_MENU, wxCommandEvent);
 wxDECLARE_EVENT(EVT_STATUS_FORMAT_CLICK, wxCommandEvent);
+wxDECLARE_EVENT(EVT_STATUS_OPDS_CLICK, wxCommandEvent);
 wxDECLARE_EVENT(EVT_BANNER_OPEN_FOLDER, wxCommandEvent);
+wxDECLARE_EVENT(EVT_BANNER_CANCEL, wxCommandEvent);
 wxDECLARE_EVENT(EVT_HERO_LINK_CLICK, wxCommandEvent);
 
 namespace ui
@@ -121,11 +124,13 @@ namespace ui
         void                 SelectAll();
         void                 SetFocus() override;
         bool                 Enable(bool enable = true) override;
+        [[nodiscard]] wxRect history_anchor_screen_rect() const;
 
     private:
-        enum class button_zone { none, clear, help };
+        enum class button_zone { none, history, clear, help };
 
         wxSize      DoGetBestClientSize() const override;
+        wxRect      history_rect() const;
         wxRect      clear_rect() const;
         wxRect      help_rect() const;
         button_zone hit_test(const wxPoint& pt) const;
@@ -150,6 +155,8 @@ namespace ui
         button_zone    m_pressed{button_zone::none};
         wxBitmapBundle m_search_icon;
         wxBitmapBundle m_search_disabled_icon;
+        wxBitmapBundle m_dropdown_icon;
+        wxBitmapBundle m_dropdown_hover_icon;
         wxBitmapBundle m_clear_icon;
         wxBitmapBundle m_clear_hover_icon;
         wxBitmapBundle m_help_icon;
@@ -164,6 +171,7 @@ namespace ui
     {
     public:
         UnifiedToolbar(wxWindow* parent,
+                       wxWindowID sidebar_id,
                        wxWindowID open_id,
                        wxWindowID save_id,
                        wxWindowID open_folder_id,
@@ -187,6 +195,7 @@ namespace ui
         void update_compact_mode();
 
         theme_palette      m_palette{make_theme_palette(false)};
+        TactileButton*     m_sidebarBtn{};
         TactileButton*     m_openBtn{};
         TactileButton*     m_saveBtn{};
         TactileButton*     m_folderBtn{};
@@ -206,6 +215,7 @@ namespace ui
 
         void apply_theme(const theme_palette& palette);
         void show_message(const wxString& message, const std::filesystem::path& folder);
+        void show_progress(const wxString& message);
         void dismiss();
 
         [[nodiscard]] const std::filesystem::path& folder() const noexcept { return m_folder; }
@@ -217,6 +227,7 @@ namespace ui
         wxString              m_message;
         std::filesystem::path m_folder;
         TactileButton*        m_openFolderBtn{};
+        TactileButton*        m_cancelBtn{};
         TactileButton*        m_closeBtn{};
     };
 
@@ -243,12 +254,14 @@ namespace ui
         void set_left_text(const wxString& text);
         void set_right_text(const wxString& text);
         void set_format_label(const wxString& short_label);
+        void set_opds_label(const wxString& label);
         [[nodiscard]] wxRect format_badge_screen_rect() const;
 
     private:
         wxSize DoGetBestClientSize() const override;
         int    max_right_text_width(const wxSize& sz) const;
         wxRect compute_format_badge_rect(const wxSize& sz, wxReadOnlyDC& dc) const;
+        wxRect compute_opds_badge_rect(const wxSize& sz, wxReadOnlyDC& dc, const wxRect& fmt_rect) const;
 
         void on_paint(wxPaintEvent& event);
         void on_motion(wxMouseEvent& event);
@@ -261,9 +274,13 @@ namespace ui
         wxString      m_left_text;
         wxString      m_right_text;
         wxString      m_format_text;
+        wxString      m_opds_text;
         wxRect        m_badge_rect;
+        wxRect        m_opds_rect;
         bool          m_badge_hover{};
         bool          m_badge_pressed{};
+        bool          m_opds_hover{};
+        bool          m_opds_pressed{};
     };
 
     // Right-pane Book Hero header: optional CoverCanvas on the left + custom-painted metadata on the right

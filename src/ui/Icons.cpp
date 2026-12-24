@@ -42,6 +42,9 @@ namespace ui
 
             case icon_id::dropdown:
                 return R"(<path d="M4.5 6.2L8 10L11.5 6.2" fill="none" stroke="COLOR" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>)";
+
+            case icon_id::sidebar:
+                return R"(<rect x="2" y="2.8" width="12" height="10.4" rx="1.6" fill="none" stroke="COLOR" stroke-width="1.35"/><line x1="6" y1="2.8" x2="6" y2="13.2" stroke="COLOR" stroke-width="1.35"/>)";
             }
 
             return {};

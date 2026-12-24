@@ -3,6 +3,7 @@
 #include "ui/TactileControls.hpp"
 
 #include "ui/Format.hpp"
+#include "ui/Genres.hpp"
 
 #include <wx/dcbuffer.h>
 #include <wx/graphics.h>
@@ -19,8 +20,11 @@ wxDEFINE_EVENT(EVT_TACTILE_CLICK, wxCommandEvent);
 wxDEFINE_EVENT(EVT_TACTILE_DROPDOWN, wxCommandEvent);
 wxDEFINE_EVENT(EVT_SEGMENTED_CHANGE, wxCommandEvent);
 wxDEFINE_EVENT(EVT_SEARCH_HELP, wxCommandEvent);
+wxDEFINE_EVENT(EVT_SEARCH_HISTORY_MENU, wxCommandEvent);
 wxDEFINE_EVENT(EVT_STATUS_FORMAT_CLICK, wxCommandEvent);
+wxDEFINE_EVENT(EVT_STATUS_OPDS_CLICK, wxCommandEvent);
 wxDEFINE_EVENT(EVT_BANNER_OPEN_FOLDER, wxCommandEvent);
+wxDEFINE_EVENT(EVT_BANNER_CANCEL, wxCommandEvent);
 wxDEFINE_EVENT(EVT_HERO_LINK_CLICK, wxCommandEvent);
 
 namespace ui
@@ -980,6 +984,8 @@ namespace ui
     {
         m_search_icon          = make_svg_icon(icon_id::search, m_palette.search_placeholder, 14);
         m_search_disabled_icon = make_svg_icon(icon_id::search, m_palette.btn_disabled_text, 14);
+        m_dropdown_icon        = make_svg_icon(icon_id::dropdown, m_palette.search_placeholder, 10);
+        m_dropdown_hover_icon  = make_svg_icon(icon_id::dropdown, m_palette.search_text, 10);
         m_clear_icon           = make_svg_icon(icon_id::clear, m_palette.search_placeholder, 14);
         m_clear_hover_icon     = make_svg_icon(icon_id::clear, m_palette.search_text, 14);
         m_help_icon            = make_svg_icon(icon_id::help, m_palette.search_placeholder, 14);
@@ -1081,6 +1087,22 @@ namespace ui
         return changed;
     }
 
+    wxRect RecessedSearchBox::history_rect() const
+    {
+        if (!IsEnabled())
+        {
+            return {};
+        }
+        const wxSize sz = GetClientSize();
+        return wxRect(FromDIP(4), 1, FromDIP(28), sz.y - 2);
+    }
+
+    wxRect RecessedSearchBox::history_anchor_screen_rect() const
+    {
+        const wxRect r = history_rect();
+        return wxRect(ClientToScreen(r.GetPosition()), r.GetSize());
+    }
+
     wxRect RecessedSearchBox::help_rect() const
     {
         const wxSize sz = GetClientSize();
@@ -1101,6 +1123,10 @@ namespace ui
 
     RecessedSearchBox::button_zone RecessedSearchBox::hit_test(const wxPoint& pt) const
     {
+        if (history_rect().Contains(pt))
+        {
+            return button_zone::history;
+        }
         if (clear_rect().Contains(pt))
         {
             return button_zone::clear;
@@ -1119,7 +1145,7 @@ namespace ui
             return;
         }
         const wxSize sz      = GetClientSize();
-        const int    left    = FromDIP(26);
+        const int    left    = FromDIP(34);
         const int    right   = m_has_text ? FromDIP(46) : FromDIP(26);
         const int    avail_w = std::max(10, sz.x - left - right);
         const int    text_h  = std::min(sz.y - FromDIP(4), std::max(FromDIP(16), m_text->GetBestSize().y));
@@ -1167,10 +1193,17 @@ namespace ui
         gc->SetPen(wxPen(m_focused ? m_palette.focus_ring : m_palette.search_border, m_focused ? 1.5 : 1.0));
         gc->DrawRoundedRectangle(0.5, 0.5, sz.x - 1.0, sz.y - 1.0, radius);
 
-        // Magnifying glass glyph on the left.
+        // Magnifying glass + recent/saved dropdown chevron on the left.
         const int      ic_sz = FromDIP(14);
         const wxBitmap s_bmp = (IsEnabled() ? m_search_icon : m_search_disabled_icon).GetBitmapFor(this);
         gc->DrawBitmap(s_bmp, FromDIP(8), (sz.y - ic_sz) / 2.0, ic_sz, ic_sz);
+        if (IsEnabled())
+        {
+            const int      dd_sz = FromDIP(9);
+            const wxBitmap d_bmp =
+                (m_hover == button_zone::history ? m_dropdown_hover_icon : m_dropdown_icon).GetBitmapFor(this);
+            gc->DrawBitmap(d_bmp, FromDIP(22), (sz.y - dd_sz) / 2.0 + FromDIP(1), dd_sz, dd_sz);
+        }
 
         // Clear '×' glyph when non-empty.
         if (const wxRect cr = clear_rect(); !cr.IsEmpty())
@@ -1192,7 +1225,11 @@ namespace ui
         {
             m_hover = z;
             SetCursor(z != button_zone::none ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
-            if (z == button_zone::clear)
+            if (z == button_zone::history)
+            {
+                SetToolTip(_("Recent and saved searches"));
+            }
+            else if (z == button_zone::clear)
             {
                 SetToolTip(_("Clear search"));
             }
@@ -1245,6 +1282,13 @@ namespace ui
             ReleaseMouse();
         }
         const button_zone z = hit_test(event.GetPosition());
+        if (was == button_zone::history && z == button_zone::history && IsEnabled())
+        {
+            wxCommandEvent ev(EVT_SEARCH_HISTORY_MENU, GetId());
+            ev.SetEventObject(this);
+            ProcessWindowEvent(ev);
+            return;
+        }
         if (was == button_zone::clear && z == button_zone::clear && IsEnabled())
         {
             ChangeValue(wxEmptyString);
@@ -1275,6 +1319,7 @@ namespace ui
     // ==================== UnifiedToolbar ====================
 
     UnifiedToolbar::UnifiedToolbar(wxWindow*        parent,
+                                   const wxWindowID sidebar_id,
                                    const wxWindowID open_id,
                                    const wxWindowID save_id,
                                    const wxWindowID open_folder_id,
@@ -1288,6 +1333,9 @@ namespace ui
         SetBackgroundStyle(wxBG_STYLE_PAINT);
 
         auto* sizer = new wxBoxSizer(wxHORIZONTAL);
+
+        m_sidebarBtn = new TactileButton(this, sidebar_id, wxEmptyString, icon_id::sidebar, false, false, true);
+        m_sidebarBtn->SetToolTip(_("Toggle navigation panel (Ctrl+B)"));
 
         m_openBtn = new TactileButton(this, open_id, _("Open"), icon_id::open_library, false, false, true);
         m_openBtn->SetToolTip(_("Open an INPX library (Ctrl+O)"));
@@ -1318,6 +1366,8 @@ namespace ui
         const int pad = FromDIP(8);
 
         sizer->AddSpacer(pad);
+        sizer->Add(m_sidebarBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(6));
+        sizer->AddSpacer(gap);
         sizer->Add(m_openBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(6));
         sizer->AddSpacer(gap);
         sizer->Add(m_saveBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(6));
@@ -1345,6 +1395,7 @@ namespace ui
     {
         m_palette = palette;
         SetBackgroundColour(palette.toolbar_mid);
+        m_sidebarBtn->apply_theme(palette);
         m_openBtn->apply_theme(palette);
         m_saveBtn->apply_theme(palette);
         m_folderBtn->apply_theme(palette);
@@ -1422,10 +1473,13 @@ namespace ui
         sizer->AddStretchSpacer(1);
 
         m_openFolderBtn = new TactileButton(this, wxID_ANY, _("Open folder"), icon_id::open_folder, false, false, true);
+        m_cancelBtn     = new TactileButton(this, wxID_ANY, _("Cancel"), std::nullopt, false, false, true);
+        m_cancelBtn->Hide();
         m_closeBtn      = new TactileButton(this, wxID_ANY, wxEmptyString, icon_id::clear, false, false, true);
         m_closeBtn->SetToolTip(_("Dismiss"));
 
         sizer->Add(m_openFolderBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(4));
+        sizer->Add(m_cancelBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(4));
         sizer->AddSpacer(FromDIP(5));
         sizer->Add(m_closeBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM, FromDIP(4));
         sizer->AddSpacer(FromDIP(8));
@@ -1436,6 +1490,12 @@ namespace ui
         m_openFolderBtn->Bind(EVT_TACTILE_CLICK, [this](wxCommandEvent&)
         {
             wxCommandEvent ev(EVT_BANNER_OPEN_FOLDER, GetId());
+            ev.SetEventObject(this);
+            ProcessWindowEvent(ev);
+        });
+        m_cancelBtn->Bind(EVT_TACTILE_CLICK, [this](wxCommandEvent&)
+        {
+            wxCommandEvent ev(EVT_BANNER_CANCEL, GetId());
             ev.SetEventObject(this);
             ProcessWindowEvent(ev);
         });
@@ -1452,6 +1512,7 @@ namespace ui
         m_palette = palette;
         SetBackgroundColour(palette.banner_bg);
         m_openFolderBtn->apply_theme(palette);
+        m_cancelBtn->apply_theme(palette);
         m_closeBtn->apply_theme(palette);
         Refresh(false);
     }
@@ -1460,13 +1521,35 @@ namespace ui
     {
         m_message = message;
         m_folder  = folder;
+        m_cancelBtn->Hide();
         m_openFolderBtn->Show(!folder.empty());
+        m_closeBtn->Show();
         Show();
         Layout();
         Refresh(false);
         if (auto* parent = GetParent())
         {
             parent->Layout();
+        }
+    }
+
+    void TactileBanner::show_progress(const wxString& message)
+    {
+        m_message = message;
+        m_folder.clear();
+        m_openFolderBtn->Hide();
+        m_closeBtn->Hide();
+        m_cancelBtn->Show();
+        const bool was_shown = IsShown();
+        Show();
+        Layout();
+        Refresh(false);
+        if (!was_shown)
+        {
+            if (auto* parent = GetParent())
+            {
+                parent->Layout();
+            }
         }
     }
 
@@ -1494,7 +1577,19 @@ namespace ui
         dc.SetPen(wxPen(m_palette.banner_border, 1));
         dc.DrawLine(0, sz.y - 1, sz.x, sz.y - 1);
 
-        const int right_edge = m_openFolderBtn->IsShown() ? m_openFolderBtn->GetPosition().x : m_closeBtn->GetPosition().x;
+        int right_edge = sz.x;
+        if (m_openFolderBtn->IsShown())
+        {
+            right_edge = m_openFolderBtn->GetPosition().x;
+        }
+        else if (m_cancelBtn->IsShown())
+        {
+            right_edge = m_cancelBtn->GetPosition().x;
+        }
+        else if (m_closeBtn->IsShown())
+        {
+            right_edge = m_closeBtn->GetPosition().x;
+        }
         const int pad_x      = FromDIP(12);
         const int avail_w    = std::max(0, right_edge - pad_x * 2);
 
@@ -1608,6 +1703,22 @@ namespace ui
         Refresh(false);
     }
 
+    void TactileStatusBar::set_opds_label(const wxString& label)
+    {
+        if (m_opds_text == label)
+        {
+            return;
+        }
+        m_opds_text = label;
+        if (m_opds_text.empty())
+        {
+            m_opds_rect    = {};
+            m_opds_hover   = false;
+            m_opds_pressed = false;
+        }
+        Refresh(false);
+    }
+
     wxRect TactileStatusBar::format_badge_screen_rect() const
     {
         return wxRect(ClientToScreen(m_badge_rect.GetPosition()), m_badge_rect.GetSize());
@@ -1642,6 +1753,38 @@ namespace ui
         return wxRect(bx, (sz.y - bh) / 2, bw, bh);
     }
 
+    wxRect TactileStatusBar::compute_opds_badge_rect(const wxSize& sz, wxReadOnlyDC& dc, const wxRect& fmt_rect) const
+    {
+        if (m_opds_text.empty())
+        {
+            return {};
+        }
+
+        const int pad_right = FromDIP(10);
+        const int gap       = FromDIP(8);
+        int       anchor_x  = sz.x - pad_right;
+        if (!fmt_rect.IsEmpty())
+        {
+            anchor_x = fmt_rect.x - gap;
+        }
+        else if (!m_right_text.empty())
+        {
+            const int max_rw  = max_right_text_width(sz);
+            const int right_w = std::min(max_rw, dc.GetTextExtent(m_right_text).x);
+            anchor_x          = sz.x - pad_right - right_w - gap;
+        }
+
+        const wxSize osz = dc.GetTextExtent(m_opds_text);
+        const int    ow  = osz.x + FromDIP(12);
+        const int    oh  = FromDIP(18);
+        const int    ox  = anchor_x - ow;
+        if (ox < FromDIP(120))
+        {
+            return {};
+        }
+        return wxRect(ox, (sz.y - oh) / 2, ow, oh);
+    }
+
     void TactileStatusBar::on_paint(wxPaintEvent&)
     {
         wxAutoBufferedPaintDC dc{this};
@@ -1658,6 +1801,7 @@ namespace ui
 
         const int pad_x = FromDIP(10);
         m_badge_rect    = compute_format_badge_rect(sz, dc);
+        m_opds_rect     = compute_opds_badge_rect(sz, dc, m_badge_rect);
 
         int      right_limit = sz.x - pad_x;
         wxString rtxt;
@@ -1675,6 +1819,13 @@ namespace ui
         {
             bsz         = dc.GetTextExtent(m_format_text);
             right_limit = m_badge_rect.x - FromDIP(10);
+        }
+
+        wxSize osz;
+        if (!m_opds_rect.IsEmpty())
+        {
+            osz         = dc.GetTextExtent(m_opds_text);
+            right_limit = m_opds_rect.x - FromDIP(10);
         }
 
         const int left_avail = std::max(0, right_limit - pad_x);
@@ -1728,6 +1879,25 @@ namespace ui
                          m_badge_rect.y + (m_badge_rect.height - bsz.y) / 2.0);
         }
 
+        if (!m_opds_rect.IsEmpty())
+        {
+            const wxColour top = m_opds_hover ? m_palette.accent_hover_top : m_palette.accent_top;
+            const wxColour bot = m_opds_hover ? m_palette.accent_hover_bottom : m_palette.accent_bottom;
+            draw_vertical_3stop_gradient(*gc, m_opds_rect, top, blend_mid(top, bot), bot, FromDIP(4));
+            gc->SetBrush(*wxTRANSPARENT_BRUSH);
+            gc->SetPen(wxPen(m_palette.accent_border, 1));
+            gc->DrawRoundedRectangle(m_opds_rect.x + 0.5,
+                                     m_opds_rect.y + 0.5,
+                                     m_opds_rect.width - 1.0,
+                                     m_opds_rect.height - 1.0,
+                                     FromDIP(4));
+
+            gc->SetFont(font, m_palette.accent_text);
+            gc->DrawText(m_opds_text,
+                         m_opds_rect.x + (m_opds_rect.width - osz.x) / 2.0,
+                         m_opds_rect.y + (m_opds_rect.height - osz.y) / 2.0);
+        }
+
         if (!ltxt.empty())
         {
             gc->SetFont(font, m_palette.status_text);
@@ -1737,21 +1907,35 @@ namespace ui
 
     void TactileStatusBar::on_motion(wxMouseEvent& event)
     {
-        const bool over = !m_badge_rect.IsEmpty() && m_badge_rect.Contains(event.GetPosition());
-        if (over != m_badge_hover)
+        const bool over_fmt  = !m_badge_rect.IsEmpty() && m_badge_rect.Contains(event.GetPosition());
+        const bool over_opds = !m_opds_rect.IsEmpty() && m_opds_rect.Contains(event.GetPosition());
+        if (over_fmt != m_badge_hover || over_opds != m_opds_hover)
         {
-            m_badge_hover = over;
-            SetCursor(over ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
-            SetToolTip(over ? _("Click to change default export format") : wxString{});
+            m_badge_hover = over_fmt;
+            m_opds_hover  = over_opds;
+            SetCursor((over_fmt || over_opds) ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
+            if (over_opds)
+            {
+                SetToolTip(_("Click to open OPDS Server settings"));
+            }
+            else if (over_fmt)
+            {
+                SetToolTip(_("Click to change default export format"));
+            }
+            else
+            {
+                SetToolTip(wxString{});
+            }
             Refresh(false);
         }
     }
 
     void TactileStatusBar::on_leave(wxMouseEvent&)
     {
-        if (m_badge_hover)
+        if (m_badge_hover || m_opds_hover)
         {
             m_badge_hover = false;
+            m_opds_hover  = false;
             SetCursor(wxNullCursor);
             SetToolTip(wxEmptyString);
             Refresh(false);
@@ -1760,25 +1944,35 @@ namespace ui
 
     void TactileStatusBar::on_left_down(wxMouseEvent& event)
     {
+        if (!m_opds_rect.IsEmpty() && m_opds_rect.Contains(event.GetPosition()))
+        {
+            m_opds_pressed = true;
+            if (!HasCapture()) CaptureMouse();
+            return;
+        }
         if (!m_badge_rect.IsEmpty() && m_badge_rect.Contains(event.GetPosition()))
         {
             m_badge_pressed = true;
-            if (!HasCapture())
-            {
-                CaptureMouse();
-            }
+            if (!HasCapture()) CaptureMouse();
         }
     }
 
     void TactileStatusBar::on_left_up(wxMouseEvent& event)
     {
-        const bool was = m_badge_pressed;
-        m_badge_pressed = false;
-        if (HasCapture())
+        const bool was_fmt  = m_badge_pressed;
+        const bool was_opds = m_opds_pressed;
+        m_badge_pressed     = false;
+        m_opds_pressed      = false;
+        if (HasCapture()) ReleaseMouse();
+
+        if (was_opds && !m_opds_rect.IsEmpty() && m_opds_rect.Contains(event.GetPosition()))
         {
-            ReleaseMouse();
+            wxCommandEvent ev(EVT_STATUS_OPDS_CLICK, GetId());
+            ev.SetEventObject(this);
+            ProcessWindowEvent(ev);
+            return;
         }
-        if (was && !m_badge_rect.IsEmpty() && m_badge_rect.Contains(event.GetPosition()))
+        if (was_fmt && !m_badge_rect.IsEmpty() && m_badge_rect.Contains(event.GetPosition()))
         {
             wxCommandEvent ev(EVT_STATUS_FORMAT_CLICK, GetId());
             ev.SetEventObject(this);
@@ -1790,6 +1984,8 @@ namespace ui
     {
         m_badge_pressed = false;
         m_badge_hover   = false;
+        m_opds_pressed  = false;
+        m_opds_hover    = false;
         SetCursor(wxNullCursor);
         Refresh(false);
     }
@@ -1920,6 +2116,7 @@ namespace ui
             wxRect      rect;
             wxPoint     text_pos;
             wxString    label;
+            wxString    tooltip;
             std::string action; // "author:..." / "series:..." / "genre:..."
             bool        is_chip{};
         };
@@ -2136,18 +2333,22 @@ namespace ui
                 int       cy       = y;
                 for (const auto& g : m_genres)
                 {
-                    const wxString label = ellipsize_text(dc, from_utf8(g), std::max(FromDIP(40), avail_w - chip_pad));
-                    const wxSize   tsz   = dc.GetTextExtent(label);
-                    const int      cw    = tsz.x + chip_pad;
+                    const wxString display = genre_display_label(g);
+                    const wxString label   = ellipsize_text(dc, display, std::max(FromDIP(40), avail_w - chip_pad));
+                    const wxSize   tsz     = dc.GetTextExtent(label);
+                    const int      cw      = tsz.x + chip_pad;
                     if (cx > 0 && cx + cw > avail_w)
                     {
                         cx = 0;
                         cy += chip_h + gap_y;
                     }
+                    const wxString raw_code = from_utf8(g);
+                    const wxString tip = (display != raw_code) ? wxString::Format("%s (%s)", display, raw_code) : raw_code;
                     m_links.push_back(link_hit{
                         .rect     = wxRect(cx, cy, cw, chip_h),
                         .text_pos = wxPoint(cx + (cw - tsz.x) / 2, cy + (chip_h - tsz.y) / 2),
                         .label    = label,
+                        .tooltip  = tip,
                         .action   = "genre:" + g,
                         .is_chip  = true,
                     });
@@ -2340,6 +2541,14 @@ namespace ui
             {
                 m_hover_idx = idx;
                 SetCursor(idx >= 0 ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
+                if (idx >= 0 && static_cast<size_t>(idx) < m_links.size() && !m_links[static_cast<size_t>(idx)].tooltip.empty())
+                {
+                    SetToolTip(m_links[static_cast<size_t>(idx)].tooltip);
+                }
+                else
+                {
+                    UnsetToolTip();
+                }
                 Refresh(false);
             }
         }
@@ -2350,6 +2559,7 @@ namespace ui
             {
                 m_hover_idx = -1;
                 SetCursor(wxNullCursor);
+                UnsetToolTip();
                 Refresh(false);
             }
         }

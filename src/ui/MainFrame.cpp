@@ -4,13 +4,18 @@
 
 #include "version.h"
 
+#include "ui/AppPaths.hpp"
 #include "ui/BookListCtrl.hpp"
 #include "ui/BookSort.hpp"
 #include "ui/CoverService.hpp"
 #include "ui/ExportService.hpp"
+#include "ui/FacetIndex.hpp"
+#include "ui/FacetSidebar.hpp"
 #include "ui/Format.hpp"
+#include "ui/Genres.hpp"
 #include "ui/I18n.hpp"
 #include "ui/Icons.hpp"
+#include "ui/OpdsDialog.hpp"
 #include "ui/SearchService.hpp"
 #include "ui/SettingsDialog.hpp"
 #include "ui/TactileControls.hpp"
@@ -23,9 +28,11 @@
 #include <wx/clipbrd.h>
 #include <wx/config.h>
 #include <wx/dirdlg.h>
+#include <wx/dnd.h>
 #include <wx/filedlg.h>
 #include <wx/filename.h>
 #include <wx/iconbndl.h>
+#include <wx/listbox.h>
 #ifdef __WXGTK__
 #include <wx/generic/msgdlgg.h>
 #else
@@ -35,7 +42,14 @@
 #include <wx/srchctrl.h>
 #include <wx/statbmp.h>
 #include <wx/stdpaths.h>
+#include <wx/textdlg.h>
+#include <wx/textentry.h>
+
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 #include <wx/utils.h>
+#include <wx/wupdlock.h>
 
 wxDEFINE_EVENT(EVT_LIBRARY_LOADED, wxThreadEvent);
 
@@ -43,13 +57,20 @@ namespace
 {
     struct load_result
     {
-        std::filesystem::path                      path;
-        std::filesystem::path                      cache_path;
-        std::shared_ptr<litrealm::book_collection> collection;
-        std::vector<const litrealm::book_item*>    catalog;
-        std::string                                error;
-        ui::sort_spec                              sort{};
-        bool                                       from_cache{};
+        std::filesystem::path                              path;
+        std::filesystem::path                              cache_path;
+        std::shared_ptr<litrealm::book_collection>         collection;
+        std::vector<const litrealm::book_item*>            catalog;
+        std::shared_ptr<const ui::edition_group_map>       edition_groups;
+        size_t                                             hidden_duplicates{};
+        std::string                                        collection_key;
+        std::shared_ptr<const litrealm::user_library_view> user_view;
+        std::vector<std::pair<litrealm::book_item::book_id, litrealm::book_item::book_id>> remapped_libids;
+        std::string                                        error;
+        ui::sort_spec                                      sort{};
+        litrealm::books_filter                             filter{litrealm::books_filter::active};
+        bool                                               hide_duplicates{};
+        bool                                               from_cache{};
     };
 
     bool same_library(const wxString& saved_path, const std::filesystem::path& path)
@@ -121,26 +142,237 @@ namespace
         return out;
     }
 
-    std::filesystem::path user_cache_root()
+    constexpr size_t batch_export_confirm_threshold = 50;
+
+    std::vector<wxString> parse_reader_args(const wxString& args_text, const wxString& file_path)
     {
-#ifdef _WIN32
-        return ui::to_fs_path(wxStandardPaths::Get().GetUserLocalDataDir());
-#else
-        if (const char* xdg = std::getenv("XDG_CACHE_HOME"); xdg && *xdg != '\0')
+        std::vector<wxString> result;
+        wxString              current;
+        bool                  in_token     = false;
+        wxChar                quote        = 0;
+        bool                  had_file_var = false;
+
+        auto push_token = [&]
         {
-            return std::filesystem::path{xdg} / "LitRealm";
+            if (current.Find("{file}") != wxNOT_FOUND)
+            {
+                current.Replace("{file}", file_path);
+                had_file_var = true;
+            }
+            result.push_back(std::move(current));
+            current.clear();
+            in_token = false;
+        };
+
+        for (size_t i = 0; i < args_text.size(); ++i)
+        {
+            const wxChar ch = args_text[i];
+            if (quote != 0)
+            {
+                if (ch == quote)
+                {
+                    quote = 0;
+                }
+                else
+                {
+                    current.Append(ch);
+                }
+                continue;
+            }
+
+            if (ch == '"' || ch == '\'')
+            {
+                quote    = ch;
+                in_token = true;
+            }
+            else if (ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n')
+            {
+                if (in_token)
+                {
+                    push_token();
+                }
+            }
+            else
+            {
+                current.Append(ch);
+                in_token = true;
+            }
         }
 
-        if (const char* home = std::getenv("HOME"); home && *home != '\0')
+        if (in_token)
         {
-            return std::filesystem::path{home} / ".cache" / "LitRealm";
+            push_token();
         }
 
-        return std::filesystem::temp_directory_path() / "LitRealm";
-#endif
+        if (!had_file_var)
+        {
+            result.push_back(file_path);
+        }
+
+        return result;
     }
 
-    constexpr size_t batch_export_confirm_threshold = 50;
+#ifdef _WIN32
+    std::wstring quote_win32_arg(const std::wstring& arg)
+    {
+        if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos)
+        {
+            return arg;
+        }
+        std::wstring out;
+        out.push_back(L'"');
+        for (size_t i = 0; i < arg.size(); ++i)
+        {
+            size_t backslashes = 0;
+            while (i < arg.size() && arg[i] == L'\\')
+            {
+                ++backslashes;
+                ++i;
+            }
+            if (i == arg.size())
+            {
+                out.append(backslashes * 2, L'\\');
+                break;
+            }
+            if (arg[i] == L'"')
+            {
+                out.append(backslashes * 2 + 1, L'\\');
+                out.push_back(L'"');
+            }
+            else
+            {
+                out.append(backslashes, L'\\');
+                out.push_back(arg[i]);
+            }
+        }
+        out.push_back(L'"');
+        return out;
+    }
+#endif
+
+    bool query_uses_user_metadata(const std::string_view query)
+    {
+        const auto parsed = litrealm::parse_search_query(query);
+        for (const auto& branch : parsed.branches)
+        {
+            for (const auto& clause : branch.clauses)
+            {
+                switch (clause.field)
+                {
+                case litrealm::query_field::fav:
+                case litrealm::query_field::status:
+                case litrealm::query_field::shelf:
+                case litrealm::query_field::urate:
+                case litrealm::query_field::has:
+                    return true;
+                default:
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool launch_external_reader(const wxString& reader_path, const wxString& reader_args, const std::filesystem::path& file_path)
+    {
+        wxString trimmed_reader = reader_path;
+        trimmed_reader.Trim(true);
+        trimmed_reader.Trim(false);
+        if (trimmed_reader.size() >= 2 && trimmed_reader.StartsWith("\"") && trimmed_reader.EndsWith("\""))
+        {
+            trimmed_reader = trimmed_reader.Mid(1, trimmed_reader.size() - 2);
+        }
+        if (trimmed_reader.empty())
+        {
+            return false;
+        }
+
+        const wxString file_str = ui::to_wx_string(file_path);
+        const auto     args     = parse_reader_args(reader_args, file_str);
+
+#ifdef _WIN32
+        const std::wstring exe_w = trimmed_reader.ToStdWstring();
+        std::wstring       cmd   = quote_win32_arg(exe_w);
+        for (const auto& a : args)
+        {
+            cmd.push_back(L' ');
+            cmd.append(quote_win32_arg(a.ToStdWstring()));
+        }
+
+        STARTUPINFOW        si{};
+        PROCESS_INFORMATION pi{};
+        si.cb = sizeof(si);
+        std::vector<wchar_t> mutable_cmd(cmd.begin(), cmd.end());
+        mutable_cmd.push_back(L'\0');
+
+        const bool     has_sep = (exe_w.find(L'\\') != std::wstring::npos || exe_w.find(L'/') != std::wstring::npos);
+        const wchar_t* app_name = has_sep ? exe_w.c_str() : nullptr;
+
+        const BOOL ok = ::CreateProcessW(
+            app_name,
+            mutable_cmd.data(),
+            nullptr,
+            nullptr,
+            FALSE,
+            0,
+            nullptr,
+            nullptr,
+            &si,
+            &pi);
+        if (ok)
+        {
+            ::CloseHandle(pi.hProcess);
+            ::CloseHandle(pi.hThread);
+            return true;
+        }
+        return false;
+#else
+        // Verify executable exists before wxExecute (which forks and returns child PID even if execvp fails).
+        const std::string exe_utf8 = trimmed_reader.ToStdString(wxConvUTF8);
+        bool              exec_ok  = false;
+        if (exe_utf8.find('/') != std::string::npos)
+        {
+            exec_ok = (::access(exe_utf8.c_str(), X_OK) == 0);
+        }
+        else if (const char* path_env = std::getenv("PATH"))
+        {
+            std::string_view rem{path_env};
+            while (!rem.empty())
+            {
+                const size_t sep   = rem.find(':');
+                const auto   entry = (sep == std::string_view::npos) ? rem : rem.substr(0, sep);
+                std::string  cand  = entry.empty() ? exe_utf8 : (std::string{entry} + "/" + exe_utf8);
+                if (::access(cand.c_str(), X_OK) == 0)
+                {
+                    exec_ok = true;
+                    break;
+                }
+                if (sep == std::string_view::npos) break;
+                rem.remove_prefix(sep + 1);
+            }
+        }
+        if (!exec_ok)
+        {
+            return false;
+        }
+
+        std::vector<std::wstring> owned;
+        owned.reserve(args.size() + 1);
+        owned.push_back(trimmed_reader.ToStdWstring());
+        for (const auto& a : args)
+        {
+            owned.push_back(a.ToStdWstring());
+        }
+        std::vector<const wchar_t*> argv;
+        argv.reserve(owned.size() + 1);
+        for (const auto& s : owned)
+        {
+            argv.push_back(s.c_str());
+        }
+        argv.push_back(nullptr);
+        return wxExecute(argv.data(), wxEXEC_ASYNC) != 0;
+#endif
+    }
 
     bool is_descendant_or_self(const wxWindow* focus, const wxWindow* ancestor)
     {
@@ -185,13 +417,79 @@ namespace
         return dialog.ShowModal() == wxID_YES;
     }
 
+    class InpxDropTarget final : public wxFileDropTarget
+    {
+    public:
+        explicit InpxDropTarget(std::function<void(const std::filesystem::path&)> on_inpx,
+                                std::function<void()>                             on_invalid) :
+            m_on_inpx{std::move(on_inpx)}, m_on_invalid{std::move(on_invalid)}
+        {
+        }
+
+        bool OnDropFiles(wxCoord, wxCoord, const wxArrayString& filenames) override
+        {
+            if (filenames.size() == 1)
+            {
+                const auto path = ui::to_fs_path(filenames[0]);
+                std::string ext = litrealm::path_to_utf8(path.extension());
+                for (char& c : ext)
+                {
+                    if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                }
+                if (ext == ".inpx")
+                {
+                    if (m_on_inpx) m_on_inpx(path);
+                    return true;
+                }
+            }
+            if (m_on_invalid) m_on_invalid();
+            return false;
+        }
+
+    private:
+        std::function<void(const std::filesystem::path&)> m_on_inpx;
+        std::function<void()>                             m_on_invalid;
+    };
+
+    std::vector<ui::sort_column> parse_visible_columns_str(const std::string_view encoded)
+    {
+        std::vector<ui::sort_column> cols;
+        size_t                       pos = 0;
+        while (pos < encoded.size())
+        {
+            const size_t next = encoded.find(',', pos);
+            const auto   part = encoded.substr(pos, next == std::string_view::npos ? encoded.size() - pos : next - pos);
+            if (const auto col = ui::parse_sort_column(part))
+            {
+                if (std::ranges::find(cols, *col) == cols.end())
+                {
+                    cols.push_back(*col);
+                }
+            }
+            if (next == std::string_view::npos) break;
+            pos = next + 1;
+        }
+        return cols;
+    }
+
+    std::string format_visible_columns_str(const std::vector<ui::sort_column>& cols)
+    {
+        std::string out;
+        for (size_t i = 0; i < cols.size(); ++i)
+        {
+            if (i > 0) out.push_back(',');
+            out.append(ui::sort_column_key(cols[i]));
+        }
+        return out;
+    }
+
     void show_search_syntax_dialog(wxWindow* parent, const ui::theme_palette& palette)
     {
         wxDialog dlg{parent,
                      wxID_ANY,
                      _("Search syntax and shortcuts"),
                      wxDefaultPosition,
-                     parent->FromDIP(wxSize(560, 480)),
+                     parent->FromDIP(wxSize(580, 540)),
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER};
 
         auto* sizer = new wxBoxSizer(wxVERTICAL);
@@ -207,7 +505,7 @@ namespace
         body += "<html><body bgcolor=\"" + bg + "\" text=\"" + fg + "\" link=\"" + link + "\">";
         body += "<h3>" + ui::html_escape(_("Search operators")) + "</h3>";
         body += "<p><font color=\"" + mut + "\">"
-                + ui::html_escape(_("Each plain word must contain at least 3 characters. Prefix any clause with '-' to exclude matches, and wrap multi-word values in quotes."))
+                + ui::html_escape(_("While typing, each plain word needs at least 3 characters; press Enter to search 1-2 character words (matched at word boundaries). Prefix any clause with '-' to exclude, use uppercase OR between branches, and wrap multi-word values in quotes."))
                 + "</font></p>";
         body += "<table cellpadding=\"4\" cellspacing=\"0\" width=\"100%\">";
         auto add_op = [&](const wxString& syntax, const wxString& desc)
@@ -218,22 +516,36 @@ namespace
         add_op("title:\"Words\"", _("Match book title"));
         add_op("series:\"Name\"", _("Match series name"));
         add_op("genre:sf_fantasy", _("Filter by genre code"));
+        add_op("genre_group:sf", _("Filter by top-level genre group"));
         add_op("lang:ru", _("Filter by language code"));
         add_op("ext:fb2", _("Filter by file extension"));
         add_op("year:2015..2025", _("Publication year or range (2020.., ..2010, 2018)"));
         add_op("rate:4..5", _("Rating value or range (0..5)"));
+        add_op("size:100k..2m", _("File size or range (units: b, k/kb, m/mb, g/gb)"));
+        add_op("libid:12345", _("Match exact library book ID"));
+        add_op("fav:1", _("Filter favorite books (fav:1 or fav:0)"));
+        add_op("status:reading", _("Filter by reading status (want, reading, read, none)"));
+        add_op("shelf:\"Name\"", _("Filter by user shelf"));
+        add_op("urate:4..5", _("Filter by personal rating (0..5)"));
+        add_op("has:note", _("Books with a personal note"));
+        add_op("A B OR C D", _("Match either branch (uppercase OR outside quotes)"));
         add_op("-genre:love", _("Exclude matching books"));
         body += "</table>";
 
         body += "<h3>" + ui::html_escape(_("Keyboard shortcuts")) + "</h3>";
         body += "<table cellpadding=\"4\" cellspacing=\"0\" width=\"100%\">";
         add_op("Ctrl+F, /", _("Focus search field"));
+        add_op("Enter", _("Run search immediately (including 1-2 character words)"));
         add_op("Esc", _("Clear search or return focus to book list"));
         add_op("Down", _("Move from search field to book list"));
+        add_op("Ctrl+A", _("Select all visible books in the list"));
+        add_op("Ctrl+B", _("Toggle navigation panel"));
+        add_op("Ctrl+D", _("Toggle favorite for selected book(s)"));
         add_op("Alt+Left / Alt+Right", _("Navigate search history"));
         add_op("Ctrl+O", _("Open INPX library"));
         add_op("Ctrl+S", _("Save selected book(s)"));
-        add_op("Ctrl+Enter", _("Open selected book in system reader"));
+        add_op("Ctrl+Shift+S", _("Save selected book(s) to another folder"));
+        add_op("Ctrl+Enter", _("Open selected book in configured/system reader"));
         add_op("Ctrl+Shift+O", _("Open configured output folder"));
         add_op("Ctrl+,", _("Open Settings"));
         add_op("F1", _("Show this help"));
@@ -378,8 +690,20 @@ namespace ui
             }
         }
 
+        m_genre_labels = std::make_shared<const genre_label_map>(build_localized_genre_map());
+
         build_menus();
         build_layout();
+
+        auto make_drop_target = [this]()
+        {
+            return new InpxDropTarget(
+                [this](const std::filesystem::path& p) { CallAfter([this, p] { request_library(p); }); },
+                [this]() { set_status_message(_("Drop a single .inpx library file to open it")); });
+        };
+        SetDropTarget(make_drop_target());
+        m_list->SetDropTarget(make_drop_target());
+        m_details->SetDropTarget(make_drop_target());
 
         // Restore saved window geometry and splitter position AFTER SplitVertically().
         wxPersistentRegisterAndRestore(this, "MainFrame");
@@ -393,6 +717,7 @@ namespace ui
         m_search_service = std::make_unique<SearchService>(this);
         m_cover_service  = std::make_unique<CoverService>(this);
         m_export_service = std::make_unique<ExportService>(this);
+        m_facet_index    = std::make_unique<FacetIndex>(this);
 
         // Load persisted preferences and perform one-time legacy view/show_deleted migration.
         wxConfigBase* config = wxConfigBase::Get();
@@ -424,7 +749,7 @@ namespace ui
 
         long sort_col = 0;
         config->Read("view/sort_column", &sort_col, 0);
-        if (sort_col >= 0 && sort_col <= 5)
+        if (sort_col >= 0 && sort_col < static_cast<long>(sort_column_count))
         {
             m_sort_spec.column = static_cast<sort_column>(sort_col);
         }
@@ -432,24 +757,61 @@ namespace ui
         long sort_asc = 1;
         config->Read("view/sort_ascending", &sort_asc, 1);
         m_sort_spec.ascending = sort_asc != 0;
-        m_list->SetSortIndicator(m_sort_spec);
 
+        bool hide_dups = false;
+        config->Read("view/hide_duplicates", &hide_dups, false);
+        m_hide_duplicates = hide_dups;
+
+        bool sidebar_vis = false;
+        config->Read("view/sidebar_visible", &sidebar_vis, false);
+        long sidebar_w = FromDIP(230);
+        config->Read("view/sidebar_width", &sidebar_w, FromDIP(230));
+        m_sidebar_width = static_cast<int>(std::clamp<long>(sidebar_w, FromDIP(180), FromDIP(500)));
+        apply_sidebar_visibility(sidebar_vis, false);
+
+        wxString saved_visible_cols;
+        if (config->Read("view/visible_columns", &saved_visible_cols) && !saved_visible_cols.empty())
+        {
+            auto cols = parse_visible_columns_str(saved_visible_cols.ToStdString(wxConvUTF8));
+            if (!cols.empty())
+            {
+                m_list->set_visible_columns(std::move(cols));
+            }
+        }
+
+        wxString saved_shares_v2;
         wxString saved_shares;
-        if (config->Read("view/column_shares", &saved_shares))
+        if (config->Read("view/column_shares_v2", &saved_shares_v2))
+        {
+            if (const auto parsed = parse_column_shares_v2(saved_shares_v2.ToStdString(wxConvUTF8)))
+            {
+                m_list->set_all_column_shares(*parsed);
+            }
+        }
+        else if (config->Read("view/column_shares", &saved_shares))
         {
             if (const auto parsed = parse_column_shares(saved_shares.ToStdString(wxConvUTF8)))
             {
-                m_list->set_column_shares(*parsed);
+                auto all = default_all_column_shares;
+                for (size_t i = 0; i < 6; ++i)
+                {
+                    all[i] = (*parsed)[i];
+                }
+                m_list->set_all_column_shares(all);
             }
         }
-        m_list->set_on_shares_changed([this](const std::array<int, 6>& shares)
-        {
-            auto* cfg = wxConfigBase::Get();
-            cfg->Write("view/column_shares", from_utf8(format_column_shares(shares)));
-            cfg->Flush();
-        });
+
+        m_list->SetSortIndicator(m_sort_spec);
+        sync_columns_menu();
+        m_list->set_on_columns_changed(
+            [this](const std::vector<sort_column>& visible, const std::array<int, sort_column_count>& shares)
+            {
+                save_column_settings(visible, shares);
+            });
 
         load_recent_libraries();
+        load_recent_and_saved_searches();
+        load_user_library_store();
 
         m_toolbar->search_box()->Enable(false);
         m_list->Enable(false);
@@ -458,12 +820,16 @@ namespace ui
         Bind(wxEVT_MENU, &MainFrame::on_open_library, this, wxID_OPEN);
         Bind(wxEVT_MENU, &MainFrame::on_settings, this, wxID_PREFERENCES);
         Bind(wxEVT_MENU, &MainFrame::on_save_book, this, wxID_SAVE);
+        Bind(wxEVT_MENU, &MainFrame::on_save_to_folder, this, ID_SAVE_TO_FOLDER);
         Bind(wxEVT_MENU, &MainFrame::on_open_book, this, ID_OPEN_BOOK);
         Bind(wxEVT_MENU, &MainFrame::on_open_output_folder, this, ID_OPEN_OUTPUT_FOLDER);
+        Bind(wxEVT_MENU, &MainFrame::on_opds_server, this, ID_OPDS_SERVER);
         Bind(wxEVT_MENU, &MainFrame::on_clear_recent, this, ID_CLEAR_RECENT);
         Bind(wxEVT_MENU, [this](wxCommandEvent&) { on_filter_selected(book_filter_mode::active); }, ID_FILTER_ACTIVE);
         Bind(wxEVT_MENU, [this](wxCommandEvent&) { on_filter_selected(book_filter_mode::all); }, ID_FILTER_ALL);
         Bind(wxEVT_MENU, [this](wxCommandEvent&) { on_filter_selected(book_filter_mode::deleted); }, ID_FILTER_DELETED);
+        Bind(wxEVT_MENU, &MainFrame::on_toggle_hide_duplicates, this, ID_HIDE_DUPLICATES);
+        Bind(wxEVT_MENU, &MainFrame::on_toggle_sidebar, this, ID_TOGGLE_SIDEBAR);
         Bind(wxEVT_MENU, [this](wxCommandEvent&) { navigate_search_history(-1); }, ID_SEARCH_BACK);
         Bind(wxEVT_MENU, [this](wxCommandEvent&) { navigate_search_history(1); }, ID_SEARCH_FORWARD);
         Bind(wxEVT_MENU, &MainFrame::on_reset_columns, this, ID_RESET_COLUMNS);
@@ -490,6 +856,19 @@ namespace ui
              ID_RECENT_FIRST,
              ID_RECENT_FIRST + static_cast<int>(max_recent_libraries) - 1);
 
+        Bind(wxEVT_MENU,
+             [this](wxCommandEvent& ev)
+             {
+                 const int idx = ev.GetId() - ID_COL_TOGGLE_FIRST;
+                 if (idx >= 0 && idx < static_cast<int>(sort_column_count))
+                 {
+                     toggle_column_visible(static_cast<sort_column>(idx));
+                 }
+             },
+             ID_COL_TOGGLE_FIRST,
+             ID_COL_TOGGLE_FIRST + static_cast<int>(sort_column_count) - 1);
+
+        Bind(EVT_TACTILE_CLICK, &MainFrame::on_toggle_sidebar, this, ID_TOGGLE_SIDEBAR);
         Bind(EVT_TACTILE_CLICK, &MainFrame::on_open_library, this, wxID_OPEN);
         Bind(EVT_TACTILE_CLICK, &MainFrame::on_save_book, this, wxID_SAVE);
         Bind(EVT_TACTILE_CLICK, &MainFrame::on_open_output_folder, this, ID_OPEN_OUTPUT_FOLDER);
@@ -499,17 +878,62 @@ namespace ui
         Bind(EVT_TACTILE_CLICK, &MainFrame::on_open_book, this, ID_OPEN_BUTTON);
         Bind(EVT_TACTILE_CLICK, &MainFrame::on_save_book, this, ID_SAVE_BUTTON);
         Bind(EVT_TACTILE_DROPDOWN, &MainFrame::on_save_dropdown, this, ID_SAVE_BUTTON);
+        Bind(EVT_TACTILE_CLICK,
+             [this](wxCommandEvent&)
+             {
+                 if (m_selected_book)
+                 {
+                     toggle_favorite_books({m_selected_book});
+                 }
+             },
+             ID_USER_FAV_BTN);
+        Bind(EVT_TACTILE_CLICK, &MainFrame::on_user_shelves_click, this, ID_USER_SHELVES_BTN);
+        Bind(EVT_TACTILE_CLICK,
+             [this](wxCommandEvent&) { edit_note_selected_book(); },
+             ID_USER_NOTE_BTN);
+        Bind(wxEVT_CHOICE,
+             [this](wxCommandEvent&)
+             {
+                 if (m_updating_user_bar || !m_selected_book) return;
+                 const int sel = m_statusChoice->GetSelection();
+                 if (sel >= 0 && sel <= 3)
+                 {
+                     set_status_books({m_selected_book}, static_cast<litrealm::reading_status>(sel));
+                 }
+             },
+             ID_USER_STATUS_CHOICE);
+        Bind(wxEVT_CHOICE,
+             [this](wxCommandEvent&)
+             {
+                 if (m_updating_user_bar || !m_selected_book || !m_library) return;
+                 const int sel    = m_userRatingChoice->GetSelection();
+                 auto      entry  = m_user_store.get_entry(m_collection_key, *m_selected_book);
+                 entry.user_rating = (sel >= 1 && sel <= 6) ? static_cast<int8_t>(sel - 1) : int8_t{-1};
+                 m_user_store.set_entry(m_collection_key, std::move(entry));
+                 persist_user_library_and_refresh();
+             },
+             ID_USER_RATING_CHOICE);
         Bind(EVT_SEGMENTED_CHANGE,
              [this](wxCommandEvent& ev) { on_filter_selected(static_cast<book_filter_mode>(ev.GetInt())); },
              ID_TOOLBAR_FILTER);
         Bind(EVT_SEARCH_HELP, &MainFrame::on_search_help, this, ID_SEARCH_BOX);
+        Bind(EVT_SEARCH_HISTORY_MENU, &MainFrame::on_search_history_menu, this, ID_SEARCH_BOX);
         Bind(EVT_STATUS_FORMAT_CLICK, &MainFrame::on_status_format_click, this, ID_STATUS_BAR);
+        Bind(EVT_STATUS_OPDS_CLICK, &MainFrame::on_opds_server, this, ID_STATUS_BAR);
         Bind(EVT_BANNER_OPEN_FOLDER, [this](wxCommandEvent&)
         {
             m_banner_timer.Stop();
             const auto folder = m_banner->folder();
             m_banner->dismiss();
             open_folder_path(folder);
+        });
+        Bind(EVT_BANNER_CANCEL, [this](wxCommandEvent&)
+        {
+            if (m_export_service)
+            {
+                m_export_service->cancel_current();
+            }
+            set_status_message(_("Cancelling export..."));
         });
         Bind(EVT_HERO_LINK_CLICK, &MainFrame::on_hero_link_clicked, this, ID_HERO_PANEL);
 
@@ -525,6 +949,9 @@ namespace ui
         Bind(EVT_COVER_READY, &MainFrame::on_cover_ready, this);
         Bind(EVT_EXPORT_PROGRESS, &MainFrame::on_export_progress, this);
         Bind(EVT_EXPORT_DONE, &MainFrame::on_export_done, this);
+        Bind(EVT_FACETS_READY, &MainFrame::on_facets_ready, this);
+        Bind(EVT_FACET_ACTIVATED, &MainFrame::on_facet_activated, this, ID_SIDEBAR_PANEL);
+        Bind(EVT_FACET_TAB_NEEDED, &MainFrame::on_facet_tab_needed, this, ID_SIDEBAR_PANEL);
         Bind(wxEVT_SYS_COLOUR_CHANGED, &MainFrame::on_system_colour_changed, this);
         Bind(wxEVT_CHAR_HOOK, &MainFrame::on_char_hook, this);
 
@@ -532,8 +959,36 @@ namespace ui
         m_list->Bind(wxEVT_LIST_ITEM_DESELECTED, &MainFrame::on_list_deselected, this);
         m_list->Bind(wxEVT_LIST_ITEM_ACTIVATED, &MainFrame::on_list_activated, this);
         m_list->Bind(wxEVT_LIST_COL_CLICK, &MainFrame::on_list_col_click, this);
+        m_list->Bind(wxEVT_LIST_COL_RIGHT_CLICK, &MainFrame::on_list_col_right_click, this);
         m_list->Bind(wxEVT_LIST_ITEM_RIGHT_CLICK, &MainFrame::on_list_right_click, this);
         m_details->Bind(wxEVT_HTML_LINK_CLICKED, &MainFrame::on_details_link_clicked, this);
+        m_details->Bind(wxEVT_HTML_CELL_HOVER, [this](wxHtmlCellEvent& ev)
+        {
+            const wxHtmlCell* cell = ev.GetCell();
+            if (cell)
+            {
+                if (const wxHtmlLinkInfo* link = cell->GetLink())
+                {
+                    const wxString href = link->GetHref();
+                    if (href.StartsWith("litrealm://genre/"))
+                    {
+                        const std::string code    = url_decode_utf8(litrealm::to_utf8(href.Mid(17)));
+                        const wxString    display = genre_display_label(code);
+                        const wxString    raw     = from_utf8(code);
+                        m_details->SetToolTip(display != raw ? wxString::Format("%s (%s)", display, raw) : raw);
+                        ev.Skip();
+                        return;
+                    }
+                }
+            }
+            m_details->UnsetToolTip();
+            ev.Skip();
+        });
+        m_details->Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent& ev)
+        {
+            m_details->UnsetToolTip();
+            ev.Skip();
+        });
 
         wxWindow* rows = m_list;
 #ifdef __WXGTK__
@@ -560,6 +1015,17 @@ namespace ui
         sync_filter_ui();
         update_action_states();
         set_placeholder();
+
+        // Start OPDS server at launch ONLY when explicitly opted-in (zero overhead when off).
+        if (const auto opds_cfg = load_opds_settings(); opds_cfg.auto_start)
+        {
+            m_opds_server = std::make_unique<litrealm::opds::opds_server>();
+            if (const auto started = m_opds_server->start(opds_cfg.config); !started)
+            {
+                std::println("OPDS auto-start failed: {}", started.error());
+            }
+            sync_opds_status_badge();
+        }
     }
 
     MainFrame::~MainFrame()
@@ -587,6 +1053,14 @@ namespace ui
         {
             m_export_service->stop();
         }
+        if (m_facet_index)
+        {
+            m_facet_index->stop();
+        }
+        if (m_opds_server)
+        {
+            m_opds_server->stop();
+        }
         if (m_load_thread.joinable())
         {
             m_load_thread.join();
@@ -611,6 +1085,7 @@ namespace ui
 
         m_fileMenu->Append(ID_OPEN_BOOK, _("Open book") + "\tCtrl+Enter");
         m_fileMenu->Append(wxID_SAVE, _("Save book") + "\tCtrl+S");
+        m_fileMenu->Append(ID_SAVE_TO_FOLDER, _("Save to folder...") + "\tCtrl+Shift+S");
 
         m_save_as_menu = new wxMenu();
         const auto formats = litrealm::export_formats();
@@ -623,6 +1098,7 @@ namespace ui
         m_fileMenu->AppendSubMenu(m_save_as_menu, _("Save as..."));
 
         m_fileMenu->Append(ID_OPEN_OUTPUT_FOLDER, _("Open output folder") + "\tCtrl+Shift+O");
+        m_fileMenu->Append(ID_OPDS_SERVER, _("OPDS Server..."));
         m_fileMenu->AppendSeparator();
         m_fileMenu->Append(wxID_PREFERENCES, _("Settings...") + "\tCtrl+,");
         m_fileMenu->AppendSeparator();
@@ -639,10 +1115,24 @@ namespace ui
         m_viewMenu->AppendRadioItem(ID_FILTER_ALL, _("All books"));
         m_viewMenu->AppendRadioItem(ID_FILTER_DELETED, _("Deleted only"));
         m_viewMenu->AppendSeparator();
+        m_viewMenu->AppendCheckItem(ID_HIDE_DUPLICATES, _("Hide duplicates"));
+        m_viewMenu->AppendCheckItem(ID_TOGGLE_SIDEBAR, _("Navigation panel") + "\tCtrl+B");
+        m_viewMenu->AppendSeparator();
         m_viewMenu->Append(ID_SEARCH_BACK, _("Search back") + "\tAlt+Left");
         m_viewMenu->Append(ID_SEARCH_FORWARD, _("Search forward") + "\tAlt+Right");
         m_viewMenu->AppendSeparator();
-        m_viewMenu->Append(ID_RESET_COLUMNS, _("Reset column widths"));
+        m_columns_menu = new wxMenu();
+        const std::array<wxString, sort_column_count> col_names{
+            _("Author"), _("Title"), _("Series"), _("Year"), _("Lang"),
+            _("Size"),   _("Rating"), _("Format"), _("Genre"), _("Date"),
+        };
+        for (size_t i = 0; i < sort_column_count; ++i)
+        {
+            m_columns_menu->AppendCheckItem(ID_COL_TOGGLE_FIRST + static_cast<int>(i), col_names[i]);
+        }
+        m_columns_menu->AppendSeparator();
+        m_columns_menu->Append(ID_RESET_COLUMNS, _("Reset columns"));
+        m_viewMenu->AppendSubMenu(m_columns_menu, _("Columns"));
         menu_bar->Append(m_viewMenu, _("View"));
 
         // Help menu.
@@ -661,6 +1151,7 @@ namespace ui
 
         // 1. Unified Variant A metallic/graphite toolbar.
         m_toolbar = new UnifiedToolbar(this,
+                                       ID_TOGGLE_SIDEBAR,
                                        wxID_OPEN,
                                        wxID_SAVE,
                                        ID_OPEN_OUTPUT_FOLDER,
@@ -675,9 +1166,16 @@ namespace ui
         m_banner = new TactileBanner(this);
         root->Add(m_banner, 0, wxEXPAND);
 
-        // 3. Main split view: BookListCtrl on left, Variant A Book Inspector on right.
-        m_splitter = new TactileSplitter(this);
-        m_splitter->SetMinimumPaneSize(FromDIP(300));
+        // 3. Outer split view: collapsible FacetSidebar on left, [BookListCtrl | Inspector] on right.
+        m_outerSplitter = new TactileSplitter(this);
+        m_outerSplitter->SetMinimumPaneSize(FromDIP(180));
+        m_outerSplitter->SetSashGravity(0.0);
+
+        m_sidebar = new FacetSidebar(m_outerSplitter, ID_SIDEBAR_PANEL);
+        m_sidebar->Hide();
+
+        m_splitter = new TactileSplitter(m_outerSplitter);
+        m_splitter->SetMinimumPaneSize(FromDIP(240));
 
         m_listPanel = new wxPanel(m_splitter, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
         m_list      = new BookListCtrl(m_listPanel);
@@ -697,6 +1195,47 @@ namespace ui
         m_heroDivider->SetMinSize(wxSize(-1, 1));
         m_heroDivider->Hide();
         details_sizer->Add(m_heroDivider, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(12));
+
+        // Compact user-library action strip (favorite, reading status, shelves, personal rating, note).
+        m_userBar = new wxPanel(m_detailsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
+        auto* user_sizer = new wxBoxSizer(wxHORIZONTAL);
+
+        m_favBtn = new TactileButton(m_userBar, ID_USER_FAV_BTN, wxString::FromUTF8("☆"), std::nullopt, false, false, false);
+        m_favBtn->SetToolTip(_("Toggle favorite (Ctrl+D)"));
+
+        wxArrayString status_choices;
+        status_choices.Add(_("No status"));
+        status_choices.Add(_("Want to read"));
+        status_choices.Add(_("Reading"));
+        status_choices.Add(_("Read"));
+        m_statusChoice = new wxChoice(m_userBar, ID_USER_STATUS_CHOICE, wxDefaultPosition, wxDefaultSize, status_choices);
+        m_statusChoice->SetToolTip(_("Reading status"));
+
+        m_shelvesBtn = new TactileButton(m_userBar, ID_USER_SHELVES_BTN, _("Shelves..."), std::nullopt, false, false, false);
+        m_shelvesBtn->SetToolTip(_("Assign personal shelves"));
+
+        wxArrayString rating_choices;
+        rating_choices.Add(wxString::FromUTF8("—"));
+        for (int r = 0; r <= 5; ++r)
+        {
+            rating_choices.Add(wxString::Format(wxString::FromUTF8("%d ★"), r));
+        }
+        m_userRatingChoice = new wxChoice(m_userBar, ID_USER_RATING_CHOICE, wxDefaultPosition, wxDefaultSize, rating_choices);
+        m_userRatingChoice->SetToolTip(_("Personal rating"));
+
+        m_noteBtn = new TactileButton(m_userBar, ID_USER_NOTE_BTN, _("Note..."), std::nullopt, false, false, false);
+        m_noteBtn->SetToolTip(_("Edit personal note"));
+
+        user_sizer->Add(m_favBtn, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(4));
+        user_sizer->Add(m_statusChoice, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(4));
+        user_sizer->Add(m_shelvesBtn, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(4));
+        user_sizer->Add(m_userRatingChoice, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(4));
+        user_sizer->Add(m_noteBtn, 0, wxALIGN_CENTER_VERTICAL);
+        auto* user_outer = new wxBoxSizer(wxVERTICAL);
+        user_outer->Add(user_sizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FromDIP(6));
+        m_userBar->SetSizer(user_outer);
+        m_userBar->Hide();
+        details_sizer->Add(m_userBar, 0, wxEXPAND);
 
         m_details = new wxHtmlWindow(m_detailsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHW_SCROLLBAR_AUTO | wxBORDER_NONE);
         m_details->SetBorders(12);
@@ -726,7 +1265,20 @@ namespace ui
 
         m_detailsPanel->SetSizer(details_sizer);
         m_splitter->SplitVertically(m_listPanel, m_detailsPanel, FromDIP(680));
-        root->Add(m_splitter, 1, wxEXPAND);
+
+        m_outerSplitter->Initialize(m_splitter);
+        m_outerSplitter->Bind(wxEVT_SPLITTER_SASH_POS_CHANGED, [this](wxSplitterEvent& ev)
+        {
+            if (m_sidebar_visible)
+            {
+                m_sidebar_width = std::clamp(ev.GetSashPosition(), FromDIP(180), FromDIP(500));
+                auto* cfg       = wxConfigBase::Get();
+                cfg->Write("view/sidebar_width", static_cast<long>(m_sidebar_width));
+                cfg->Flush();
+            }
+            ev.Skip();
+        });
+        root->Add(m_outerSplitter, 1, wxEXPAND);
 
         // 4. Finder-style bottom status bar.
         m_statusBar = new TactileStatusBar(this, ID_STATUS_BAR);
@@ -744,12 +1296,18 @@ namespace ui
         SetBackgroundColour(m_palette.inspector_bg);
         m_toolbar->apply_theme(m_palette);
         m_banner->apply_theme(m_palette);
+        m_outerSplitter->apply_theme(m_palette);
+        m_sidebar->apply_theme(m_palette);
         m_splitter->apply_theme(m_palette);
         m_listPanel->SetBackgroundColour(m_palette.list_bg);
         m_list->apply_theme(m_palette);
         m_detailsPanel->SetBackgroundColour(m_palette.inspector_bg);
         m_hero->apply_theme(m_palette);
         m_heroDivider->SetBackgroundColour(m_palette.inspector_divider);
+        m_userBar->SetBackgroundColour(m_palette.inspector_bg);
+        m_favBtn->apply_theme(m_palette);
+        m_shelvesBtn->apply_theme(m_palette);
+        m_noteBtn->apply_theme(m_palette);
         m_actionBar->SetBackgroundColour(m_palette.inspector_bg);
         m_openBookBtn->apply_theme(m_palette);
         m_saveBtn->apply_theme(m_palette);
@@ -799,6 +1357,14 @@ namespace ui
         {
             item->Check(m_filter == book_filter_mode::deleted);
         }
+        if (auto* item = m_viewMenu->FindItem(ID_HIDE_DUPLICATES))
+        {
+            item->Check(m_hide_duplicates);
+        }
+        if (auto* item = m_viewMenu->FindItem(ID_TOGGLE_SIDEBAR))
+        {
+            item->Check(m_sidebar_visible);
+        }
         if (m_toolbar && m_toolbar->filter())
         {
             m_toolbar->filter()->set_mode(m_filter);
@@ -809,6 +1375,7 @@ namespace ui
     {
         wxConfigBase* config = wxConfigBase::Get();
         config->Write("view/book_filter", from_utf8(book_filter_mode_key(m_filter)));
+        config->Write("view/hide_duplicates", m_hide_duplicates);
         config->Write("view/sort_column", static_cast<long>(m_sort_spec.column));
         config->Write("view/sort_ascending", static_cast<long>(m_sort_spec.ascending));
         config->Flush();
@@ -829,6 +1396,7 @@ namespace ui
         m_hero->clear();
         m_hero->Hide();
         m_heroDivider->Hide();
+        m_userBar->Hide();
         m_detailsPanel->Layout();
 
         m_list->SetBooks({});
@@ -907,15 +1475,22 @@ namespace ui
 
         try
         {
-            const sort_spec load_sort  = m_sort_spec;
-            const auto      final_path = ec ? path : std::move(absolute_path);
-            const auto      cache_path = litrealm::index_cache_path(final_path, user_cache_root() / "cache");
-            m_load_thread = std::jthread([this, path = final_path, cache_path, load_sort]
+            const sort_spec              load_sort       = m_sort_spec;
+            const litrealm::books_filter load_filter     = current_books_filter();
+            const bool                   load_hide_dups  = m_hide_duplicates;
+            const auto                   genre_labels    = m_genre_labels;
+            const auto                   user_store_copy = m_user_store;
+            const uint64_t               next_user_epoch = ++m_user_view_epoch;
+            const auto                   final_path      = ec ? path : std::move(absolute_path);
+            const auto                   cache_path      = litrealm::index_cache_path(final_path, app_paths_current().cache_dir);
+            m_load_thread = std::jthread([this, path = final_path, cache_path, load_sort, load_filter, load_hide_dups, genre_labels, user_store_copy, next_user_epoch]
             {
-                auto result        = std::make_shared<load_result>();
-                result->path       = path;
-                result->cache_path = cache_path;
-                result->sort       = load_sort;
+                auto result             = std::make_shared<load_result>();
+                result->path            = path;
+                result->cache_path      = cache_path;
+                result->sort            = load_sort;
+                result->filter          = load_filter;
+                result->hide_duplicates = load_hide_dups;
 
                 try
                 {
@@ -960,8 +1535,37 @@ namespace ui
                     }
                     else
                     {
-                        result->collection = std::make_shared<litrealm::book_collection>(std::move(*loaded));
-                        result->catalog    = make_sorted_catalog(*result->collection, load_sort, &m_load_progress.cancel);
+                        result->collection     = std::make_shared<litrealm::book_collection>(std::move(*loaded));
+                        result->collection_key = litrealm::user_library_store::make_collection_key(
+                            result->collection->collection_name,
+                            result->path);
+                        result->user_view = user_store_copy.build_view(
+                            result->collection_key,
+                            *result->collection,
+                            next_user_epoch,
+                            &m_load_progress.cancel,
+                            &result->remapped_libids);
+
+                        std::vector<const litrealm::book_item*> initial_books;
+                        initial_books.reserve(result->collection->data.size());
+                        for (const auto& [id, book] : result->collection->data)
+                        {
+                            if (load_filter == litrealm::books_filter::active && book.is_deleted) continue;
+                            if (load_filter == litrealm::books_filter::deleted && !book.is_deleted) continue;
+                            initial_books.push_back(&book);
+                        }
+                        if (load_hide_dups)
+                        {
+                            auto grouped              = group_duplicates(initial_books, &m_load_progress.cancel);
+                            initial_books             = std::move(grouped.canonical_books);
+                            result->hidden_duplicates = grouped.hidden_count;
+                            if (!grouped.edition_groups.empty())
+                            {
+                                result->edition_groups = std::make_shared<edition_group_map>(std::move(grouped.edition_groups));
+                            }
+                        }
+                        sort_books(initial_books, load_sort, &m_load_progress.cancel, genre_labels.get());
+                        result->catalog = std::move(initial_books);
 
                         if (m_load_progress.cancel.load(std::memory_order_relaxed))
                         {
@@ -1052,6 +1656,19 @@ namespace ui
     {
         m_search_timer.Stop();
         m_search_service->cancel();
+        if (m_facet_index)
+        {
+            m_facet_index->cancel();
+        }
+        if (m_opds_server)
+        {
+            m_opds_server->clear_library();
+        }
+        if (m_sidebar)
+        {
+            m_sidebar->clear();
+        }
+        ++m_library_epoch;
         m_cache_write_cancel.store(true, std::memory_order_relaxed);
         if (m_cover_service)
         {
@@ -1061,8 +1678,15 @@ namespace ui
 
         m_list->SetBooks({});
         m_library.reset();
+        m_collection_key.clear();
+        m_user_view.reset();
+        m_edition_groups.reset();
+        m_hidden_duplicates          = 0;
+        m_selected_canonical_book    = nullptr;
+        m_inspected_edition_override = nullptr;
         m_catalog.clear();
         m_current_query.clear();
+        m_current_query_allow_short = false;
         clear_search_history();
         set_placeholder();
 
@@ -1233,13 +1857,22 @@ namespace ui
         m_list->SetBooks({});
 
         m_library           = result->collection;
+        ++m_library_epoch;
+        m_collection_key    = std::move(result->collection_key);
+        m_user_view         = std::move(result->user_view);
+        if (!result->remapped_libids.empty())
+        {
+            m_user_store.remap_entry_libids(m_collection_key, result->remapped_libids);
+        }
+        m_edition_groups    = std::move(result->edition_groups);
+        m_hidden_duplicates = result->hidden_duplicates;
         m_catalog           = std::move(result->catalog);
-        m_catalog_sort_spec = result->sort;
 
-        std::println("Loaded {} books", m_catalog.size());
+        std::println("Loaded {} books", m_library->data.size());
 
         m_toolbar->search_box()->ChangeValue(wxEmptyString);
         m_current_query.clear();
+        m_current_query_allow_short = false;
         clear_search_history();
         m_toolbar->search_box()->Enable(true);
         m_list->Enable(true);
@@ -1279,7 +1912,32 @@ namespace ui
             });
         }
 
-        apply_filter();
+        const size_t total = m_library->data.size();
+        const size_t shown = m_catalog.size();
+        set_book_list(m_catalog);
+        wxString summary = wxString::Format(_("Shown %s of %s"), format_count(shown), format_count(total));
+        if (m_hidden_duplicates > 0)
+        {
+            summary += wxString::Format(_(" (%s duplicates hidden)"), format_count(m_hidden_duplicates));
+        }
+        else if (m_filter == book_filter_mode::active && total > shown)
+        {
+            summary += wxString::Format(_(" (%s hidden as deleted)"), format_count(total - shown));
+        }
+        set_result_summary(summary);
+        refresh_sidebar_facets();
+        if (result->filter != current_books_filter()
+            || result->hide_duplicates != m_hide_duplicates
+            || result->sort.column != m_sort_spec.column
+            || result->sort.ascending != m_sort_spec.ascending)
+        {
+            apply_filter();
+        }
+        if (m_opds_server && m_opds_server->is_running())
+        {
+            m_opds_server->set_user_library(m_user_view);
+            m_opds_server->set_library_async(m_library, m_genre_labels);
+        }
         update_action_states();
         m_toolbar->search_box()->SetFocus();
         apply_pending_library();
@@ -1291,6 +1949,7 @@ namespace ui
         {
             return;
         }
+        m_current_query_allow_short = false;
         m_search_timer.StartOnce(200);
     }
 
@@ -1301,6 +1960,7 @@ namespace ui
             return;
         }
         m_search_timer.Stop();
+        m_current_query_allow_short = true;
         start_search();
     }
 
@@ -1314,11 +1974,13 @@ namespace ui
         m_search_service->cancel();
         m_toolbar->search_box()->ChangeValue(wxEmptyString);
         m_current_query.clear();
+        m_current_query_allow_short = false;
         apply_filter();
     }
 
     void MainFrame::on_search_timer(wxTimerEvent&)
     {
+        m_current_query_allow_short = false;
         start_search();
     }
 
@@ -1326,9 +1988,9 @@ namespace ui
     {
         clear_details();
         m_list->SetBooks({});
-        set_result_summary(_("Type at least 3 characters in each word"));
+        set_result_summary(_("Type 3+ characters or press Enter to search short words"));
         set_status_message(wxEmptyString);
-        set_details_html("<p>" + html_escape(_("Type at least 3 characters in each word to search.")) + "</p>");
+        set_details_html("<p>" + html_escape(_("Type at least 3 characters in each word, or press Enter to run a word-boundary search for 1-2 character terms.")) + "</p>");
         update_action_states();
     }
 
@@ -1339,7 +2001,7 @@ namespace ui
             return;
         }
 
-        const std::string           query  = m_toolbar->search_box()->GetValue().ToStdString(wxConvUTF8);
+        const std::string            query  = m_toolbar->search_box()->GetValue().ToStdString(wxConvUTF8);
         const litrealm::search_query parsed = litrealm::parse_search_query(query);
 
         m_search_service->cancel();
@@ -1347,11 +2009,12 @@ namespace ui
         if (!parsed.has_any_non_space)
         {
             m_current_query.clear();
+            m_current_query_allow_short = false;
             apply_filter();
             return;
         }
 
-        if (!parsed.is_runnable())
+        if (!parsed.is_runnable(m_current_query_allow_short))
         {
             m_current_query = query;
             show_short_query_hint();
@@ -1361,25 +2024,20 @@ namespace ui
         m_current_query = query;
         if (!m_navigating_history)
         {
-            record_search_history(query);
+            record_search_history(query, m_current_query_allow_short);
+            record_recent_search(query);
         }
         set_result_summary(_("Searching..."));
         set_status_message(wxEmptyString);
 
-        litrealm::books_filter filter = litrealm::books_filter::active;
-        switch (m_filter)
-        {
-        case book_filter_mode::all:
-            filter = litrealm::books_filter::all;
-            break;
-        case book_filter_mode::deleted:
-            filter = litrealm::books_filter::deleted;
-            break;
-        case book_filter_mode::active:
-            break;
-        }
-
-        m_search_service->search(m_library, query, {.filter = filter}, m_sort_spec);
+        m_search_service->search(m_library,
+                                 query,
+                                 {.filter             = current_books_filter(),
+                                  .allow_short_tokens = m_current_query_allow_short,
+                                  .user_data          = m_user_view},
+                                 m_sort_spec,
+                                 m_genre_labels,
+                                 m_hide_duplicates);
     }
 
     void MainFrame::on_search_results(wxThreadEvent& event)
@@ -1391,24 +2049,38 @@ namespace ui
             return;
         }
 
-        if (result->catalog_sort)
-        {
-            if (result->error.empty())
-            {
-                m_catalog           = std::move(result->books);
-                m_catalog_sort_spec = result->sort;
-                apply_filter();
-                set_status_message(wxString::Format(_("Sorted in %.0f ms"), result->elapsed_ms));
-            }
-            return;
-        }
-
         if (!result->error.empty())
         {
             std::println("Search \"{}\" failed: {}", result->query, result->error);
             set_result_summary(_("Search failed") + ": " + from_utf8(result->error));
             set_status_message(wxEmptyString);
+            m_edition_groups.reset();
+            m_hidden_duplicates = 0;
             set_book_list({});
+            return;
+        }
+
+        m_edition_groups    = result->edition_groups;
+        m_hidden_duplicates = result->hidden_duplicates;
+
+        if (result->catalog_sort)
+        {
+            const size_t shown  = result->books.size();
+            const size_t total  = result->total_catalog_count;
+            m_catalog           = std::move(result->books);
+            set_book_list(m_catalog);
+
+            wxString summary = wxString::Format(_("Shown %s of %s"), format_count(shown), format_count(total));
+            if (m_hidden_duplicates > 0)
+            {
+                summary += wxString::Format(_(" (%s duplicates hidden)"), format_count(m_hidden_duplicates));
+            }
+            else if (m_filter == book_filter_mode::active && total > shown)
+            {
+                summary += wxString::Format(_(" (%s hidden as deleted)"), format_count(total - shown));
+            }
+            set_result_summary(summary);
+            set_status_message(wxString::Format(_("Updated in %.0f ms"), result->elapsed_ms));
             return;
         }
 
@@ -1424,11 +2096,27 @@ namespace ui
         }
         else
         {
-            set_result_summary(wxString::Format(wxPLURAL("Found %s book", "Found %s books", static_cast<int>(count)),
-                                                format_count(count)));
+            wxString summary = wxString::Format(wxPLURAL("Found %s book", "Found %s books", static_cast<int>(count)),
+                                                format_count(count));
+            if (m_hidden_duplicates > 0)
+            {
+                summary += wxString::Format(_(" (%s duplicates hidden)"), format_count(m_hidden_duplicates));
+            }
+            set_result_summary(summary);
         }
 
         set_status_message(wxString::Format(_("Search finished in %.0f ms"), result->elapsed_ms));
+    }
+
+    litrealm::books_filter MainFrame::current_books_filter() const noexcept
+    {
+        switch (m_filter)
+        {
+        case book_filter_mode::all:     return litrealm::books_filter::all;
+        case book_filter_mode::deleted: return litrealm::books_filter::deleted;
+        case book_filter_mode::active:  return litrealm::books_filter::active;
+        }
+        return litrealm::books_filter::active;
     }
 
     void MainFrame::apply_filter()
@@ -1444,41 +2132,13 @@ namespace ui
             return;
         }
 
-        if (m_catalog_sort_spec != m_sort_spec)
-        {
-            set_status_message(_("Sorting..."));
-            m_search_service->sort_catalog(m_library, m_sort_spec);
-            return;
-        }
-
-        std::vector<const litrealm::book_item*> visible;
-        visible.reserve(m_catalog.size());
-
-        for (const auto* book : m_catalog)
-        {
-            if (m_filter == book_filter_mode::active && book->is_deleted)
-            {
-                continue;
-            }
-            if (m_filter == book_filter_mode::deleted && !book->is_deleted)
-            {
-                continue;
-            }
-            visible.push_back(book);
-        }
-
-        const size_t shown = visible.size();
-        set_book_list(std::move(visible));
-
-        std::println("Catalog filter: {} books visible of {}", shown, m_catalog.size());
-
-        wxString summary = wxString::Format(_("Shown %s of %s"), format_count(shown), format_count(m_catalog.size()));
-        if (m_filter == book_filter_mode::active && m_catalog.size() > shown)
-        {
-            // TRANSLATORS: %s is the number of books hidden by the Active only filter.
-            summary += wxString::Format(_(" (%s hidden as deleted)"), format_count(m_catalog.size() - shown));
-        }
-        set_result_summary(summary);
+        set_status_message(_("Updating catalog..."));
+        m_search_service->filter_and_sort_catalog(
+            m_library,
+            current_books_filter(),
+            m_sort_spec,
+            m_hide_duplicates,
+            m_genre_labels);
     }
 
     void MainFrame::set_book_list(std::vector<const litrealm::book_item*> books)
@@ -1510,6 +2170,8 @@ namespace ui
 
         if (const auto* book = m_list->GetBook(selected))
         {
+            m_selected_canonical_book    = book;
+            m_inspected_edition_override = nullptr;
             m_list->Select(selected);
             m_list->Focus(selected);
             m_list->EnsureVisible(selected);
@@ -1557,7 +2219,9 @@ namespace ui
 
     void MainFrame::clear_details()
     {
-        m_selected_book = nullptr;
+        m_selected_book              = nullptr;
+        m_selected_canonical_book    = nullptr;
+        m_inspected_edition_override = nullptr;
         m_cover_timer.Stop();
 
         if (m_cover_service)
@@ -1568,6 +2232,7 @@ namespace ui
         m_hero->clear();
         m_hero->Hide();
         m_heroDivider->Hide();
+        m_userBar->Hide();
         m_detailsPanel->Layout();
 
         set_details_html("<p>" + html_escape(_("Select a book to see its details.")) + "</p>");
@@ -1587,11 +2252,63 @@ namespace ui
         const auto hero_state = m_hero->set_book(book);
         m_hero->Show();
         m_heroDivider->Show();
+        sync_user_bar(&book);
+        m_userBar->Show();
 
         // Build bottom technical details & keywords (Annotation will appear above this block).
         // Use a sentinel color attribute resolved in render_details_html() so live theme switches recolor labels.
         const wxString mut = "__LITREALM_MUTED__";
         wxString       html;
+
+        if (const auto* uentry = m_user_view ? m_user_view->find(book.unique_id) : nullptr; uentry && !uentry->is_empty())
+        {
+            wxString uline;
+            if (uentry->favorite)
+            {
+                uline += wxString::FromUTF8("<b>★ ") + html_escape(_("Favorite")) + "</b>";
+            }
+            if (uentry->status != litrealm::reading_status::none)
+            {
+                if (!uline.empty()) uline += wxString::FromUTF8(" · ");
+                wxString st;
+                switch (uentry->status)
+                {
+                case litrealm::reading_status::want:    st = _("Want to read"); break;
+                case litrealm::reading_status::reading: st = _("Reading"); break;
+                case litrealm::reading_status::read:    st = _("Read"); break;
+                case litrealm::reading_status::none:    break;
+                }
+                uline += html_escape(st);
+            }
+            if (uentry->user_rating >= 0)
+            {
+                if (!uline.empty()) uline += wxString::FromUTF8(" · ");
+                uline += wxString::Format(wxString::FromUTF8("%s: %d/5"), html_escape(_("My rating")), static_cast<int>(uentry->user_rating));
+            }
+            if (!uentry->shelves.empty())
+            {
+                if (!uline.empty()) uline += wxString::FromUTF8(" · ");
+                uline += "<font color=\"" + mut + "\">" + html_escape(_("Shelves")) + ":</font> ";
+                for (size_t i = 0; i < uentry->shelves.size(); ++i)
+                {
+                    if (i > 0) uline += ", ";
+                    uline += "<a href=\"litrealm://shelf/" + url_encode_utf8(uentry->shelves[i]) + "\">"
+                             + html_escape(from_utf8(uentry->shelves[i])) + "</a>";
+                }
+            }
+            if (!uline.empty())
+            {
+                html += "<p><font size=\"-1\">" + uline + "</font></p>";
+            }
+            if (!uentry->note.empty())
+            {
+                wxString note_html = html_escape(from_utf8(uentry->note));
+                note_html.Replace("\r\n", "<br>");
+                note_html.Replace("\n", "<br>");
+                html += "<p><font size=\"-1\" color=\"" + mut + "\"><b>" + html_escape(_("Personal note"))
+                        + ":</b></font><br><font size=\"-1\">" + note_html + "</font></p>";
+            }
+        }
 
         // Keywords: split on ',' / ';', linkify only runnable queries (>=3 codepoints).
         const auto keywords = split_keywords(book.keywords);
@@ -1652,7 +2369,7 @@ namespace ui
             {
                 if (i > 0) all_genres += ", ";
                 all_genres += "<a href=\"litrealm://genre/" + url_encode_utf8(book.genres[i]) + "\">"
-                              + html_escape(from_utf8(book.genres[i])) + "</a>";
+                              + html_escape(genre_display_label(book.genres[i])) + "</a>";
             }
             add_row_raw(_("Genres"), all_genres);
         }
@@ -1690,6 +2407,48 @@ namespace ui
         }
 
         html += "</table>";
+
+        if (m_edition_groups)
+        {
+            const auto group_key = m_selected_canonical_book ? m_selected_canonical_book->unique_id : book.unique_id;
+            if (const auto git = m_edition_groups->find(group_key); git != m_edition_groups->end() && git->second.size() > 1)
+            {
+                const auto& editions = git->second;
+                html += "<p><font size=\"-1\" color=\"" + mut + "\"><b>"
+                        + html_escape(wxString::Format(_("Other editions (%zu)"), editions.size() - 1))
+                        + ":</b></font><br>";
+                for (const auto* ed : editions)
+                {
+                    wxString ext = from_utf8(ed->file.ext);
+                    while (ext.StartsWith(".")) ext = ext.Mid(1);
+                    ext.MakeUpper();
+                    if (ext.empty()) ext = "FB2";
+
+                    wxString label = ext + ", " + format_size(ed->file.size);
+                    if (const wxString yr = format_year(*ed); !yr.empty())
+                    {
+                        label += ", " + yr;
+                    }
+                    if (ed->rate >= 0)
+                    {
+                        label += wxString::Format(", %d/5", static_cast<int>(ed->rate));
+                    }
+                    label += wxString::Format(" (#%u)", ed->unique_id);
+
+                    if (ed->unique_id == book.unique_id)
+                    {
+                        html += "<font size=\"-1\"><b>" + html_escape(label) + "</b> (" + html_escape(_("viewing")) + ")</font><br>";
+                    }
+                    else
+                    {
+                        html += wxString::Format("<font size=\"-1\"><a href=\"litrealm://edition/%u\">%s</a></font><br>",
+                                                 ed->unique_id,
+                                                 html_escape(label));
+                    }
+                }
+                html += "</p>";
+            }
+        }
 
         m_details_html = std::move(html);
         m_details_annotation.clear();
@@ -1745,8 +2504,10 @@ namespace ui
         {
             clear_details();
         }
-        else if (book != m_selected_book)
+        else if (book != m_selected_canonical_book || m_inspected_edition_override != nullptr)
         {
+            m_selected_canonical_book    = book;
+            m_inspected_edition_override = nullptr;
             remember_book(*book);
             update_details(*book);
         }
@@ -1774,8 +2535,10 @@ namespace ui
             const long  index   = (focused >= 0 && m_list->IsSelected(focused)) ? focused : m_list->GetSelectedBookIndex();
             const auto* book    = m_list->GetBook(index);
 
-            if (book && book != m_selected_book)
+            if (book && (book != m_selected_canonical_book || m_inspected_edition_override != nullptr))
             {
+                m_selected_canonical_book    = book;
+                m_inspected_edition_override = nullptr;
                 update_details(*book);
             }
         }
@@ -1814,6 +2577,10 @@ namespace ui
                     ? wxString::Format(wxPLURAL("Save %s book", "Save %s books", static_cast<int>(count)), format_count(count))
                     : _("Save book");
             item->SetItemLabel(menu_lbl + "\tCtrl+S");
+        }
+        if (auto* item = m_fileMenu->FindItem(ID_SAVE_TO_FOLDER))
+        {
+            item->Enable(has_book);
         }
         if (m_save_as_menu)
         {
@@ -1899,13 +2666,13 @@ namespace ui
 
     void MainFrame::on_list_col_click(wxListEvent& event)
     {
-        const int col = event.GetColumn();
-        if (col < 0 || col > 5)
+        const auto clicked_opt = m_list->column_at(event.GetColumn());
+        if (!clicked_opt)
         {
             return;
         }
 
-        const auto clicked = static_cast<sort_column>(col);
+        const auto clicked = *clicked_opt;
         if (m_sort_spec.column == clicked)
         {
             m_sort_spec.ascending = !m_sort_spec.ascending;
@@ -1913,7 +2680,8 @@ namespace ui
         else
         {
             m_sort_spec.column    = clicked;
-            m_sort_spec.ascending = (clicked != sort_column::year && clicked != sort_column::size);
+            m_sort_spec.ascending = (clicked != sort_column::year && clicked != sort_column::date
+                                     && clicked != sort_column::size && clicked != sort_column::rating);
         }
 
         m_list->SetSortIndicator(m_sort_spec);
@@ -1930,9 +2698,102 @@ namespace ui
         }
         else
         {
-            set_status_message(_("Sorting..."));
-            m_search_service->sort_catalog(m_library, m_sort_spec);
+            apply_filter();
         }
+    }
+
+    void MainFrame::on_list_col_right_click(wxListEvent&)
+    {
+        const auto& visible = m_list->visible_columns();
+        wxMenu      menu;
+
+        for (size_t i = 0; i < sort_column_count; ++i)
+        {
+            const auto col     = static_cast<sort_column>(i);
+            const bool checked = std::ranges::find(visible, col) != visible.end();
+            auto*      item    = menu.AppendCheckItem(ID_COL_TOGGLE_FIRST + static_cast<int>(i), m_list->column_label(col));
+            item->Check(checked);
+            if (checked && visible.size() <= 1)
+            {
+                item->Enable(false);
+            }
+        }
+        menu.AppendSeparator();
+        menu.Append(ID_RESET_COLUMNS, _("Reset columns"));
+
+        menu.Bind(wxEVT_MENU, [this](wxCommandEvent& cmd)
+        {
+            const int id = cmd.GetId();
+            if (id == ID_RESET_COLUMNS)
+            {
+                on_reset_columns(cmd);
+                return;
+            }
+            const int idx = id - ID_COL_TOGGLE_FIRST;
+            if (idx >= 0 && idx < static_cast<int>(sort_column_count))
+            {
+                toggle_column_visible(static_cast<sort_column>(idx));
+            }
+        });
+
+        m_list->PopupMenu(&menu);
+    }
+
+    void MainFrame::toggle_column_visible(const sort_column column)
+    {
+        auto visible = m_list->visible_columns();
+        auto it      = std::ranges::find(visible, column);
+        if (it != visible.end())
+        {
+            if (visible.size() <= 1)
+            {
+                return;
+            }
+            visible.erase(it);
+        }
+        else
+        {
+            visible.push_back(column);
+            std::ranges::sort(visible, [](const sort_column a, const sort_column b)
+            {
+                return static_cast<int>(a) < static_cast<int>(b);
+            });
+        }
+
+        m_list->set_visible_columns(visible);
+        sync_columns_menu();
+
+        auto* cfg = wxConfigBase::Get();
+        cfg->Write("view/visible_columns", from_utf8(format_visible_columns_str(visible)));
+        cfg->Flush();
+    }
+
+    void MainFrame::sync_columns_menu()
+    {
+        if (!m_columns_menu)
+        {
+            return;
+        }
+        const auto& visible = m_list->visible_columns();
+        for (size_t i = 0; i < sort_column_count; ++i)
+        {
+            if (auto* item = m_columns_menu->FindItem(ID_COL_TOGGLE_FIRST + static_cast<int>(i)))
+            {
+                const bool checked = std::ranges::find(visible, static_cast<sort_column>(i)) != visible.end();
+                item->Check(checked);
+                item->Enable(!checked || visible.size() > 1);
+            }
+        }
+    }
+
+    void MainFrame::save_column_settings(const std::vector<sort_column>&           visible,
+                                         const std::array<int, sort_column_count>& shares)
+    {
+        auto* cfg = wxConfigBase::Get();
+        cfg->Write("view/visible_columns", from_utf8(format_visible_columns_str(visible)));
+        cfg->Write("view/column_shares_v2", from_utf8(format_column_shares_v2(shares)));
+        cfg->Flush();
+        sync_columns_menu();
     }
 
     void MainFrame::on_cover_timer(wxTimerEvent&)
@@ -2031,8 +2892,38 @@ namespace ui
                                                   format_count(selected_count))
                                : _("Save as..."));
 
+        menu.Append(ID_CTX_SAVE_TO_FOLDER, _("Save to folder..."));
         menu.Append(ID_CTX_SAVE_SERIES, _("Save entire series"));
         menu.Enable(ID_CTX_SAVE_SERIES, has_series);
+
+        menu.AppendSeparator();
+        menu.Append(ID_CTX_TOGGLE_FAV, _("Toggle favorite") + "\tCtrl+D");
+
+        auto* status_menu = new wxMenu{};
+        status_menu->Append(ID_CTX_STATUS_NONE, _("No status"));
+        status_menu->Append(ID_CTX_STATUS_WANT, _("Want to read"));
+        status_menu->Append(ID_CTX_STATUS_READING, _("Reading"));
+        status_menu->Append(ID_CTX_STATUS_READ, _("Read"));
+        menu.AppendSubMenu(status_menu, _("Set reading status"));
+
+        const auto shelves      = m_user_store.known_shelves(m_collection_key);
+        auto*      shelves_menu = new wxMenu{};
+        const auto* focused_u   = m_user_view ? m_user_view->find(focused->unique_id) : nullptr;
+        for (size_t i = 0; i < shelves.size() && i < 60; ++i)
+        {
+            auto* item = shelves_menu->AppendCheckItem(ID_CTX_SHELF_FIRST + static_cast<int>(i),
+                                                       escape_menu_label(from_utf8(shelves[i])));
+            if (focused_u && std::ranges::find(focused_u->shelves, shelves[i]) != focused_u->shelves.end())
+            {
+                item->Check(true);
+            }
+        }
+        if (!shelves.empty())
+        {
+            shelves_menu->AppendSeparator();
+        }
+        shelves_menu->Append(ID_CTX_NEW_SHELF, _("New shelf..."));
+        menu.AppendSubMenu(shelves_menu, _("Shelves"));
 
         menu.AppendSeparator();
         menu.Append(ID_CTX_FIND_AUTHOR, _("Show all books by author"));
@@ -2044,7 +2935,7 @@ namespace ui
         menu.Append(ID_CTX_COPY_INFO, _("Copy title and author"));
         menu.Append(ID_CTX_COPY_LIBID, _("Copy LibID"));
 
-        menu.Bind(wxEVT_MENU, [this, library = m_library, focused](wxCommandEvent& cmd)
+        menu.Bind(wxEVT_MENU, [this, library = m_library, focused, shelves](wxCommandEvent& cmd)
         {
             if (!library || library != m_library)
             {
@@ -2052,6 +2943,13 @@ namespace ui
             }
 
             const int id = cmd.GetId();
+            if (id >= ID_CTX_SHELF_FIRST && id < ID_CTX_SHELF_FIRST + static_cast<int>(shelves.size()))
+            {
+                auto books = m_list->GetSelectedBooks();
+                if (books.empty()) books.push_back(focused);
+                toggle_shelf_books(books, shelves[static_cast<size_t>(id - ID_CTX_SHELF_FIRST)]);
+                return;
+            }
             if (id >= ID_CTX_SAVE_AS_FIRST && id < ID_CTX_SAVE_AS_FIRST + static_cast<int>(litrealm::export_formats().size()))
             {
                 const auto format = litrealm::export_formats()[static_cast<size_t>(id - ID_CTX_SAVE_AS_FIRST)].format;
@@ -2061,12 +2959,43 @@ namespace ui
 
             switch (id)
             {
+            case ID_CTX_TOGGLE_FAV:
+            {
+                auto books = m_list->GetSelectedBooks();
+                if (books.empty()) books.push_back(focused);
+                toggle_favorite_books(books);
+                break;
+            }
+            case ID_CTX_STATUS_NONE:
+            case ID_CTX_STATUS_WANT:
+            case ID_CTX_STATUS_READING:
+            case ID_CTX_STATUS_READ:
+            {
+                auto books = m_list->GetSelectedBooks();
+                if (books.empty()) books.push_back(focused);
+                const auto st = static_cast<litrealm::reading_status>(id - ID_CTX_STATUS_NONE);
+                set_status_books(books, st);
+                break;
+            }
+            case ID_CTX_NEW_SHELF:
+            {
+                auto books = m_list->GetSelectedBooks();
+                if (books.empty()) books.push_back(focused);
+                prompt_add_shelf_books(books);
+                break;
+            }
             case ID_CTX_OPEN:
                 open_selected_book();
                 break;
             case ID_CTX_SAVE:
                 save_selected_book();
                 break;
+            case ID_CTX_SAVE_TO_FOLDER:
+            {
+                wxCommandEvent dummy;
+                on_save_to_folder(dummy);
+                break;
+            }
             case ID_CTX_SAVE_SERIES:
             {
                 if (!m_library || focused->series.name.empty())
@@ -2075,15 +3004,16 @@ namespace ui
                 }
 
                 std::vector<const litrealm::book_item*> series_books;
-                for (const auto* book : m_catalog)
+                for (const auto& [id, book] : m_library->data)
                 {
-                    if (m_filter == book_filter_mode::active && book->is_deleted) continue;
-                    if (m_filter == book_filter_mode::deleted && !book->is_deleted) continue;
-                    if (book->series.name == focused->series.name)
+                    if (m_filter == book_filter_mode::active && book.is_deleted) continue;
+                    if (m_filter == book_filter_mode::deleted && !book.is_deleted) continue;
+                    if (book.series.name == focused->series.name)
                     {
-                        series_books.push_back(book);
+                        series_books.push_back(&book);
                     }
                 }
+                sort_books(series_books, {.column = sort_column::series, .ascending = true}, nullptr, m_genre_labels.get());
                 save_books_batch(std::move(series_books));
                 break;
             }
@@ -2120,13 +3050,14 @@ namespace ui
         m_list->PopupMenu(&menu);
     }
 
-    void MainFrame::run_operator_search(const std::string& query)
+    void MainFrame::run_operator_search(const std::string& query, const bool allow_short)
     {
         if (m_loading || !m_library)
         {
             return;
         }
         m_search_timer.Stop();
+        m_current_query_allow_short = allow_short;
         m_toolbar->search_box()->ChangeValue(from_utf8(query));
         start_search();
     }
@@ -2155,6 +3086,24 @@ namespace ui
         {
             const std::string kw = url_decode_utf8(std::string_view{href}.substr(19));
             run_operator_search(litrealm::quote_query_value(kw));
+        }
+        else if (href.starts_with("litrealm://shelf/"))
+        {
+            const std::string shelf = url_decode_utf8(std::string_view{href}.substr(17));
+            run_operator_search("shelf:" + litrealm::quote_query_value(shelf), true);
+        }
+        else if (href.starts_with("litrealm://edition/"))
+        {
+            uint32_t target_id{};
+            if (litrealm::detail::parse_u32(std::string_view{href}.substr(19), target_id))
+            {
+                if (const auto it = m_library->data.find(target_id); it != m_library->data.end())
+                {
+                    m_inspected_edition_override =
+                        (m_selected_canonical_book && &it->second == m_selected_canonical_book) ? nullptr : &it->second;
+                    update_details(it->second);
+                }
+            }
         }
     }
 
@@ -2276,10 +3225,34 @@ namespace ui
         return litrealm::parse_export_format(format_key.ToStdString(wxConvUTF8));
     }
 
-    void MainFrame::save_selected_book(const std::optional<litrealm::export_format> format_override)
+    litrealm::export_format MainFrame::configured_open_format() const
+    {
+        wxConfigBase* config = wxConfigBase::Get();
+        wxString      format_key;
+        config->Read("open/format", &format_key, "original");
+        return litrealm::parse_export_format(format_key.ToStdString(wxConvUTF8));
+    }
+
+    litrealm::conflict_policy MainFrame::configured_conflict_policy() const
+    {
+        wxConfigBase* config = wxConfigBase::Get();
+        wxString      key;
+        config->Read("export/conflict_policy", &key, "skip");
+        return litrealm::parse_conflict_policy(key.ToStdString(wxConvUTF8));
+    }
+
+    void MainFrame::save_selected_book(const std::optional<litrealm::export_format> format_override,
+                                       const std::optional<std::filesystem::path>   output_dir_override)
     {
         if (!m_library)
         {
+            return;
+        }
+
+        // If the user is inspecting an alternate edition on a single selected row, save that exact edition.
+        if (m_list->GetSelectedCount() <= 1 && m_inspected_edition_override != nullptr)
+        {
+            save_books_batch({m_inspected_edition_override}, format_override, output_dir_override);
             return;
         }
 
@@ -2289,11 +3262,12 @@ namespace ui
             books.push_back(m_selected_book);
         }
 
-        save_books_batch(std::move(books), format_override);
+        save_books_batch(std::move(books), format_override, output_dir_override);
     }
 
     void MainFrame::save_books_batch(std::vector<const litrealm::book_item*>    books,
-                                     const std::optional<litrealm::export_format> format_override)
+                                     const std::optional<litrealm::export_format> format_override,
+                                     const std::optional<std::filesystem::path>   output_dir_override)
     {
         if (!m_library || books.empty())
         {
@@ -2319,7 +3293,7 @@ namespace ui
             }
         }
 
-        const auto output_dir = request_output_dir();
+        const auto output_dir = output_dir_override ? *output_dir_override : request_output_dir();
         if (output_dir.empty())
         {
             return;
@@ -2327,15 +3301,32 @@ namespace ui
 
         wxConfigBase* config = wxConfigBase::Get();
         wxString      filename_template;
+        bool          transliterate = false;
         config->Read("export/filename_template", &filename_template, from_utf8(litrealm::default_filename_template));
+        config->Read("export/transliterate", &transliterate, false);
 
-        const auto format = format_override.value_or(configured_export_format());
+        const auto format   = format_override.value_or(configured_export_format());
+        const auto conflict = configured_conflict_policy();
 
-        set_status_message(books.size() == 1
-                               ? _("Saving book...")
-                               : wxString::Format(_("Exporting 0/%s..."), format_count(books.size())));
+        if (books.size() == 1)
+        {
+            set_status_message(_("Saving book..."));
+        }
+        else
+        {
+            const wxString msg = wxString::Format(_("Exporting 0/%s..."), format_count(books.size()));
+            set_status_message(msg);
+            m_banner_timer.Stop();
+            m_banner->show_progress(msg);
+        }
 
-        m_export_service->export_books(library, std::move(books), output_dir, filename_template.ToStdString(wxConvUTF8), format);
+        m_export_service->export_books(library,
+                                       std::move(books),
+                                       output_dir,
+                                       filename_template.ToStdString(wxConvUTF8),
+                                       format,
+                                       transliterate,
+                                       conflict);
     }
 
     void MainFrame::open_selected_book()
@@ -2345,7 +3336,7 @@ namespace ui
             return;
         }
         set_status_message(_("Opening book..."));
-        m_export_service->open_book(m_library, *m_selected_book, user_cache_root() / "open");
+        m_export_service->open_book(m_library, *m_selected_book, app_paths_current().open_dir, configured_open_format());
     }
 
     void MainFrame::on_export_progress(wxThreadEvent& event)
@@ -2355,7 +3346,13 @@ namespace ui
         {
             return;
         }
-        set_status_message(wxString::Format(_("Exporting %s/%s..."), format_count(progress->done), format_count(progress->total)));
+        const wxString msg = wxString::Format(_("Exporting %s/%s..."), format_count(progress->done), format_count(progress->total));
+        set_status_message(msg);
+        if (progress->total > 1)
+        {
+            m_banner_timer.Stop();
+            m_banner->show_progress(msg);
+        }
     }
 
     void MainFrame::on_export_done(wxThreadEvent& event)
@@ -2370,13 +3367,27 @@ namespace ui
         {
             if (result->succeeded > 0 && !result->last_path.empty())
             {
-                if (wxLaunchDefaultApplication(to_wx_string(result->last_path)))
+                wxConfigBase* config = wxConfigBase::Get();
+                wxString      reader_path;
+                wxString      reader_args;
+                config->Read("open/reader_path", &reader_path);
+                config->Read("open/reader_args", &reader_args);
+                reader_path.Trim(true);
+                reader_path.Trim(false);
+
+                const bool launched = !reader_path.empty()
+                                          ? launch_external_reader(reader_path, reader_args, result->last_path)
+                                          : wxLaunchDefaultApplication(to_wx_string(result->last_path));
+
+                if (launched)
                 {
                     set_status_message(_("Opened:") + " " + to_wx_string(result->last_path.filename()));
                 }
                 else
                 {
-                    wxMessageBox(_("Could not launch the system application for this file."),
+                    wxMessageBox(!reader_path.empty()
+                                     ? _("Could not launch the configured external reader for this file.")
+                                     : _("Could not launch the system application for this file."),
                                  _("Open book"),
                                  wxOK | wxICON_ERROR,
                                  this);
@@ -2389,6 +3400,18 @@ namespace ui
                 wxMessageBox(from_utf8(result->first_error), _("Open book"), wxOK | wxICON_ERROR, this);
                 set_status_message(_("Open failed"));
             }
+            return;
+        }
+
+        m_banner_timer.Stop();
+        m_banner->dismiss();
+
+        if (result->cancelled)
+        {
+            const wxString msg = wxString::Format(_("Export cancelled (%s saved)"), format_count(result->succeeded));
+            set_status_message(msg);
+            m_banner->show_message(msg, result->succeeded > 0 ? result->output_dir : std::filesystem::path{});
+            m_banner_timer.StartOnce(6000);
             return;
         }
 
@@ -2549,12 +3572,144 @@ namespace ui
         if (m_library)
         {
             apply_filter();
+            refresh_sidebar_facets();
+        }
+    }
+
+    void MainFrame::on_toggle_hide_duplicates(wxCommandEvent&)
+    {
+        m_hide_duplicates = !m_hide_duplicates;
+        sync_filter_ui();
+        save_view_settings();
+        if (m_library)
+        {
+            apply_filter();
+        }
+    }
+
+    void MainFrame::on_toggle_sidebar(wxCommandEvent&)
+    {
+        apply_sidebar_visibility(!m_sidebar_visible, true);
+    }
+
+    void MainFrame::apply_sidebar_visibility(const bool visible, const bool persist)
+    {
+        m_sidebar_visible = visible;
+        if (m_outerSplitter && m_sidebar && m_splitter)
+        {
+            if (visible)
+            {
+                if (!m_outerSplitter->IsSplit())
+                {
+                    m_sidebar->Show();
+                    m_outerSplitter->SplitVertically(m_sidebar, m_splitter, m_sidebar_width);
+                }
+            }
+            else
+            {
+                if (m_outerSplitter->IsSplit())
+                {
+                    m_sidebar_width = std::clamp(m_outerSplitter->GetSashPosition(), FromDIP(180), FromDIP(500));
+                    m_outerSplitter->Unsplit(m_sidebar);
+                    m_sidebar->Hide();
+                }
+            }
+            Layout();
+        }
+
+        sync_filter_ui();
+
+        if (persist)
+        {
+            auto* cfg = wxConfigBase::Get();
+            cfg->Write("view/sidebar_visible", m_sidebar_visible);
+            cfg->Write("view/sidebar_width", static_cast<long>(m_sidebar_width));
+            cfg->Flush();
+        }
+
+        if (visible && m_library && !m_loading)
+        {
+            const auto tab = m_sidebar->current_tab();
+            if (tab == sidebar_tab::authors)
+            {
+                m_facet_index->request_authors(m_library, m_library_epoch, current_books_filter());
+            }
+            else if (tab == sidebar_tab::series)
+            {
+                m_facet_index->request_series(m_library, m_library_epoch, current_books_filter());
+            }
+        }
+    }
+
+    void MainFrame::refresh_sidebar_facets()
+    {
+        if (!m_library || !m_facet_index || !m_sidebar)
+        {
+            return;
+        }
+        const auto filter = current_books_filter();
+        m_sidebar->set_user_library(litrealm::build_user_library_facets(*m_library, m_user_view.get(), filter));
+        m_facet_index->request_low_cardinality(m_library, m_library_epoch, filter);
+        m_sidebar->mark_high_cardinality_stale();
+    }
+
+    void MainFrame::on_facets_ready(wxThreadEvent& event)
+    {
+        const auto payload = event.GetPayload<std::shared_ptr<facet_ready_payload>>();
+        if (!payload || !m_library || m_loading || payload->library_epoch != m_library_epoch
+            || payload->filter != current_books_filter())
+        {
+            return;
+        }
+
+        if (payload->kind == facet_kind::low_cardinality)
+        {
+            m_sidebar->set_low_cardinality(payload->low);
+        }
+        else if (payload->kind == facet_kind::authors)
+        {
+            m_sidebar->set_authors(payload->list);
+        }
+        else if (payload->kind == facet_kind::series)
+        {
+            m_sidebar->set_series(payload->list);
+        }
+    }
+
+    void MainFrame::on_facet_activated(wxCommandEvent& event)
+    {
+        if (m_loading || !m_library)
+        {
+            return;
+        }
+        const std::string clause = event.GetString().ToStdString(wxConvUTF8);
+        const auto        mode   = static_cast<litrealm::facet_click_mode>(event.GetInt());
+        const std::string cur    = m_toolbar->search_box()->GetValue().ToStdString(wxConvUTF8);
+        const std::string next   = litrealm::apply_facet_clause(cur, clause, mode);
+        run_operator_search(next, true);
+    }
+
+    void MainFrame::on_facet_tab_needed(wxCommandEvent& event)
+    {
+        if (m_loading || !m_library || !m_facet_index)
+        {
+            return;
+        }
+        const auto tab = static_cast<sidebar_tab>(event.GetInt());
+        if (tab == sidebar_tab::authors)
+        {
+            m_facet_index->request_authors(m_library, m_library_epoch, current_books_filter());
+        }
+        else if (tab == sidebar_tab::series)
+        {
+            m_facet_index->request_series(m_library, m_library_epoch, current_books_filter());
         }
     }
 
     void MainFrame::on_reset_columns(wxCommandEvent&)
     {
-        m_list->reset_column_shares();
+        m_list->reset_columns();
+        sync_columns_menu();
     }
 
     void MainFrame::on_search_help(wxCommandEvent&)
@@ -2571,7 +3726,12 @@ namespace ui
         config->Read("library/output_dir", &current.output_dir);
         config->Read("ui/language", &current.language);
         config->Read("export/filename_template", &current.filename_template, from_utf8(litrealm::default_filename_template));
+        config->Read("export/transliterate", &current.transliterate, false);
+        config->Read("open/reader_path", &current.reader_path);
+        config->Read("open/reader_args", &current.reader_args);
         current.export_format = configured_export_format();
+        current.conflict      = configured_conflict_policy();
+        current.open_format   = configured_open_format();
         current.theme         = m_theme_mode;
         current.double_click  = m_double_click;
 
@@ -2602,6 +3762,11 @@ namespace ui
         config->Write("ui/double_click_action", from_utf8(double_click_action_key(values.double_click)));
         config->Write("export/filename_template", values.filename_template);
         config->Write("export/format", from_utf8(litrealm::export_format_key(values.export_format)));
+        config->Write("export/transliterate", values.transliterate);
+        config->Write("export/conflict_policy", from_utf8(litrealm::conflict_policy_key(values.conflict)));
+        config->Write("open/format", from_utf8(litrealm::export_format_key(values.open_format)));
+        config->Write("open/reader_path", values.reader_path);
+        config->Write("open/reader_args", values.reader_args);
         config->Flush();
 
         m_theme_mode   = values.theme;
@@ -2636,6 +3801,22 @@ namespace ui
         save_selected_book();
     }
 
+    void MainFrame::on_save_to_folder(wxCommandEvent&)
+    {
+        if (!m_library)
+        {
+            return;
+        }
+        wxString default_dir;
+        wxConfigBase::Get()->Read("library/output_dir", &default_dir);
+        wxDirDialog dialog{this, _("Select destination folder"), default_dir, wxDD_DEFAULT_STYLE};
+        if (dialog.ShowModal() != wxID_OK)
+        {
+            return;
+        }
+        save_selected_book(std::nullopt, to_fs_path(dialog.GetPath()));
+    }
+
     void MainFrame::on_open_book(wxCommandEvent&)
     {
         open_selected_book();
@@ -2644,6 +3825,53 @@ namespace ui
     void MainFrame::on_open_output_folder(wxCommandEvent&)
     {
         open_output_folder();
+    }
+
+    void MainFrame::sync_opds_status_badge()
+    {
+        if (!m_statusBar) return;
+        if (m_opds_server && m_opds_server->is_running())
+        {
+            m_statusBar->set_opds_label(wxString::Format("OPDS :%u", m_opds_server->bound_port()));
+        }
+        else
+        {
+            m_statusBar->set_opds_label(wxEmptyString);
+        }
+    }
+
+    void MainFrame::on_opds_server(wxCommandEvent&)
+    {
+        if (!m_opds_server)
+        {
+            m_opds_server = std::make_unique<litrealm::opds::opds_server>();
+        }
+
+        OpdsDialog dlg{
+            this,
+            *m_opds_server,
+            [this](const opds_ui_settings& s) -> std::expected<uint16_t, std::string>
+            {
+                auto res = m_opds_server->start(s.config);
+                if (res)
+                {
+                    if (m_library && !m_loading)
+                    {
+                        m_opds_server->set_user_library(m_user_view);
+                        m_opds_server->set_library_async(m_library, m_genre_labels);
+                    }
+                    sync_opds_status_badge();
+                }
+                return res;
+            },
+            [this]()
+            {
+                m_opds_server->stop();
+                sync_opds_status_badge();
+            }};
+
+        dlg.ShowModal();
+        sync_opds_status_badge();
     }
 
     void MainFrame::on_clear_recent(wxCommandEvent&)
@@ -2675,7 +3903,7 @@ namespace ui
         update_action_states();
     }
 
-    void MainFrame::record_search_history(const std::string& query)
+    void MainFrame::record_search_history(const std::string& query, const bool allow_short)
     {
         if (query.empty())
         {
@@ -2687,9 +3915,10 @@ namespace ui
             m_search_history.resize(m_search_history_index);
         }
 
-        if (!m_search_history.empty() && m_search_history.back() == query)
+        if (!m_search_history.empty() && m_search_history.back().query == query)
         {
-            m_search_history_index = m_search_history.size();
+            m_search_history.back().allow_short = allow_short;
+            m_search_history_index              = m_search_history.size();
             update_action_states();
             return;
         }
@@ -2699,7 +3928,7 @@ namespace ui
             m_search_history.erase(m_search_history.begin());
         }
 
-        m_search_history.push_back(query);
+        m_search_history.push_back(session_history_entry{query, allow_short});
         m_search_history_index = m_search_history.size();
         update_action_states();
     }
@@ -2717,13 +3946,270 @@ namespace ui
             return;
         }
 
-        m_search_history_index = static_cast<size_t>(target) + 1;
-        m_navigating_history   = true;
+        const auto& entry           = m_search_history[static_cast<size_t>(target)];
+        m_search_history_index      = static_cast<size_t>(target) + 1;
+        m_navigating_history        = true;
+        m_current_query_allow_short = entry.allow_short;
         m_search_timer.Stop();
-        m_toolbar->search_box()->ChangeValue(from_utf8(m_search_history[static_cast<size_t>(target)]));
+        m_toolbar->search_box()->ChangeValue(from_utf8(entry.query));
         start_search();
         m_navigating_history = false;
         update_action_states();
+    }
+
+    void MainFrame::load_recent_and_saved_searches()
+    {
+        m_recent_searches.clear();
+        m_saved_searches.clear();
+
+        wxConfigBase* cfg = wxConfigBase::Get();
+        for (size_t i = 0; i < max_recent_searches; ++i)
+        {
+            wxString q;
+            if (cfg->Read(wxString::Format("search/recent_%zu", i), &q) && !q.empty())
+            {
+                m_recent_searches.push_back(q.ToStdString(wxConvUTF8));
+            }
+        }
+
+        long saved_count = 0;
+        cfg->Read("search/saved/count", &saved_count, 0);
+        saved_count = std::clamp<long>(saved_count, 0, 100);
+        for (long i = 0; i < saved_count; ++i)
+        {
+            wxString name;
+            wxString query;
+            if (cfg->Read(wxString::Format("search/saved/name_%ld", i), &name)
+                && cfg->Read(wxString::Format("search/saved/query_%ld", i), &query)
+                && !name.empty() && !query.empty())
+            {
+                m_saved_searches.push_back(saved_search{name.ToStdString(wxConvUTF8), query.ToStdString(wxConvUTF8)});
+            }
+        }
+    }
+
+    void MainFrame::record_recent_search(const std::string& query)
+    {
+        if (query.empty())
+        {
+            return;
+        }
+        std::erase(m_recent_searches, query);
+        m_recent_searches.insert(m_recent_searches.begin(), query);
+        if (m_recent_searches.size() > max_recent_searches)
+        {
+            m_recent_searches.resize(max_recent_searches);
+        }
+
+        wxConfigBase* cfg = wxConfigBase::Get();
+        for (size_t i = 0; i < max_recent_searches; ++i)
+        {
+            const wxString key = wxString::Format("search/recent_%zu", i);
+            if (i < m_recent_searches.size())
+            {
+                cfg->Write(key, from_utf8(m_recent_searches[i]));
+            }
+            else
+            {
+                cfg->DeleteEntry(key);
+            }
+        }
+        cfg->Flush();
+    }
+
+    void MainFrame::save_saved_searches()
+    {
+        wxConfigBase* cfg = wxConfigBase::Get();
+        cfg->DeleteGroup("search/saved");
+        cfg->Write("search/saved/count", static_cast<long>(m_saved_searches.size()));
+        for (size_t i = 0; i < m_saved_searches.size(); ++i)
+        {
+            cfg->Write(wxString::Format("search/saved/name_%zu", i), from_utf8(m_saved_searches[i].name));
+            cfg->Write(wxString::Format("search/saved/query_%zu", i), from_utf8(m_saved_searches[i].query));
+        }
+        cfg->Flush();
+    }
+
+    void MainFrame::show_manage_saved_searches_dialog()
+    {
+        wxDialog dlg{this,
+                     wxID_ANY,
+                     _("Saved searches"),
+                     wxDefaultPosition,
+                     FromDIP(wxSize(520, 360)),
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER};
+
+        auto* root = new wxBoxSizer(wxVERTICAL);
+        auto* list = new wxListBox(&dlg, wxID_ANY);
+
+        auto refresh_list = [&]
+        {
+            list->Clear();
+            for (const auto& s : m_saved_searches)
+            {
+                list->Append(wxString::Format("%s  —  %s", from_utf8(s.name), from_utf8(s.query)));
+            }
+        };
+        refresh_list();
+
+        root->Add(list, 1, wxEXPAND | wxALL, dlg.FromDIP(10));
+
+        auto* btn_row    = new wxBoxSizer(wxHORIZONTAL);
+        auto* add_btn    = new wxButton(&dlg, wxID_ANY, _("Add..."));
+        auto* rename_btn = new wxButton(&dlg, wxID_ANY, _("Edit..."));
+        auto* del_btn    = new wxButton(&dlg, wxID_ANY, _("Delete"));
+        auto* close_btn  = new wxButton(&dlg, wxID_OK, _("Close"));
+
+        btn_row->Add(add_btn, 0, wxRIGHT, dlg.FromDIP(6));
+        btn_row->Add(rename_btn, 0, wxRIGHT, dlg.FromDIP(6));
+        btn_row->Add(del_btn, 0, wxRIGHT, dlg.FromDIP(6));
+        btn_row->AddStretchSpacer(1);
+        btn_row->Add(close_btn, 0);
+        root->Add(btn_row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, dlg.FromDIP(10));
+
+        add_btn->Bind(wxEVT_BUTTON, [&](wxCommandEvent&)
+        {
+            const wxString default_q = m_toolbar->search_box()->GetValue();
+            wxTextEntryDialog q_dlg{&dlg, _("Search query:"), _("Add saved search"), default_q};
+            if (q_dlg.ShowModal() != wxID_OK) return;
+            wxString q = q_dlg.GetValue().Trim(true).Trim(false);
+            if (q.empty()) return;
+
+            wxTextEntryDialog n_dlg{&dlg, _("Name for this search:"), _("Add saved search"), q};
+            if (n_dlg.ShowModal() != wxID_OK) return;
+            wxString n = n_dlg.GetValue().Trim(true).Trim(false);
+            if (n.empty()) n = q;
+
+            m_saved_searches.push_back(saved_search{n.ToStdString(wxConvUTF8), q.ToStdString(wxConvUTF8)});
+            save_saved_searches();
+            refresh_list();
+        });
+
+        rename_btn->Bind(wxEVT_BUTTON, [&](wxCommandEvent&)
+        {
+            const int sel = list->GetSelection();
+            if (sel == wxNOT_FOUND || static_cast<size_t>(sel) >= m_saved_searches.size()) return;
+            auto& entry = m_saved_searches[static_cast<size_t>(sel)];
+
+            wxTextEntryDialog n_dlg{&dlg, _("Name:"), _("Edit saved search"), from_utf8(entry.name)};
+            if (n_dlg.ShowModal() != wxID_OK) return;
+            wxString n = n_dlg.GetValue().Trim(true).Trim(false);
+            if (n.empty()) return;
+
+            wxTextEntryDialog q_dlg{&dlg, _("Search query:"), _("Edit saved search"), from_utf8(entry.query)};
+            if (q_dlg.ShowModal() != wxID_OK) return;
+            wxString q = q_dlg.GetValue().Trim(true).Trim(false);
+            if (q.empty()) return;
+
+            entry.name  = n.ToStdString(wxConvUTF8);
+            entry.query = q.ToStdString(wxConvUTF8);
+            save_saved_searches();
+            refresh_list();
+            list->SetSelection(sel);
+        });
+
+        del_btn->Bind(wxEVT_BUTTON, [&](wxCommandEvent&)
+        {
+            const int sel = list->GetSelection();
+            if (sel == wxNOT_FOUND || static_cast<size_t>(sel) >= m_saved_searches.size()) return;
+            m_saved_searches.erase(m_saved_searches.begin() + sel);
+            save_saved_searches();
+            refresh_list();
+        });
+
+        dlg.SetSizer(root);
+        dlg.SetEscapeId(wxID_OK);
+        dlg.CentreOnParent();
+        dlg.ShowModal();
+    }
+
+    void MainFrame::on_search_history_menu(wxCommandEvent&)
+    {
+        if (m_loading || !m_library)
+        {
+            return;
+        }
+
+        wxMenu menu;
+
+        if (!m_saved_searches.empty())
+        {
+            auto* hdr = menu.Append(wxID_ANY, _("Saved searches"));
+            hdr->Enable(false);
+            const size_t limit = std::min<size_t>(m_saved_searches.size(), 50);
+            for (size_t i = 0; i < limit; ++i)
+            {
+                menu.Append(ID_SAVED_SEARCH_FIRST + static_cast<int>(i),
+                            escape_menu_label(from_utf8(m_saved_searches[i].name)));
+            }
+            menu.AppendSeparator();
+        }
+
+        auto* save_cur = menu.Append(ID_SAVE_CURRENT_SEARCH, _("Save current search..."));
+        save_cur->Enable(!m_toolbar->search_box()->IsEmpty());
+        menu.Append(ID_MANAGE_SAVED_SEARCHES, _("Manage saved searches..."));
+
+        if (!m_recent_searches.empty())
+        {
+            menu.AppendSeparator();
+            auto* hdr = menu.Append(wxID_ANY, _("Recent searches"));
+            hdr->Enable(false);
+            const size_t limit = std::min<size_t>(m_recent_searches.size(), 15);
+            for (size_t i = 0; i < limit; ++i)
+            {
+                menu.Append(ID_RECENT_SEARCH_FIRST + static_cast<int>(i),
+                            escape_menu_label(from_utf8(m_recent_searches[i])));
+            }
+            menu.AppendSeparator();
+            menu.Append(ID_CLEAR_RECENT_SEARCHES, _("Clear recent searches"));
+        }
+
+        menu.Bind(wxEVT_MENU, [this](wxCommandEvent& cmd)
+        {
+            const int id = cmd.GetId();
+            if (id == ID_SAVE_CURRENT_SEARCH)
+            {
+                const wxString q = m_toolbar->search_box()->GetValue().Trim(true).Trim(false);
+                if (q.empty()) return;
+                wxTextEntryDialog dlg{this, _("Name for this search:"), _("Save current search"), q};
+                if (dlg.ShowModal() == wxID_OK)
+                {
+                    wxString name = dlg.GetValue().Trim(true).Trim(false);
+                    if (name.empty()) name = q;
+                    m_saved_searches.push_back(saved_search{name.ToStdString(wxConvUTF8), q.ToStdString(wxConvUTF8)});
+                    save_saved_searches();
+                }
+                return;
+            }
+            if (id == ID_MANAGE_SAVED_SEARCHES)
+            {
+                show_manage_saved_searches_dialog();
+                return;
+            }
+            if (id == ID_CLEAR_RECENT_SEARCHES)
+            {
+                m_recent_searches.clear();
+                wxConfigBase* cfg = wxConfigBase::Get();
+                for (size_t i = 0; i < max_recent_searches; ++i)
+                {
+                    cfg->DeleteEntry(wxString::Format("search/recent_%zu", i));
+                }
+                cfg->Flush();
+                return;
+            }
+            if (id >= ID_SAVED_SEARCH_FIRST && id < ID_SAVED_SEARCH_FIRST + static_cast<int>(m_saved_searches.size()))
+            {
+                run_operator_search(m_saved_searches[static_cast<size_t>(id - ID_SAVED_SEARCH_FIRST)].query, true);
+                return;
+            }
+            if (id >= ID_RECENT_SEARCH_FIRST && id < ID_RECENT_SEARCH_FIRST + static_cast<int>(m_recent_searches.size()))
+            {
+                run_operator_search(m_recent_searches[static_cast<size_t>(id - ID_RECENT_SEARCH_FIRST)], true);
+            }
+        });
+
+        const wxRect r = m_toolbar->search_box()->history_anchor_screen_rect();
+        PopupMenu(&menu, ScreenToClient(wxPoint(r.GetLeft(), r.GetBottom())));
     }
 
     void MainFrame::open_folder_path(const std::filesystem::path& folder)
@@ -2760,6 +4246,43 @@ namespace ui
         const auto* focus = wxWindow::FindFocus();
         auto*       search = m_toolbar->search_box();
 
+        // Ctrl+D: toggle favorite for selected book(s), unless any text entry control has focus.
+        const bool in_text_input = (dynamic_cast<const wxTextEntryBase*>(focus) != nullptr) || is_descendant_or_self(focus, search);
+        if (ctrl && !alt && !shift && (key == 'D' || key == 'd') && !in_text_input)
+        {
+            if (!m_loading && m_library)
+            {
+                auto books = m_list->GetSelectedBooks();
+                if (books.size() <= 1 && m_inspected_edition_override)
+                {
+                    books = {m_inspected_edition_override};
+                }
+                else if (books.empty() && m_selected_book)
+                {
+                    books.push_back(m_selected_book);
+                }
+                if (!books.empty())
+                {
+                    toggle_favorite_books(books);
+                }
+            }
+            return;
+        }
+
+        // Ctrl+A: select all rows when the book list has focus.
+        if (ctrl && !alt && !shift && (key == 'A' || key == 'a') && is_descendant_or_self(focus, m_list))
+        {
+            if (m_list->IsEnabled() && m_list->GetItemCount() > 0)
+            {
+                wxWindowUpdateLocker lock{m_list};
+                m_list->SetItemState(-1, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
+                // Virtual wxListView does not emit wxEVT_LIST_ITEM_SELECTED on bulk select on GTK3/MSW.
+                update_action_states();
+                update_status_left();
+            }
+            return;
+        }
+
         // Ctrl+F: focus search box and select text.
         if (ctrl && !alt && !shift && (key == 'F' || key == 'f'))
         {
@@ -2791,6 +4314,7 @@ namespace ui
                 m_search_service->cancel();
                 search->ChangeValue(wxEmptyString);
                 m_current_query.clear();
+                m_current_query_allow_short = false;
                 apply_filter();
             }
             else if (m_list->IsEnabled())
@@ -2816,6 +4340,264 @@ namespace ui
         }
 
         event.Skip();
+    }
+
+    void MainFrame::load_user_library_store()
+    {
+        const auto file_path = app_paths_current().data_dir / "user_library.json";
+        auto       loaded    = litrealm::user_library_store::load(file_path);
+        if (loaded)
+        {
+            m_user_store = std::move(*loaded);
+            return;
+        }
+
+        std::println("User library load error: {}", loaded.error());
+        std::error_code ec;
+        if (std::filesystem::exists(file_path, ec))
+        {
+            auto backup = file_path;
+            backup += ".corrupt.bak";
+            std::filesystem::copy_file(file_path, backup, std::filesystem::copy_options::overwrite_existing, ec);
+        }
+        m_user_store = {};
+    }
+
+    void MainFrame::persist_user_library_and_refresh()
+    {
+        if (!m_library)
+        {
+            return;
+        }
+        const auto file_path = app_paths_current().data_dir / "user_library.json";
+        if (const auto saved = m_user_store.save(file_path); !saved)
+        {
+            std::println("User library save failed: {}", saved.error());
+            set_status_message(_("Failed to save user library data"));
+        }
+
+        m_user_view = m_user_store.build_view_fast(m_collection_key, *m_library, ++m_user_view_epoch);
+        if (m_opds_server && m_opds_server->is_running())
+        {
+            m_opds_server->set_user_library(m_user_view);
+        }
+        if (m_sidebar)
+        {
+            m_sidebar->set_user_library(
+                litrealm::build_user_library_facets(*m_library, m_user_view.get(), current_books_filter()));
+        }
+        if (m_selected_book)
+        {
+            update_details(*m_selected_book);
+        }
+        if (!m_current_query.empty() && query_uses_user_metadata(m_current_query))
+        {
+            m_navigating_history = true;
+            start_search();
+            m_navigating_history = false;
+        }
+    }
+
+    void MainFrame::sync_user_bar(const litrealm::book_item* book)
+    {
+        m_updating_user_bar = true;
+        const auto* u       = (book && m_user_view) ? m_user_view->find(book->unique_id) : nullptr;
+        const bool  fav     = u && u->favorite;
+        m_favBtn->set_button_label(fav ? wxString::FromUTF8("★") : wxString::FromUTF8("☆"));
+        m_statusChoice->SetSelection(u ? static_cast<int>(u->status) : 0);
+        m_userRatingChoice->SetSelection((u && u->user_rating >= 0 && u->user_rating <= 5) ? (u->user_rating + 1) : 0);
+        if (u && !u->shelves.empty())
+        {
+            m_shelvesBtn->set_button_label(wxString::Format(_("Shelves (%zu)"), u->shelves.size()));
+        }
+        else
+        {
+            m_shelvesBtn->set_button_label(_("Shelves..."));
+        }
+        m_noteBtn->set_button_label((u && !u->note.empty()) ? _("Note *") : _("Note..."));
+        m_userBar->Layout();
+        m_updating_user_bar = false;
+    }
+
+    void MainFrame::toggle_favorite_books(const std::vector<const litrealm::book_item*>& books)
+    {
+        if (!m_library || books.empty())
+        {
+            return;
+        }
+        // If all selected are already favorites, unfavorite all; otherwise mark all as favorite.
+        bool all_fav = true;
+        for (const auto* b : books)
+        {
+            const auto* u = m_user_view ? m_user_view->find(b->unique_id) : nullptr;
+            if (!u || !u->favorite)
+            {
+                all_fav = false;
+                break;
+            }
+        }
+        const bool target_fav = !all_fav;
+        for (const auto* b : books)
+        {
+            auto entry     = m_user_store.get_entry(m_collection_key, *b);
+            entry.favorite = target_fav;
+            m_user_store.set_entry(m_collection_key, std::move(entry));
+        }
+        persist_user_library_and_refresh();
+    }
+
+    void MainFrame::set_status_books(const std::vector<const litrealm::book_item*>& books,
+                                     const litrealm::reading_status                 status)
+    {
+        if (!m_library || books.empty())
+        {
+            return;
+        }
+        for (const auto* b : books)
+        {
+            auto entry   = m_user_store.get_entry(m_collection_key, *b);
+            entry.status = status;
+            m_user_store.set_entry(m_collection_key, std::move(entry));
+        }
+        persist_user_library_and_refresh();
+    }
+
+    void MainFrame::toggle_shelf_books(const std::vector<const litrealm::book_item*>& books,
+                                       const std::string&                             shelf)
+    {
+        if (!m_library || books.empty() || shelf.empty())
+        {
+            return;
+        }
+        bool all_have = true;
+        for (const auto* b : books)
+        {
+            const auto* u = m_user_view ? m_user_view->find(b->unique_id) : nullptr;
+            if (!u || std::ranges::find(u->shelves, shelf) == u->shelves.end())
+            {
+                all_have = false;
+                break;
+            }
+        }
+        for (const auto* b : books)
+        {
+            auto entry = m_user_store.get_entry(m_collection_key, *b);
+            if (all_have)
+            {
+                std::erase(entry.shelves, shelf);
+            }
+            else if (std::ranges::find(entry.shelves, shelf) == entry.shelves.end())
+            {
+                entry.shelves.push_back(shelf);
+            }
+            m_user_store.set_entry(m_collection_key, std::move(entry));
+        }
+        persist_user_library_and_refresh();
+    }
+
+    void MainFrame::prompt_add_shelf_books(const std::vector<const litrealm::book_item*>& books)
+    {
+        if (!m_library || books.empty())
+        {
+            return;
+        }
+        wxTextEntryDialog dlg{this, _("Shelf name:"), _("New shelf")};
+        if (dlg.ShowModal() != wxID_OK)
+        {
+            return;
+        }
+        const wxString raw = dlg.GetValue().Trim(true).Trim(false);
+        if (raw.empty())
+        {
+            return;
+        }
+        const std::string shelf = raw.ToStdString(wxConvUTF8);
+        for (const auto* b : books)
+        {
+            auto entry = m_user_store.get_entry(m_collection_key, *b);
+            if (std::ranges::find(entry.shelves, shelf) == entry.shelves.end())
+            {
+                entry.shelves.push_back(shelf);
+            }
+            m_user_store.set_entry(m_collection_key, std::move(entry));
+        }
+        persist_user_library_and_refresh();
+    }
+
+    void MainFrame::edit_note_selected_book()
+    {
+        if (!m_library || !m_selected_book)
+        {
+            return;
+        }
+        auto entry = m_user_store.get_entry(m_collection_key, *m_selected_book);
+
+        wxDialog dlg{this,
+                     wxID_ANY,
+                     _("Personal note"),
+                     wxDefaultPosition,
+                     FromDIP(wxSize(460, 280)),
+                     wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER};
+        auto* root = new wxBoxSizer(wxVERTICAL);
+        auto* text = new wxTextCtrl(&dlg, wxID_ANY, from_utf8(entry.note), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE);
+        root->Add(text, 1, wxEXPAND | wxALL, dlg.FromDIP(10));
+
+        auto* btns = dlg.CreateStdDialogButtonSizer(wxOK | wxCANCEL);
+        root->Add(btns, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, dlg.FromDIP(10));
+        dlg.SetSizer(root);
+        dlg.CentreOnParent();
+        text->SetFocus();
+
+        if (dlg.ShowModal() == wxID_OK)
+        {
+            entry.note = text->GetValue().Trim(true).ToStdString(wxConvUTF8);
+            m_user_store.set_entry(m_collection_key, std::move(entry));
+            persist_user_library_and_refresh();
+        }
+    }
+
+    void MainFrame::on_user_shelves_click(wxCommandEvent&)
+    {
+        if (!m_library || !m_selected_book)
+        {
+            return;
+        }
+        const auto  shelves = m_user_store.known_shelves(m_collection_key);
+        const auto* u       = m_user_view ? m_user_view->find(m_selected_book->unique_id) : nullptr;
+        wxMenu      menu;
+        for (size_t i = 0; i < shelves.size() && i < 60; ++i)
+        {
+            auto* item = menu.AppendCheckItem(ID_CTX_SHELF_FIRST + static_cast<int>(i),
+                                              escape_menu_label(from_utf8(shelves[i])));
+            if (u && std::ranges::find(u->shelves, shelves[i]) != u->shelves.end())
+            {
+                item->Check(true);
+            }
+        }
+        if (!shelves.empty())
+        {
+            menu.AppendSeparator();
+        }
+        menu.Append(ID_CTX_NEW_SHELF, _("New shelf..."));
+
+        menu.Bind(wxEVT_MENU, [this, shelves](wxCommandEvent& cmd)
+        {
+            if (!m_selected_book) return;
+            const int id = cmd.GetId();
+            if (id == ID_CTX_NEW_SHELF)
+            {
+                prompt_add_shelf_books({m_selected_book});
+                return;
+            }
+            const int idx = id - ID_CTX_SHELF_FIRST;
+            if (idx >= 0 && static_cast<size_t>(idx) < shelves.size())
+            {
+                toggle_shelf_books({m_selected_book}, shelves[static_cast<size_t>(idx)]);
+            }
+        });
+
+        const wxPoint pos = m_shelvesBtn->ClientToScreen(wxPoint(0, m_shelvesBtn->GetSize().y));
+        PopupMenu(&menu, ScreenToClient(pos));
     }
 
     void MainFrame::load_recent_libraries()

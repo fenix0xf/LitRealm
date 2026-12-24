@@ -47,8 +47,7 @@ namespace ui
         const int margin = FromDIP(14);
         auto*     root   = new wxBoxSizer(wxVERTICAL);
 
-        // Aligned 2-column form grid.
-        auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(10));
+        auto* grid = new wxFlexGridSizer(2, FromDIP(7), FromDIP(10));
         grid->AddGrowableCol(1, 1);
 
         // 1. Library (INPX) + Clear button.
@@ -100,24 +99,92 @@ namespace ui
         }
         grid->Add(m_outputPicker, 1, wxEXPAND);
 
+        const auto formats = litrealm::export_formats();
+        auto populate_format_choice = [&](wxChoice* choice, const litrealm::export_format sel_fmt)
+        {
+            int sel = 0;
+            for (size_t i = 0; i < formats.size(); ++i)
+            {
+                const auto& info = formats[i];
+                choice->Append(wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size())));
+                if (info.format == sel_fmt)
+                {
+                    sel = static_cast<int>(i);
+                }
+            }
+            choice->SetSelection(sel);
+        };
+
         // 3. Export format.
         grid->Add(new wxStaticText(this, wxID_ANY, _("Export format:")), 0, wxALIGN_CENTER_VERTICAL);
-        m_formatChoice       = new wxChoice(this, wxID_ANY);
-        int        fmt_sel   = 0;
-        const auto formats   = litrealm::export_formats();
-        for (size_t i = 0; i < formats.size(); ++i)
-        {
-            const auto& info = formats[i];
-            m_formatChoice->Append(wxGetTranslation(wxString::FromUTF8(info.label.data(), info.label.size())));
-            if (info.format == current.export_format)
-            {
-                fmt_sel = static_cast<int>(i);
-            }
-        }
-        m_formatChoice->SetSelection(fmt_sel);
+        m_formatChoice = new wxChoice(this, wxID_ANY);
+        populate_format_choice(m_formatChoice, current.export_format);
         grid->Add(m_formatChoice, 1, wxEXPAND);
 
-        // 4. Theme (System default / Classic Light / Classic Dark).
+        // 4. Existing file conflict policy.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("If file exists:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_conflictChoice = new wxChoice(this, wxID_ANY);
+        m_conflictChoice->Append(_("Skip existing file"));
+        m_conflictChoice->Append(_("Overwrite existing file"));
+        m_conflictChoice->Append(_("Auto-rename (2)"));
+        int conflict_sel = 0;
+        if (current.conflict == litrealm::conflict_policy::overwrite)
+        {
+            conflict_sel = 1;
+        }
+        else if (current.conflict == litrealm::conflict_policy::auto_rename)
+        {
+            conflict_sel = 2;
+        }
+        m_conflictChoice->SetSelection(conflict_sel);
+        grid->Add(m_conflictChoice, 1, wxEXPAND);
+
+        // 5. Open book format.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Open book format:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_openFormatChoice = new wxChoice(this, wxID_ANY);
+        populate_format_choice(m_openFormatChoice, current.open_format);
+        grid->Add(m_openFormatChoice, 1, wxEXPAND);
+
+        // 6. External reader executable + Clear button.
+        grid->Add(new wxStaticText(this, wxID_ANY, _("External reader:")), 0, wxALIGN_CENTER_VERTICAL);
+        {
+            auto* row = new wxBoxSizer(wxHORIZONTAL);
+            m_readerPicker = new wxFilePickerCtrl(
+                this,
+                wxID_ANY,
+                wxEmptyString,
+                _("Select external reader"),
+                _("All files (*.*)|*.*"),
+                wxDefaultPosition,
+                wxDefaultSize,
+                wxFLP_USE_TEXTCTRL | wxFLP_OPEN);
+            if (!current.reader_path.empty())
+            {
+                m_readerPicker->SetPath(current.reader_path);
+            }
+            auto* clear_btn = new wxButton(this, wxID_ANY, _("Clear"), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT);
+            clear_btn->SetToolTip(_("Use system default application"));
+            clear_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&)
+            {
+                m_readerPicker->SetPath(wxEmptyString);
+                if (auto* ctrl = m_readerPicker->GetTextCtrl())
+                {
+                    ctrl->ChangeValue(wxEmptyString);
+                }
+            });
+            row->Add(m_readerPicker, 1, wxEXPAND);
+            row->AddSpacer(FromDIP(6));
+            row->Add(clear_btn, 0, wxALIGN_CENTER_VERTICAL);
+            grid->Add(row, 1, wxEXPAND);
+        }
+
+        // 7. External reader arguments (optional; {file} replaced with book path).
+        grid->Add(new wxStaticText(this, wxID_ANY, _("Reader arguments:")), 0, wxALIGN_CENTER_VERTICAL);
+        m_readerArgsText = new wxTextCtrl(this, wxID_ANY, current.reader_args);
+        m_readerArgsText->SetHint(_("Optional, e.g. --open {file}"));
+        grid->Add(m_readerArgsText, 1, wxEXPAND);
+
+        // 8. Theme.
         grid->Add(new wxStaticText(this, wxID_ANY, _("Theme:")), 0, wxALIGN_CENTER_VERTICAL);
         m_themeChoice = new wxChoice(this, wxID_ANY);
         m_themeChoice->Append(_("System default"));
@@ -135,7 +202,7 @@ namespace ui
         m_themeChoice->SetSelection(theme_sel);
         grid->Add(m_themeChoice, 1, wxEXPAND);
 
-        // 5. Language.
+        // 9. Language.
         grid->Add(new wxStaticText(this, wxID_ANY, _("Language:")), 0, wxALIGN_CENTER_VERTICAL);
         m_languageChoice = new wxChoice(this, wxID_ANY);
         m_languageChoice->Append(_("System default"));
@@ -167,7 +234,7 @@ namespace ui
         m_languageChoice->SetSelection(lang_sel);
         grid->Add(m_languageChoice, 1, wxEXPAND);
 
-        // 6. Double-click action.
+        // 10. Double-click action.
         grid->Add(new wxStaticText(this, wxID_ANY, _("Double-click book:")), 0, wxALIGN_CENTER_VERTICAL);
         m_doubleClickChoice = new wxChoice(this, wxID_ANY);
         m_doubleClickChoice->Append(_("Save book"));
@@ -176,12 +243,13 @@ namespace ui
         grid->Add(m_doubleClickChoice, 1, wxEXPAND);
 
         root->Add(grid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, margin);
-        root->AddSpacer(FromDIP(12));
-        root->Add(new wxStaticLine(this), 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
         root->AddSpacer(FromDIP(10));
+        root->Add(new wxStaticLine(this), 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(8));
 
         // Filename template section.
-        root->Add(new wxStaticText(this, wxID_ANY, _("File name template:")), 0, wxLEFT | wxRIGHT, margin);
+        root->Add(new wxStaticText(this, wxID_ANY, _("File name template (supports '/' subfolders and '[...]' optional blocks):")),
+                  0, wxLEFT | wxRIGHT, margin);
         root->AddSpacer(FromDIP(4));
         {
             auto* tpl_row = new wxBoxSizer(wxHORIZONTAL);
@@ -201,7 +269,12 @@ namespace ui
             tpl_row->Add(reset_btn, 0, wxALIGN_CENTER_VERTICAL);
             root->Add(tpl_row, 0, wxEXPAND | wxLEFT | wxRIGHT, margin);
         }
-        root->AddSpacer(FromDIP(8));
+        root->AddSpacer(FromDIP(6));
+
+        m_translitCheck = new wxCheckBox(this, wxID_ANY, _("Transliterate Cyrillic and accents to Latin"));
+        m_translitCheck->SetValue(current.transliterate);
+        root->Add(m_translitCheck, 0, wxLEFT | wxRIGHT, margin);
+        root->AddSpacer(FromDIP(6));
 
         // Dynamic clickable variable chips populated directly from litrealm::filename_variables().
         root->Add(new wxStaticText(this, wxID_ANY, _("Insert variable:")), 0, wxLEFT | wxRIGHT, margin);
@@ -253,7 +326,6 @@ namespace ui
 
         SetSizer(root);
 
-        // Track last caret/selection before clicking a variable chip steals focus.
         auto save_caret = [this]
         {
             if (m_templateText)
@@ -267,6 +339,7 @@ namespace ui
         m_templateText->Bind(wxEVT_LEFT_UP, [save_caret](wxMouseEvent& e) { save_caret(); e.Skip(); });
 
         m_formatChoice->Bind(wxEVT_CHOICE, &SettingsDialog::on_template_changed, this);
+        m_translitCheck->Bind(wxEVT_CHECKBOX, &SettingsDialog::on_template_changed, this);
         m_templateText->Bind(wxEVT_TEXT, &SettingsDialog::on_template_changed, this);
         ok_btn->Bind(wxEVT_BUTTON, &SettingsDialog::on_ok, this);
         cancel_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
@@ -279,15 +352,14 @@ namespace ui
         ok_btn->SetDefault();
         SetEscapeId(wxID_CANCEL);
 
-        // Pre-constrain width before fitting so wxWrapSizer wraps into ~2 clean rows instead of 900px wide.
-        const int target_w = FromDIP(640);
-        SetClientSize(wxSize(target_w, FromDIP(460)));
+        const int target_w = FromDIP(660);
+        SetClientSize(wxSize(target_w, FromDIP(560)));
         update_preview();
         Layout();
-        const wxSize best = GetSizer()->ComputeFittingClientSize(this);
-        const int    final_w = std::max(target_w, std::min(best.x, FromDIP(740)));
-        const int    final_h = std::max(best.y, FromDIP(420));
-        SetMinSize(ClientToWindowSize(wxSize(FromDIP(520), final_h)));
+        const wxSize best    = GetSizer()->ComputeFittingClientSize(this);
+        const int    final_w = std::max(target_w, std::min(best.x, FromDIP(760)));
+        const int    final_h = std::max(best.y, FromDIP(500));
+        SetMinSize(ClientToWindowSize(wxSize(FromDIP(540), final_h)));
         SetClientSize(wxSize(final_w, final_h));
         CentreOnParent();
     }
@@ -308,7 +380,7 @@ namespace ui
         {
             return;
         }
-        const long len = m_templateText->GetLastPosition();
+        const long len  = m_templateText->GetLastPosition();
         long       from = m_has_caret ? std::clamp(m_sel_from, 0L, len) : len;
         long       to   = m_has_caret ? std::clamp(m_sel_to, from, len) : len;
 
@@ -322,15 +394,23 @@ namespace ui
         update_preview();
     }
 
-    litrealm::export_format SettingsDialog::selected_format() const
+    litrealm::export_format SettingsDialog::selected_format(const wxChoice* choice) const
     {
         const auto formats = litrealm::export_formats();
-        const int  sel     = m_formatChoice ? m_formatChoice->GetSelection() : 0;
+        const int  sel     = choice ? choice->GetSelection() : 0;
         if (sel >= 0 && static_cast<size_t>(sel) < formats.size())
         {
             return formats[static_cast<size_t>(sel)].format;
         }
         return litrealm::export_format::original;
+    }
+
+    litrealm::conflict_policy SettingsDialog::selected_conflict() const
+    {
+        const int sel = m_conflictChoice ? m_conflictChoice->GetSelection() : 0;
+        if (sel == 1) return litrealm::conflict_policy::overwrite;
+        if (sel == 2) return litrealm::conflict_policy::auto_rename;
+        return litrealm::conflict_policy::skip;
     }
 
     theme_mode SettingsDialog::selected_theme() const
@@ -356,15 +436,19 @@ namespace ui
             template_value = from_utf8(litrealm::default_filename_template);
         }
 
-        const auto format = selected_format();
-        // If the currently selected book in the main list is incompatible with `format` (e.g. a .pdf),
-        // preview against the built-in FB2 sample so the chosen format's extension is still visible.
+        const auto format = selected_format(m_formatChoice);
         const auto& preview_book =
             litrealm::classify_export(*m_sample, format) == litrealm::export_compatibility::unsupported
                 ? m_sample_storage
                 : *m_sample;
 
-        const auto filename = litrealm::make_export_filename(preview_book, template_value.ToStdString(wxConvUTF8), format);
+        const std::string      tpl_utf8 = template_value.ToStdString(wxConvUTF8);
+        litrealm::export_options opts;
+        opts.filename_template = tpl_utf8;
+        opts.format            = format;
+        opts.transliterate     = m_translitCheck && m_translitCheck->GetValue();
+
+        const auto filename = litrealm::make_export_filename(preview_book, opts);
 
         m_raw_preview = _("Preview:");
         if (filename)
@@ -411,8 +495,6 @@ namespace ui
             inpx_path.Trim(false);
         }
 
-        // An empty path explicitly clears the library. An unchanged path is kept even when the file is
-        // unreachable (e.g. on a detached drive). Only a newly changed non-empty path is checked.
         std::error_code inpx_ec;
         if (!inpx_path.empty() && inpx_path != m_values.inpx_path
             && !std::filesystem::is_regular_file(to_fs_path(inpx_path), inpx_ec))
@@ -437,14 +519,20 @@ namespace ui
             return;
         }
 
+        wxString reader_path = m_readerPicker->GetPath();
+        if (auto* ctrl = m_readerPicker->GetTextCtrl())
+        {
+            reader_path = ctrl->GetValue();
+            reader_path.Trim(true);
+            reader_path.Trim(false);
+        }
+
         wxString filename_template = m_templateText->GetValue();
         if (filename_template.empty())
         {
             filename_template = from_utf8(litrealm::default_filename_template);
         }
 
-        // Validate only the filename template so selecting a non-FB2 book in the main list
-        // never blocks saving Settings for an FB2 target format.
         if (const auto valid = litrealm::validate_filename_template(filename_template.ToStdString(wxConvUTF8)); !valid)
         {
             wxMessageBox(from_utf8(valid.error()), _("Settings"), wxOK | wxICON_ERROR, this);
@@ -453,10 +541,15 @@ namespace ui
 
         m_values.inpx_path         = inpx_path;
         m_values.output_dir        = output_dir;
-        const auto& selected_lang = m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))];
-        m_values.language         = wxString::FromUTF8(selected_lang.data(), selected_lang.size());
+        const auto& selected_lang  = m_languages[static_cast<size_t>(std::max(0, m_languageChoice->GetSelection()))];
+        m_values.language          = wxString::FromUTF8(selected_lang.data(), selected_lang.size());
         m_values.filename_template = filename_template;
-        m_values.export_format     = selected_format();
+        m_values.export_format     = selected_format(m_formatChoice);
+        m_values.transliterate     = m_translitCheck && m_translitCheck->GetValue();
+        m_values.conflict          = selected_conflict();
+        m_values.open_format       = selected_format(m_openFormatChoice);
+        m_values.reader_path       = reader_path;
+        m_values.reader_args       = m_readerArgsText ? m_readerArgsText->GetValue() : wxString{};
         m_values.theme             = selected_theme();
         m_values.double_click      = selected_double_click();
 

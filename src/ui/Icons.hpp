@@ -19,6 +19,7 @@ namespace ui
         clear,
         help,
         dropdown,
+        sidebar,
     };
 
     // Builds a HiDPI-sharp vector icon tinted to `colour` at `logical_size` DIPs.
