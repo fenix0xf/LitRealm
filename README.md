@@ -10,28 +10,55 @@ The GUI is built in C++23 with the pinned wxWidgets 3.3.4 submodule.
 
 ## Features
 
-- Asynchronous INPX loading with progress; the UI stays responsive.
-- Sorted full catalog in a virtual list (all books, no per-row widgets).
-- Search as you type:
-  - all words must match (AND), order does not matter;
+- Asynchronous INPX loading with progress, binary index caching, and
+  drag-and-drop `.inpx` support; the UI stays responsive.
+- Sorted full catalog in a virtual list with configurable columns (Author,
+  Title, Series, Year, Language, Size, Rating, Format, Genre, Date),
+  `Ctrl+A` selection, and localized FB2 genre names.
+- Collapsible navigation panel (`Ctrl+B` / `View -> Navigation panel`)
+  with Genres tree, Authors, Series, My Library, and Languages & Formats
+  facets (`Click`, `Ctrl+Click` to combine, `Shift+Click` to exclude).
+- Non-destructive duplicate and edition grouping (`View -> Hide duplicates`)
+  with an edition switcher in the book inspector.
+- Personal library annotations stored externally in `user_library.json`
+  (favorites via `Ctrl+D`, reading statuses, custom shelves, personal
+  ratings, and notes) without modifying read-only INPX archives.
+- Search as you type with persistent recent and saved searches:
+  - all clauses must match by default, with uppercase `OR` branches and
+    `-` exclusions;
   - accent-insensitive: `ё/е`, `й/и`, `Brontë/Bronte` are folded;
   - punctuation is a separator: em dashes, commas, hyphens, initials;
-  - all matches are available in the virtual list.
+  - press `Enter` to match 1–2 character words on word boundaries;
+  - structured operators: `author:`, `title:`, `series:`, `genre:`,
+    `genre_group:`, `lang:`, `ext:`, `year:`, `rate:`, `size:`, `libid:`,
+    `fav:`, `status:`, `shelf:`, `urate:`, `has:note`.
 - Filters: Active only, All books, Deleted only (available directly from
   the toolbar segmented control and the `View` menu).
 - Book inspector with embedded cover (click for full-size preview),
-  annotation, clickable author/series/genre/keyword links, and file details.
+  annotation, clickable author/series/genre/keyword links, user metadata
+  controls, edition switcher, and file details.
 - Native export formats (Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB,
   KEPUB 3, TXT, Markdown) via `File -> Save book` (`Ctrl+S`), `Save as...`,
-  the toolbar, the inspector split button, or double-click.
-- Configurable file name template, e.g.
-  `{author}-{title}-{libid}` plus the target format extension, with
-  clickable variable chips and a live preview.
+  `Save to folder...`, the toolbar, the inspector split button, or
+  double-click, with cooperative batch cancellation.
+- Configurable file name template supporting `/` subdirectories,
+  `[...]` conditional blocks, zero-padded `{serno:02}`..`{serno:06}`,
+  optional Latin transliteration, conflict policies (`Skip`, `Overwrite`,
+  `Auto-rename`), clickable variable chips, and a live preview.
+- Configurable open-in-reader format and optional external reader
+  executable with custom arguments (`{file}`).
+- Built-in LAN OPDS 1.2 server (`File -> OPDS Server...`) with QR code,
+  on-the-fly conversion, HTTP Range/ETag/HEAD/Basic Auth support, and
+  headless CLI mode (`--headless-opds`).
+- Portable mode: create `LitRealm.ini` or an empty `portable` marker next
+  to the executable to store configuration, index caches, and
+  `user_library.json` locally beside the binary.
 - Settings persist the library path, output folder, export format, theme
   (`System default`, `Classic Light`, `Classic Dark`), language,
-  double-click action, column widths, and window geometry.
-- Standard wxWidgets gettext catalogs; English source strings, `.pot` and a
-  translation build script are included.
+  double-click action, visible columns, column widths, and window geometry.
+- Standard wxWidgets gettext catalogs across 14 UI languages (English plus
+  13 shipped translations); `.pot` and a translation build script are
+  included.
 
 ## Build
 
@@ -124,24 +151,43 @@ line argument:
 ```
 
 The INPX directory must contain the matching `.zip` archives. The last opened
-library is restored on the next start. Use `Settings` to set the output
-folder and the save file name template.
+library is restored on the next start. You can also drag and drop a `.inpx`
+file onto the main window. Use `Settings` to set the output folder, save
+file name template, conflict policy, and external reader.
+
+### Headless OPDS server
+
+LitRealm can serve an INPX library over OPDS 1.2 without starting a GUI or
+requiring a display server:
+
+```sh
+./cmake-build-linux-release/LitRealm --headless-opds /path/to/library.inpx \
+  --opds-host 0.0.0.0 --opds-port 8085 [--opds-user user --opds-pass pass]
+```
+
+Connect e-readers to `http://<host>:<port>/opds` (or launch the OPDS server
+from `File -> OPDS Server...` in the GUI, which also displays a QR code).
+OPDS 1.2 Basic Auth runs over plain HTTP for trusted LAN networks, and
+GUI credentials are stored in the local configuration file.
 
 ### Search behavior
 
-A query is split into Unicode letter/digit tokens. Plain-text tokens shorter than
-three code points (initials, `—`, `С.`) are ignored; at least one usable token or
-field filter is required. All clauses must match the normalized metadata text.
-Short codes are searchable via structured operators such as `genre:sf` or `lang:ru`
-(see `Help -> Search syntax and shortcuts`).
+A query is split into Unicode letter/digit tokens. While typing, plain-text
+tokens shorter than three code points (initials, `—`, `С.`) are ignored;
+press `Enter` to match 1–2 character words on word boundaries. Clauses are
+combined with AND by default, with uppercase `OR` between branches and `-`
+to exclude. Structured operators (`genre:`, `genre_group:`, `lang:`,
+`size:`, `libid:`, `fav:`, `status:`, `shelf:`, `urate:`, `has:note`, etc.)
+work immediately (see `Help -> Search syntax and shortcuts`).
 
 ### Save behavior
 
 The default template is `{author}-{title}-{libid}`; the target format
 extension (`.fb2`, `.fb2.zip`, `.epub`, `.kepub.epub`, `.txt`, `.md`) is
-appended automatically. Available variables are shown as clickable chips
-in the settings dialog with a live preview. Existing target files are
-skipped instead of overwritten.
+appended automatically. Templates support `/` subdirectories, `[...]`
+optional blocks (omitted when their variables are empty), `{serno:02}`..`{serno:06}`,
+and optional Latin transliteration. Existing target files follow the
+configured conflict policy (`Skip`, `Overwrite`, or `Auto-rename`).
 
 ## Tests
 
@@ -188,9 +234,9 @@ takes effect after a restart.
 ## Known limitations
 
 - Memory use is about 1.05 GiB for a 710k-book collection.
-- No built-in FB2 reader, reviews, author/series/genre trees,
-  groups, network catalogs, or metadata editing.
-- Covers are extracted on selection without a persistent cache.
+- No built-in FB2 reader, reviews, or INPX metadata editing.
+- Covers are extracted on selection without a persistent disk cache (OPDS
+  keeps an in-memory cover/book LRU cache while running).
 - Search is substring-based, not morphological stemming.
 - Exact diacritic search is not available; the search index is folded.
 - INPX variants with unpacked directories in `FOLDER` (only relative `.zip`

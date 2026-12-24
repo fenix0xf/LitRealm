@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:19+0100\n"
-"PO-Revision-Date: 2026-12-19 21:50+0100\n"
+"POT-Creation-Date: 2026-12-24 22:35+0100\n"
+"PO-Revision-Date: 2026-12-24 22:45+0100\n"
 "Last-Translator: LitRealm Contributors\n"
 "Language-Team: Belarusian\n"
 "Language: be\n"
@@ -37,29 +37,47 @@ msgstr "у архіве няма файла FB2"
 msgid "FB2 is empty"
 msgstr "файл FB2 пусты"
 
-#: src/ui/BookListCtrl.cpp:50
+#: src/ui/BookListCtrl.cpp:112 src/ui/MainFrame.cpp:1051
 msgid "Author"
 msgstr "Аўтар"
 
-#: src/ui/BookListCtrl.cpp:51
+#: src/ui/BookListCtrl.cpp:113 src/ui/MainFrame.cpp:1051
 msgid "Title"
 msgstr "Назва"
 
-#: src/ui/BookListCtrl.cpp:52
+#: src/ui/BookListCtrl.cpp:114 src/ui/FacetSidebar.cpp:246
+#: src/ui/MainFrame.cpp:1051
 msgid "Series"
 msgstr "Серыя"
 
-#: src/ui/BookListCtrl.cpp:53
+#: src/ui/BookListCtrl.cpp:115 src/ui/MainFrame.cpp:1051
 msgid "Year"
 msgstr "Год"
 
-#: src/ui/BookListCtrl.cpp:54
+#: src/ui/BookListCtrl.cpp:116 src/ui/MainFrame.cpp:1051
 msgid "Lang"
 msgstr "Мова"
 
-#: src/ui/BookListCtrl.cpp:55
+#: src/ui/BookListCtrl.cpp:117 src/ui/MainFrame.cpp:1052
 msgid "Size"
 msgstr "Памер"
+
+#: src/ui/BookListCtrl.cpp:118 src/ui/MainFrame.cpp:1052
+msgid "Rating"
+msgstr "Ацэнка"
+
+#: src/ui/BookListCtrl.cpp:119 src/ui/MainFrame.cpp:1052
+msgid "Format"
+msgstr "Фармат"
+
+#: src/ui/BookListCtrl.cpp:120 src/ui/MainFrame.cpp:1052
+msgid "Genre"
+msgstr "Жанр"
+
+#: src/ui/BookListCtrl.cpp:121 src/ui/MainFrame.cpp:1052
+#: src/ui/MainFrame.cpp:2290
+msgid "Date"
+msgstr "Дата"
 
 #: src/ui/CoverCanvas.cpp:70
 msgid "Cover preview"
@@ -69,7 +87,87 @@ msgstr "Прагляд вокладкі"
 msgid "Click to view full cover"
 msgstr "Націсніце, каб адкрыць вокладку цалкам"
 
-#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+#: src/ui/FacetSidebar.cpp:51
+msgid "Filter..."
+msgstr "Фільтр..."
+
+#: src/ui/FacetSidebar.cpp:54
+msgid "Count"
+msgstr "Колькасць"
+
+#: src/ui/FacetSidebar.cpp:55
+msgid "A-Z"
+msgstr "А-Я"
+
+#: src/ui/FacetSidebar.cpp:244 src/ui/MainFrame.cpp:2287
+msgid "Genres"
+msgstr "Жанры"
+
+#: src/ui/FacetSidebar.cpp:245 src/ui/MainFrame.cpp:2275
+msgid "Authors"
+msgstr "Аўтары"
+
+#: src/ui/FacetSidebar.cpp:247
+msgid "My Library"
+msgstr "Мая бібліятэка"
+
+#: src/ui/FacetSidebar.cpp:248
+msgid "Languages & Formats"
+msgstr "Мовы і фарматы"
+
+#: src/ui/FacetSidebar.cpp:407 src/ui/FacetSidebar.cpp:408
+#: src/ui/FacetSidebar.cpp:474 src/ui/FacetSidebar.cpp:475
+msgid "Loading..."
+msgstr "Загрузка..."
+
+#: src/ui/FacetSidebar.cpp:430
+msgid "Favorites"
+msgstr "Абранае"
+
+#: src/ui/FacetSidebar.cpp:431 src/ui/MainFrame.cpp:1133
+#: src/ui/MainFrame.cpp:2189 src/ui/MainFrame.cpp:2817
+msgid "Want to read"
+msgstr "Хачу прачытаць"
+
+#: src/ui/FacetSidebar.cpp:432 src/ui/MainFrame.cpp:1134
+#: src/ui/MainFrame.cpp:2190 src/ui/MainFrame.cpp:2818
+msgid "Reading"
+msgstr "Чытаю"
+
+#: src/ui/FacetSidebar.cpp:433 src/ui/MainFrame.cpp:1135
+#: src/ui/MainFrame.cpp:2191 src/ui/MainFrame.cpp:2819
+msgid "Read"
+msgstr "Прачытана"
+
+#: src/ui/FacetSidebar.cpp:434
+msgid "With notes"
+msgstr "З нататкамі"
+
+#: src/ui/FacetSidebar.cpp:440
+msgid "Shelf"
+msgstr "Паліца"
+
+#: src/ui/FacetSidebar.cpp:509
+msgid "Filter by this item"
+msgstr "Фільтраваць па гэтым пункце"
+
+#: src/ui/FacetSidebar.cpp:510
+msgid "Add to current search (Ctrl+Click)"
+msgstr "Дадаць да бягучага пошуку (Ctrl+пстрычка)"
+
+#: src/ui/FacetSidebar.cpp:511
+msgid "Exclude from search (Shift+Click)"
+msgstr "Выключыць з пошуку (Shift+пстрычка)"
+
+#: src/ui/FacetSidebar.cpp:576
+msgid "Languages"
+msgstr "Мовы"
+
+#: src/ui/FacetSidebar.cpp:589
+msgid "Formats"
+msgstr "Фарматы"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2427
 msgid "Unknown author"
 msgstr "Невядомы аўтар"
 
@@ -95,121 +193,1289 @@ msgstr "%.1f МБ"
 msgid "Original"
 msgstr "Арыгінал"
 
-#: src/ui/MainFrame.cpp:184 src/ui/TactileControls.cpp:1424
+#: src/ui/Genres.cpp:15
+msgid "Science Fiction & Fantasy"
+msgstr "Фантастыка і фэнтэзі"
+
+#: src/ui/Genres.cpp:16
+msgid "Detective & Thriller"
+msgstr "Дэтэктывы і трылеры"
+
+#: src/ui/Genres.cpp:17 src/ui/Genres.cpp:185
+msgid "Prose"
+msgstr "Проза"
+
+#: src/ui/Genres.cpp:18 src/ui/Genres.cpp:144
+msgid "Romance"
+msgstr "Любоўныя раманы"
+
+#: src/ui/Genres.cpp:19 src/ui/Genres.cpp:44
+msgid "Adventure"
+msgstr "Прыгоды"
+
+#: src/ui/Genres.cpp:20
+msgid "Children's"
+msgstr "Дзіцячае"
+
+#: src/ui/Genres.cpp:21
+msgid "Poetry & Drama"
+msgstr "Паэзія і драматургія"
+
+#: src/ui/Genres.cpp:22
+msgid "Antique & Classics"
+msgstr "Старадаўняе і класіка"
+
+#: src/ui/Genres.cpp:23
+msgid "Science & Education"
+msgstr "Навука і адукацыя"
+
+#: src/ui/Genres.cpp:24
+msgid "Computers & Internet"
+msgstr "Камп'ютары і інтэрнэт"
+
+#: src/ui/Genres.cpp:25 src/ui/Genres.cpp:208
+msgid "Reference"
+msgstr "Даведачная літаратура"
+
+#: src/ui/Genres.cpp:26
+msgid "Religion & Esoterics"
+msgstr "Рэлігія і эзатэрыка"
+
+#: src/ui/Genres.cpp:27 src/ui/Genres.cpp:132
+msgid "Humor"
+msgstr "Гумар"
+
+#: src/ui/Genres.cpp:28
+msgid "Home & Hobby"
+msgstr "Дом і хобі"
+
+#: src/ui/Genres.cpp:29
+msgid "Nonfiction & Documentary"
+msgstr "Дакументалістыка і нон-фікшн"
+
+#: src/ui/Genres.cpp:30 src/ui/Genres.cpp:169
+msgid "Other"
+msgstr "Іншае"
+
+#: src/ui/Genres.cpp:36
+msgid "Nature & Animals"
+msgstr "Прырода і жывёлы"
+
+#: src/ui/Genres.cpp:37
+msgid "Travel & Geography"
+msgstr "Падарожжы і геаграфія"
+
+#: src/ui/Genres.cpp:38
+msgid "Historical Adventure"
+msgstr "Гістарычныя прыгоды"
+
+#: src/ui/Genres.cpp:39
+msgid "Native American Adventure"
+msgstr "Прыгоды пра індзейцаў"
+
+#: src/ui/Genres.cpp:40
+msgid "Maritime Adventure"
+msgstr "Марскія прыгоды"
+
+#: src/ui/Genres.cpp:41
+msgid "Modern Adventure"
+msgstr "Сучасныя прыгоды"
+
+#: src/ui/Genres.cpp:42
+msgid "Adventure Stories"
+msgstr "Прыгодніцкія апавяданні"
+
+#: src/ui/Genres.cpp:43
+msgid "Western"
+msgstr "Вестэрн"
+
+#: src/ui/Genres.cpp:45
+msgid "Antique Literature"
+msgstr "Старадаўняя літаратура"
+
+#: src/ui/Genres.cpp:46
+msgid "Ancient Literature"
+msgstr "Антычная літаратура"
+
+#: src/ui/Genres.cpp:47
+msgid "Ancient Eastern Literature"
+msgstr "Старажытнаўсходняя літаратура"
+
+#: src/ui/Genres.cpp:48
+msgid "Ancient European Literature"
+msgstr "Старажытная еўрапейская літаратура"
+
+#: src/ui/Genres.cpp:49
+msgid "Myths, Legends & Epics"
+msgstr "Міфы, легенды, эпас"
+
+#: src/ui/Genres.cpp:50
+msgid "Old Russian Literature"
+msgstr "Старажытнаруская літаратура"
+
+#: src/ui/Genres.cpp:51
+msgid "Aphorisms & Quotes"
+msgstr "Афарызмы і цытаты"
+
+#: src/ui/Genres.cpp:52
+msgid "Architecture"
+msgstr "Архітэктура"
+
+#: src/ui/Genres.cpp:53
+msgid "Art Criticism"
+msgstr "Мастацтвазнаўства"
+
+#: src/ui/Genres.cpp:54
+msgid "World Culture & Art"
+msgstr "Сусветная культура і мастацтва"
+
+#: src/ui/Genres.cpp:55
+msgid "Astrology"
+msgstr "Астралогія"
+
+#: src/ui/Genres.cpp:56
+msgid "Business & Finance"
+msgstr "Бізнес і фінансы"
+
+#: src/ui/Genres.cpp:57
+msgid "Traffic Regulations"
+msgstr "Правілы дарожнага руху"
+
+#: src/ui/Genres.cpp:58
+msgid "Banking"
+msgstr "Банкаўская справа"
+
+#: src/ui/Genres.cpp:59
+msgid "Children's Adventure"
+msgstr "Дзіцячыя прыгоды"
+
+#: src/ui/Genres.cpp:60
+msgid "Children's Classics"
+msgstr "Дзіцячая класіка"
+
+#: src/ui/Genres.cpp:61
+msgid "Children's Detective"
+msgstr "Дзіцячыя дэтэктывы"
+
+#: src/ui/Genres.cpp:62
+msgid "Children's Educational"
+msgstr "Дзіцячая адукацыйная літаратура"
+
+#: src/ui/Genres.cpp:63
+msgid "Children's Folklore"
+msgstr "Дзіцячы фальклор"
+
+#: src/ui/Genres.cpp:64
+msgid "Children's Prose"
+msgstr "Дзіцячая проза"
+
+#: src/ui/Genres.cpp:65
+msgid "Children's Sci-Fi & Fantasy"
+msgstr "Дзіцячая фантастыка і фэнтэзі"
+
+#: src/ui/Genres.cpp:66
+msgid "Fairy Tales"
+msgstr "Казкі"
+
+#: src/ui/Genres.cpp:67
+msgid "Russian Fairy Tales"
+msgstr "Рускія казкі"
+
+#: src/ui/Genres.cpp:68
+msgid "Children's Poetry"
+msgstr "Дзіцячая паэзія"
+
+#: src/ui/Genres.cpp:69
+msgid "Children's Literature"
+msgstr "Дзіцячая літаратура"
+
+#: src/ui/Genres.cpp:70
+msgid "Cinema"
+msgstr "Кіно"
+
+#: src/ui/Genres.cpp:71
+msgid "Comedy"
+msgstr "Камедыя"
+
+#: src/ui/Genres.cpp:72
+msgid "Comics & Manga"
+msgstr "Коміксы і манга"
+
+#: src/ui/Genres.cpp:73
+msgid "Databases"
+msgstr "Базы даных"
+
+#: src/ui/Genres.cpp:74
+msgid "Digital Signal Processing"
+msgstr "Лічбавая апрацоўка сігналаў"
+
+#: src/ui/Genres.cpp:75
+msgid "Computer Hardware"
+msgstr "Апаратнае забеспячэнне"
+
+#: src/ui/Genres.cpp:76
+msgid "OS & Networking"
+msgstr "АС і сеткі"
+
+#: src/ui/Genres.cpp:77
+msgid "Programming"
+msgstr "Праграмаванне"
+
+#: src/ui/Genres.cpp:78
+msgid "Software"
+msgstr "Праграмнае забеспячэнне"
+
+#: src/ui/Genres.cpp:79
+msgid "Internet & Web"
+msgstr "Інтэрнэт і вэб"
+
+#: src/ui/Genres.cpp:80
+msgid "Computers"
+msgstr "Камп'ютары"
+
+#: src/ui/Genres.cpp:81
+msgid "Art & Design"
+msgstr "Мастацтва і дызайн"
+
+#: src/ui/Genres.cpp:82
+msgid "Action"
+msgstr "Баявік"
+
+#: src/ui/Genres.cpp:83
+msgid "Classic Detective"
+msgstr "Класічны дэтэктыў"
+
+#: src/ui/Genres.cpp:84
+msgid "Cozy Mystery"
+msgstr "Утульны дэтэктыў"
+
+#: src/ui/Genres.cpp:85
+msgid "Crime Detective"
+msgstr "Крымінальны дэтэктыў"
+
+#: src/ui/Genres.cpp:86
+msgid "Espionage"
+msgstr "Шпіёнскі дэтэктыў"
+
+#: src/ui/Genres.cpp:87
+msgid "Hard-Boiled Detective"
+msgstr "Круты дэтэктыў"
+
+#: src/ui/Genres.cpp:88
+msgid "Historical Detective"
+msgstr "Гістарычны дэтэктыў"
+
+#: src/ui/Genres.cpp:89
+msgid "Ironic Detective"
+msgstr "Іранічны дэтэктыў"
+
+#: src/ui/Genres.cpp:90
+msgid "Maniacs & Serial Killers"
+msgstr "Маньякі і серыйныя забойцы"
+
+#: src/ui/Genres.cpp:91
+msgid "Police Procedural"
+msgstr "Паліцэйскі дэтэктыў"
+
+#: src/ui/Genres.cpp:92
+msgid "Political Detective"
+msgstr "Палітычны дэтэктыў"
+
+#: src/ui/Genres.cpp:93
+msgid "Soviet Detective"
+msgstr "Савецкі дэтэктыў"
+
+#: src/ui/Genres.cpp:94
+msgid "Detective"
+msgstr "Дэтэктыў"
+
+#: src/ui/Genres.cpp:95
+msgid "Dissident Literature"
+msgstr "Дысідэнцкая літаратура"
+
+#: src/ui/Genres.cpp:96
+msgid "Drama"
+msgstr "Драма"
+
+#: src/ui/Genres.cpp:97
+msgid "Antique Drama"
+msgstr "Антычная драма"
+
+#: src/ui/Genres.cpp:98
+msgid "Dramaturgy"
+msgstr "Драматургія"
+
+#: src/ui/Genres.cpp:99
+msgid "Economics"
+msgstr "Эканоміка"
+
+#: src/ui/Genres.cpp:100
+msgid "Economics Reference"
+msgstr "Эканамічныя даведнікі"
+
+#: src/ui/Genres.cpp:101
+msgid "Epic Poetry"
+msgstr "Эпічная паэзія"
+
+#: src/ui/Genres.cpp:102
+msgid "Epistolary Fiction"
+msgstr "Эпісталярная проза"
+
+#: src/ui/Genres.cpp:103
+msgid "History of Technology"
+msgstr "Гісторыя тэхнікі"
+
+#: src/ui/Genres.cpp:104
+msgid "Essays"
+msgstr "Эсэ"
+
+#: src/ui/Genres.cpp:105
+msgid "Extreme Sports"
+msgstr "Экстрэмальны спорт"
+
+#: src/ui/Genres.cpp:106
+msgid "Mythological Fantasy"
+msgstr "Міфалагічнае фэнтэзі"
+
+#: src/ui/Genres.cpp:107
+msgid "Fanfiction"
+msgstr "Фанфікі"
+
+#: src/ui/Genres.cpp:108
+msgid "Alternate History Fantasy"
+msgstr "Альтэрнатыўна-гістарычнае фэнтэзі"
+
+#: src/ui/Genres.cpp:109
+msgid "Folk Songs"
+msgstr "Народныя песні"
+
+#: src/ui/Genres.cpp:110
+msgid "Folk Tales"
+msgstr "Народныя казкі"
+
+#: src/ui/Genres.cpp:111
+msgid "Folklore"
+msgstr "Фальклор"
+
+#: src/ui/Genres.cpp:112
+msgid "Foreign Classics"
+msgstr "Замежная класіка"
+
+#: src/ui/Genres.cpp:113
+msgid "Foreign Children's Literature"
+msgstr "Замежная дзіцячая літаратура"
+
+#: src/ui/Genres.cpp:114
+msgid "Foreign Contemporary Prose"
+msgstr "Сучасная замежная проза"
+
+#: src/ui/Genres.cpp:115
+msgid "Foreign Prose"
+msgstr "Замежная проза"
+
+#: src/ui/Genres.cpp:116
+msgid "Foreign Sci-Fi"
+msgstr "Замежная фантастыка"
+
+#: src/ui/Genres.cpp:117
+msgid "Travel Guides"
+msgstr "Турыстычныя даведнікі"
+
+#: src/ui/Genres.cpp:118
+msgid "Gothic Novel"
+msgstr "Гатычны раман"
+
+#: src/ui/Genres.cpp:119
+msgid "Novella"
+msgstr "Аповесць"
+
+#: src/ui/Genres.cpp:120
+msgid "Home & Family"
+msgstr "Дом і сям'я"
+
+#: src/ui/Genres.cpp:121
+msgid "Collecting"
+msgstr "Калекцыянаванне"
+
+#: src/ui/Genres.cpp:122
+msgid "Cooking"
+msgstr "Кулінарыя"
+
+#: src/ui/Genres.cpp:123
+msgid "Crafts & Hobbies"
+msgstr "Хобі і рамёствы"
+
+#: src/ui/Genres.cpp:124
+msgid "DIY & Repair"
+msgstr "Зрабі сам"
+
+#: src/ui/Genres.cpp:125
+msgid "Entertainment & Games"
+msgstr "Забавы і гульні"
+
+#: src/ui/Genres.cpp:126
+msgid "Gardening"
+msgstr "Сад і агарод"
+
+#: src/ui/Genres.cpp:127
+msgid "Health"
+msgstr "Здароўе"
+
+#: src/ui/Genres.cpp:128
+msgid "Pets"
+msgstr "Хатнія жывёлы"
+
+#: src/ui/Genres.cpp:129
+msgid "Erotica & Sex"
+msgstr "Эротыка і секс"
+
+#: src/ui/Genres.cpp:130
+msgid "Sports"
+msgstr "Спорт"
+
+#: src/ui/Genres.cpp:131
+msgid "Chrono-Opera"
+msgstr "Хранаопера"
+
+#: src/ui/Genres.cpp:133
+msgid "Jokes & Anecdotes"
+msgstr "Анекдоты"
+
+#: src/ui/Genres.cpp:134
+msgid "Humorous Fantasy"
+msgstr "Гумарыстычнае фэнтэзі"
+
+#: src/ui/Genres.cpp:135
+msgid "Humorous Prose"
+msgstr "Гумарыстычная проза"
+
+#: src/ui/Genres.cpp:136
+msgid "Satire"
+msgstr "Сатыра"
+
+#: src/ui/Genres.cpp:137
+msgid "Humorous Poetry"
+msgstr "Гумарыстычная паэзія"
+
+#: src/ui/Genres.cpp:138
+msgid "Fiction in Verse"
+msgstr "Творы ў вершах"
+
+#: src/ui/Genres.cpp:139
+msgid "Career & Job Hunting"
+msgstr "Кар'ера і пошук працы"
+
+#: src/ui/Genres.cpp:140
+msgid "Limericks & Short Verse"
+msgstr "Лімерыкі і кароткія вершы"
+
+#: src/ui/Genres.cpp:141
+msgid "18th Century Literature"
+msgstr "Літаратура XVIII стагоддзя"
+
+#: src/ui/Genres.cpp:142
+msgid "19th Century Literature"
+msgstr "Літаратура XIX стагоддзя"
+
+#: src/ui/Genres.cpp:143
+msgid "20th Century Literature"
+msgstr "Літаратура XX стагоддзя"
+
+#: src/ui/Genres.cpp:145
+msgid "Contemporary Romance"
+msgstr "Сучасныя любоўныя раманы"
+
+#: src/ui/Genres.cpp:146
+msgid "Romantic Suspense"
+msgstr "Вострасюжэтныя любоўныя раманы"
+
+#: src/ui/Genres.cpp:147
+msgid "Erotica"
+msgstr "Эротыка"
+
+#: src/ui/Genres.cpp:148
+msgid "Explicit Erotica"
+msgstr "Адкрытая эротыка"
+
+#: src/ui/Genres.cpp:149
+msgid "Historical Romance"
+msgstr "Гістарычныя любоўныя раманы"
+
+#: src/ui/Genres.cpp:150
+msgid "Sci-Fi & Fantasy Romance"
+msgstr "Любоўная фантастыка і фэнтэзі"
+
+#: src/ui/Genres.cpp:151
+msgid "Short Romance"
+msgstr "Кароткія любоўныя раманы"
+
+#: src/ui/Genres.cpp:152
+msgid "Lyric Poetry"
+msgstr "Лірыка"
+
+#: src/ui/Genres.cpp:153
+msgid "Management"
+msgstr "Менеджмент"
+
+#: src/ui/Genres.cpp:154
+msgid "Marketing & PR"
+msgstr "Маркетынг і PR"
+
+#: src/ui/Genres.cpp:155
+msgid "Military Affairs"
+msgstr "Ваенная справа"
+
+#: src/ui/Genres.cpp:156
+msgid "Military History"
+msgstr "Ваенная гісторыя"
+
+#: src/ui/Genres.cpp:157
+msgid "Special Forces & Intelligence"
+msgstr "Спецслужбы і разведка"
+
+#: src/ui/Genres.cpp:158
+msgid "Weapons & Armament"
+msgstr "Зброя і ўзбраенне"
+
+#: src/ui/Genres.cpp:159
+msgid "Modern Fairy Tales"
+msgstr "Сучасныя казкі"
+
+#: src/ui/Genres.cpp:160
+msgid "Music"
+msgstr "Музыка"
+
+#: src/ui/Genres.cpp:161
+msgid "Web Fiction"
+msgstr "Сеткавая літаратура"
+
+#: src/ui/Genres.cpp:162
+msgid "Biographies & Memoirs"
+msgstr "Біяграфіі і мемуары"
+
+#: src/ui/Genres.cpp:163
+msgid "Literary Criticism"
+msgstr "Літаратурная крытыка"
+
+#: src/ui/Genres.cpp:164
+msgid "Military Documentary"
+msgstr "Ваенная дакументалістыка"
+
+#: src/ui/Genres.cpp:165
+msgid "Journalism & Publicism"
+msgstr "Журналістыка і публіцыстыка"
+
+#: src/ui/Genres.cpp:166
+msgid "Nonfiction"
+msgstr "Дакументальная літаратура"
+
+#: src/ui/Genres.cpp:167
+msgid "Diaries & Notes"
+msgstr "Дзённікі і нататкі"
+
+#: src/ui/Genres.cpp:168
+msgid "Organizational Behavior"
+msgstr "Арганізацыйныя паводзіны"
+
+#: src/ui/Genres.cpp:170
+msgid "Painting & Graphics"
+msgstr "Жывапіс і графіка"
+
+#: src/ui/Genres.cpp:171
+msgid "Palindromes"
+msgstr "Паліндромы"
+
+#: src/ui/Genres.cpp:172
+msgid "Periodicals & Magazines"
+msgstr "Перыёдыка і часопісы"
+
+#: src/ui/Genres.cpp:173
+msgid "Personal Finance"
+msgstr "Асабістыя фінансы"
+
+#: src/ui/Genres.cpp:174
+msgid "Narrative Poem"
+msgstr "Паэма"
+
+#: src/ui/Genres.cpp:175
+msgid "Poetry"
+msgstr "Паэзія"
+
+#: src/ui/Genres.cpp:176
+msgid "Classical Poetry"
+msgstr "Класічная паэзія"
+
+#: src/ui/Genres.cpp:177
+msgid "Eastern Poetry"
+msgstr "Усходняя паэзія"
+
+#: src/ui/Genres.cpp:178
+msgid "Foreign Classical Poetry"
+msgstr "Замежная класічная паэзія"
+
+#: src/ui/Genres.cpp:179
+msgid "Foreign Modern Poetry"
+msgstr "Сучасная замежная паэзія"
+
+#: src/ui/Genres.cpp:180
+msgid "Modern Poetry"
+msgstr "Сучасная паэзія"
+
+#: src/ui/Genres.cpp:181
+msgid "Russian Classical Poetry"
+msgstr "Руская класічная паэзія"
+
+#: src/ui/Genres.cpp:182
+msgid "Russian Modern Poetry"
+msgstr "Сучасная руская паэзія"
+
+#: src/ui/Genres.cpp:183
+msgid "Portal Fantasy & Time Travel"
+msgstr "Пападанцы"
+
+#: src/ui/Genres.cpp:184
+msgid "Popular Business"
+msgstr "Папулярны бізнес"
+
+#: src/ui/Genres.cpp:186
+msgid "Absurdist Fiction"
+msgstr "Проза абсурду"
+
+#: src/ui/Genres.cpp:187
+msgid "Classical Prose"
+msgstr "Класічная проза"
+
+#: src/ui/Genres.cpp:188
+msgid "Contemporary Prose"
+msgstr "Сучасная проза"
+
+#: src/ui/Genres.cpp:189
+msgid "Counterculture"
+msgstr "Контркультура"
+
+#: src/ui/Genres.cpp:190
+msgid "Gamebooks"
+msgstr "Кнігі-гульні"
+
+#: src/ui/Genres.cpp:191
+msgid "Historical Fiction"
+msgstr "Гістарычная проза"
+
+#: src/ui/Genres.cpp:192
+msgid "Magical Realism"
+msgstr "Магічны рэалізм"
+
+#: src/ui/Genres.cpp:193
+msgid "War Fiction"
+msgstr "Ваенная проза"
+
+#: src/ui/Genres.cpp:194
+msgid "Experimental Prose"
+msgstr "Эксперыментальная проза"
+
+#: src/ui/Genres.cpp:195
+msgid "Russian Classical Prose"
+msgstr "Руская класічная проза"
+
+#: src/ui/Genres.cpp:196
+msgid "Soviet Classical Prose"
+msgstr "Савецкая класічная проза"
+
+#: src/ui/Genres.cpp:197
+msgid "Altruism & Ethics"
+msgstr "Альтруізм і этыка"
+
+#: src/ui/Genres.cpp:198
+msgid "Child Psychology"
+msgstr "Дзіцячая псіхалогія"
+
+#: src/ui/Genres.cpp:199
+msgid "General Psychology"
+msgstr "Агульная псіхалогія"
+
+#: src/ui/Genres.cpp:200
+msgid "Self-Improvement"
+msgstr "Асобасны рост"
+
+#: src/ui/Genres.cpp:201
+msgid "Family Psychology"
+msgstr "Сямейная псіхалогія"
+
+#: src/ui/Genres.cpp:202
+msgid "Social Psychology"
+msgstr "Сацыяльная псіхалогія"
+
+#: src/ui/Genres.cpp:203
+msgid "Psychotherapy"
+msgstr "Псіхатэрапія"
+
+#: src/ui/Genres.cpp:204
+msgid "Dictionaries"
+msgstr "Слоўнікі"
+
+#: src/ui/Genres.cpp:205
+msgid "Encyclopedias"
+msgstr "Энцыклапедыі"
+
+#: src/ui/Genres.cpp:206
+msgid "Guides & Manuals"
+msgstr "Дапаможнікі і інструкцыі"
+
+#: src/ui/Genres.cpp:207
+msgid "Reference Books"
+msgstr "Даведнікі"
+
+#: src/ui/Genres.cpp:209
+msgid "Religion"
+msgstr "Рэлігія"
+
+#: src/ui/Genres.cpp:210
+msgid "Buddhism"
+msgstr "Будызм"
+
+#: src/ui/Genres.cpp:211
+msgid "Catholicism"
+msgstr "Каталіцызм"
+
+#: src/ui/Genres.cpp:212
+msgid "Christianity"
+msgstr "Хрысціянства"
+
+#: src/ui/Genres.cpp:213
+msgid "Esoterics"
+msgstr "Эзатэрыка"
+
+#: src/ui/Genres.cpp:214
+msgid "Hinduism"
+msgstr "Індуізм"
+
+#: src/ui/Genres.cpp:215
+msgid "Islam"
+msgstr "Іслам"
+
+#: src/ui/Genres.cpp:216
+msgid "Judaism"
+msgstr "Іўдаізм"
+
+#: src/ui/Genres.cpp:217
+msgid "Orthodoxy"
+msgstr "Праваслаўе"
+
+#: src/ui/Genres.cpp:218
+msgid "Paganism"
+msgstr "Паганства"
+
+#: src/ui/Genres.cpp:219
+msgid "Protestantism"
+msgstr "Пратэстантызм"
+
+#: src/ui/Genres.cpp:220
+msgid "Religious Studies"
+msgstr "Рэлігіязнаўства"
+
+#: src/ui/Genres.cpp:221
+msgid "Self-Development"
+msgstr "Самаразвіццё"
+
+#: src/ui/Genres.cpp:222
+msgid "Russian Contemporary Prose"
+msgstr "Сучасная руская проза"
+
+#: src/ui/Genres.cpp:223
+msgid "Slavic & Russian Fantasy"
+msgstr "Славянскае фэнтэзі"
+
+#: src/ui/Genres.cpp:224
+msgid "Family Sagas"
+msgstr "Сямейныя сагі"
+
+#: src/ui/Genres.cpp:225
+msgid "Self-Published"
+msgstr "Самвыдат"
+
+#: src/ui/Genres.cpp:226
+msgid "Abstracts & Theses"
+msgstr "Рэфераты і дысертацыі"
+
+#: src/ui/Genres.cpp:227
+msgid "Analytical Chemistry"
+msgstr "Аналітычная хімія"
+
+#: src/ui/Genres.cpp:228
+msgid "Biochemistry"
+msgstr "Біяхімія"
+
+#: src/ui/Genres.cpp:229
+msgid "Biology"
+msgstr "Біялогія"
+
+#: src/ui/Genres.cpp:230
+msgid "Biophysics"
+msgstr "Біяфізіка"
+
+#: src/ui/Genres.cpp:231
+msgid "Botany"
+msgstr "Батаніка"
+
+#: src/ui/Genres.cpp:232
+msgid "Construction & Civil Engineering"
+msgstr "Будаўніцтва"
+
+#: src/ui/Genres.cpp:233
+msgid "Business Studies"
+msgstr "Дзелавая літаратура"
+
+#: src/ui/Genres.cpp:234
+msgid "Chemistry"
+msgstr "Хімія"
+
+#: src/ui/Genres.cpp:235
+msgid "Astronomy & Space"
+msgstr "Астраномія і космас"
+
+#: src/ui/Genres.cpp:236
+msgid "Cultural Studies"
+msgstr "Культуралогія"
+
+#: src/ui/Genres.cpp:237
+msgid "Ecology"
+msgstr "Экалогія"
+
+#: src/ui/Genres.cpp:238
+msgid "Economics & Theory"
+msgstr "Эканамічная тэорыя"
+
+#: src/ui/Genres.cpp:239
+msgid "Geology & Geography"
+msgstr "Геалогія і геаграфія"
+
+#: src/ui/Genres.cpp:240
+msgid "History"
+msgstr "Гісторыя"
+
+#: src/ui/Genres.cpp:241
+msgid "Law & Jurisprudence"
+msgstr "Права і юрыспрудэнцыя"
+
+#: src/ui/Genres.cpp:242
+msgid "Linguistics"
+msgstr "Мовазнаўства"
+
+#: src/ui/Genres.cpp:243
+msgid "Mathematics"
+msgstr "Матэматыка"
+
+#: src/ui/Genres.cpp:244
+msgid "Medicine"
+msgstr "Медыцына"
+
+#: src/ui/Genres.cpp:245
+msgid "Alternative Medicine"
+msgstr "Нетрадыцыйная медыцына"
+
+#: src/ui/Genres.cpp:246
+msgid "Metallurgy"
+msgstr "Металургія"
+
+#: src/ui/Genres.cpp:247
+msgid "Organic Chemistry"
+msgstr "Арганічная хімія"
+
+#: src/ui/Genres.cpp:248
+msgid "Oriental Studies"
+msgstr "Усходазнаўства"
+
+#: src/ui/Genres.cpp:249
+msgid "Pedagogy"
+msgstr "Педагогіка"
+
+#: src/ui/Genres.cpp:250
+msgid "Philology"
+msgstr "Філалогія"
+
+#: src/ui/Genres.cpp:251
+msgid "Philosophy"
+msgstr "Філасофія"
+
+#: src/ui/Genres.cpp:252
+msgid "Physics"
+msgstr "Фізіка"
+
+#: src/ui/Genres.cpp:253
+msgid "Physical Chemistry"
+msgstr "Фізічная хімія"
+
+#: src/ui/Genres.cpp:254
+msgid "Political Science"
+msgstr "Паліталогія"
+
+#: src/ui/Genres.cpp:255
+msgid "Popular Science"
+msgstr "Навукова-папулярная літаратура"
+
+#: src/ui/Genres.cpp:256
+msgid "Psychology"
+msgstr "Псіхалогія"
+
+#: src/ui/Genres.cpp:257
+msgid "Radio Electronics"
+msgstr "Радыёэлектроніка"
+
+#: src/ui/Genres.cpp:258
+msgid "Religious History"
+msgstr "Гісторыя рэлігіі"
+
+#: src/ui/Genres.cpp:259
+msgid "Social Studies"
+msgstr "Грамадазнаўства"
+
+#: src/ui/Genres.cpp:260
+msgid "State & Law"
+msgstr "Дзяржава і права"
+
+#: src/ui/Genres.cpp:261
+msgid "Engineering & Technology"
+msgstr "Тэхніка і інжынерыя"
+
+#: src/ui/Genres.cpp:262
+msgid "Textbooks"
+msgstr "Падручнікі"
+
+#: src/ui/Genres.cpp:263
+msgid "Alternative Theories"
+msgstr "Альтэрнатыўныя тэорыі"
+
+#: src/ui/Genres.cpp:264
+msgid "Transport & Aviation"
+msgstr "Транспарт і авіяцыя"
+
+#: src/ui/Genres.cpp:265
+msgid "Veterinary Science"
+msgstr "Ветэрынарыя"
+
+#: src/ui/Genres.cpp:266
+msgid "Zoology"
+msgstr "Заалогія"
+
+#: src/ui/Genres.cpp:267
+msgid "Science"
+msgstr "Навуковая літаратура"
+
+#: src/ui/Genres.cpp:268
+msgid "Screenplays"
+msgstr "Кінасцэнарыі"
+
+#: src/ui/Genres.cpp:269
+msgid "Science Fiction"
+msgstr "Навуковая фантастыка"
+
+#: src/ui/Genres.cpp:270
+msgid "Sci-Fi Action"
+msgstr "Баявая фантастыка"
+
+#: src/ui/Genres.cpp:271
+msgid "Cyberpunk"
+msgstr "Кіберпанк"
+
+#: src/ui/Genres.cpp:272
+msgid "Sci-Fi Detective"
+msgstr "Дэтэктыўная фантастыка"
+
+#: src/ui/Genres.cpp:273
+msgid "Epic Fantasy"
+msgstr "Эпічнае фэнтэзі"
+
+#: src/ui/Genres.cpp:274
+msgid "Other Sci-Fi"
+msgstr "Іншая фантастыка"
+
+#: src/ui/Genres.cpp:275
+msgid "Fantasy"
+msgstr "Фэнтэзі"
+
+#: src/ui/Genres.cpp:276
+msgid "Urban Fantasy"
+msgstr "Гарадское фэнтэзі"
+
+#: src/ui/Genres.cpp:277
+msgid "Heroic Fantasy"
+msgstr "Гераічнае фэнтэзі"
+
+#: src/ui/Genres.cpp:278
+msgid "Alternate History"
+msgstr "Альтэрнатыўная гісторыя"
+
+#: src/ui/Genres.cpp:279
+msgid "Horror"
+msgstr "Жахі"
+
+#: src/ui/Genres.cpp:280
+msgid "Humorous Sci-Fi"
+msgstr "Гумарыстычная фантастыка"
+
+#: src/ui/Genres.cpp:281
+msgid "Ironic Sci-Fi"
+msgstr "Іранічная фантастыка"
+
+#: src/ui/Genres.cpp:282
+msgid "LitRPG"
+msgstr "ЛітРПГ"
+
+#: src/ui/Genres.cpp:283
+msgid "Mysticism"
+msgstr "Містыка"
+
+#: src/ui/Genres.cpp:284
+msgid "Post-Apocalyptic"
+msgstr "Постапакаліпсіс"
+
+#: src/ui/Genres.cpp:285
+msgid "RealRPG"
+msgstr "РэалРПГ"
+
+#: src/ui/Genres.cpp:286
+msgid "Social Sci-Fi"
+msgstr "Сацыяльная фантастыка"
+
+#: src/ui/Genres.cpp:287 src/ui/Genres.cpp:288
+msgid "Space Opera"
+msgstr "Касмаопера"
+
+#: src/ui/Genres.cpp:289
+msgid "Steampunk"
+msgstr "Стымпанк"
+
+#: src/ui/Genres.cpp:290
+msgid "Technofantasy"
+msgstr "Тэхнафэнтэзі"
+
+#: src/ui/Genres.cpp:291
+msgid "Short Stories"
+msgstr "Апавяданні"
+
+#: src/ui/Genres.cpp:292
+msgid "Song Lyrics"
+msgstr "Песенная паэзія"
+
+#: src/ui/Genres.cpp:293
+msgid "Short Story"
+msgstr "Апавяданне"
+
+#: src/ui/Genres.cpp:294
+msgid "Chivalric Romance"
+msgstr "Рыцарскі раман"
+
+#: src/ui/Genres.cpp:295
+msgid "Theatre"
+msgstr "Тэатр"
+
+#: src/ui/Genres.cpp:296
+msgid "Thriller"
+msgstr "Трылер"
+
+#: src/ui/Genres.cpp:297
+msgid "Legal Thriller"
+msgstr "Юрыдычны трылер"
+
+#: src/ui/Genres.cpp:298
+msgid "Medical Thriller"
+msgstr "Медыцынскі трылер"
+
+#: src/ui/Genres.cpp:299
+msgid "Techno-Thriller"
+msgstr "Тэхнатрылер"
+
+#: src/ui/Genres.cpp:300
+msgid "Tragedy"
+msgstr "Трагедыя"
+
+#: src/ui/Genres.cpp:301
+msgid "Unfinished"
+msgstr "Незавершанае"
+
+#: src/ui/Genres.cpp:302
+msgid "Uncategorized"
+msgstr "Без катэгорыі"
+
+#: src/ui/Genres.cpp:303
+msgid "Vaudeville"
+msgstr "Вадэвіль"
+
+#: src/ui/Genres.cpp:304
+msgid "Visual Arts"
+msgstr "Выяўленчае мастацтва"
+
+#: src/ui/MainFrame.cpp:341 src/ui/TactileControls.cpp:1475
 msgid "Open folder"
 msgstr "Адкрыць папку"
 
-#: src/ui/MainFrame.cpp:184 src/ui/MainFrame.cpp:246 src/ui/MainFrame.cpp:332
+#: src/ui/MainFrame.cpp:341 src/ui/MainFrame.cpp:483 src/ui/MainFrame.cpp:569
+#: src/ui/MainFrame.cpp:3974 src/ui/OpdsDialog.cpp:290
 msgid "Close"
 msgstr "Закрыць"
 
-#: src/ui/MainFrame.cpp:192
+#: src/ui/MainFrame.cpp:415
 msgid "Search syntax and shortcuts"
 msgstr "Сінтаксіс пошуку і гарачыя клавішы"
 
-#: src/ui/MainFrame.cpp:208
+#: src/ui/MainFrame.cpp:431
 msgid "Search operators"
 msgstr "Аператары пошуку"
 
-#: src/ui/MainFrame.cpp:210
+#: src/ui/MainFrame.cpp:433
 msgid ""
-"Each plain word must contain at least 3 characters. Prefix any clause with "
-"'-' to exclude matches, and wrap multi-word values in quotes."
-msgstr ""
-"Кожнае звычайнае слова мусіць утрымліваць не менш за 3 сімвалы. Дадайце '-' "
-"перад умовай, каб выключыць супадзенні, і бярыце значэнні з некалькіх слоў у "
-"двукоссе."
+"While typing, each plain word needs at least 3 characters; press Enter to "
+"search 1-2 character words (matched at word boundaries). Prefix any clause "
+"with '-' to exclude, use uppercase OR between branches, and wrap multi-word "
+"values in quotes."
+msgstr "Падчас уводу кожнае звычайнае слова мусіць утрымліваць не менш за 3 сімвалы; націсніце Enter для пошуку слоў з 1–2 сімвалаў (па межах слоў). Дадайце '-' перад умовай, каб выключыць супадзенні, выкарыстоўвайце вялікае OR паміж галінамі, а значэнні з некалькіх слоў бярыце ў двукоссе."
 
-#: src/ui/MainFrame.cpp:217
+#: src/ui/MainFrame.cpp:440
 msgid "Match author name (short initials allowed with full name)"
 msgstr "Пошук па аўтары (дапускаюцца кароткія ініцыялы разам з поўным імем)"
 
-#: src/ui/MainFrame.cpp:218
+#: src/ui/MainFrame.cpp:441
 msgid "Match book title"
 msgstr "Пошук па назве кнігі"
 
-#: src/ui/MainFrame.cpp:219
+#: src/ui/MainFrame.cpp:442
 msgid "Match series name"
 msgstr "Пошук па назве серыі"
 
-#: src/ui/MainFrame.cpp:220
+#: src/ui/MainFrame.cpp:443
 msgid "Filter by genre code"
 msgstr "Фільтр па кодзе жанру"
 
-#: src/ui/MainFrame.cpp:221
+#: src/ui/MainFrame.cpp:444
+msgid "Filter by top-level genre group"
+msgstr "Фільтр па групе жанраў верхняга ўзроўню"
+
+#: src/ui/MainFrame.cpp:445
 msgid "Filter by language code"
 msgstr "Фільтр па кодзе мовы"
 
-#: src/ui/MainFrame.cpp:222
+#: src/ui/MainFrame.cpp:446
 msgid "Filter by file extension"
 msgstr "Фільтр па пашырэнні файла"
 
-#: src/ui/MainFrame.cpp:223
+#: src/ui/MainFrame.cpp:447
 msgid "Publication year or range (2020.., ..2010, 2018)"
 msgstr "Год выдання або дыяпазон (2020.., ..2010, 2018)"
 
-#: src/ui/MainFrame.cpp:224
+#: src/ui/MainFrame.cpp:448
 msgid "Rating value or range (0..5)"
 msgstr "Ацэнка або дыяпазон (0..5)"
 
-#: src/ui/MainFrame.cpp:225
+#: src/ui/MainFrame.cpp:449
+msgid "File size or range (units: b, k/kb, m/mb, g/gb)"
+msgstr "Памер файла або дыяпазон (адзінкі: b, k/kb, m/mb, g/gb)"
+
+#: src/ui/MainFrame.cpp:450
+msgid "Match exact library book ID"
+msgstr "Дакладны пошук па ID кнігі ў бібліятэцы"
+
+#: src/ui/MainFrame.cpp:451
+msgid "Filter favorite books (fav:1 or fav:0)"
+msgstr "Фільтр абраных кніг (fav:1 або fav:0)"
+
+#: src/ui/MainFrame.cpp:452
+msgid "Filter by reading status (want, reading, read, none)"
+msgstr "Фільтр па статусе чытання (want, reading, read, none)"
+
+#: src/ui/MainFrame.cpp:453
+msgid "Filter by user shelf"
+msgstr "Фільтр па паліцы карыстальніка"
+
+#: src/ui/MainFrame.cpp:454
+msgid "Filter by personal rating (0..5)"
+msgstr "Фільтр па асабістай ацэнцы (0..5)"
+
+#: src/ui/MainFrame.cpp:455
+msgid "Books with a personal note"
+msgstr "Кнігі з асабістай нататкай"
+
+#: src/ui/MainFrame.cpp:456
+msgid "Match either branch (uppercase OR outside quotes)"
+msgstr "Супадзенне любой галіны (вялікае OR па-за двукоссем)"
+
+#: src/ui/MainFrame.cpp:457
 msgid "Exclude matching books"
 msgstr "Выключыць адпаведныя кнігі"
 
-#: src/ui/MainFrame.cpp:228
+#: src/ui/MainFrame.cpp:460
 msgid "Keyboard shortcuts"
 msgstr "Гарачыя клавішы"
 
-#: src/ui/MainFrame.cpp:230
+#: src/ui/MainFrame.cpp:462
 msgid "Focus search field"
 msgstr "Перайсці да поля пошуку"
 
-#: src/ui/MainFrame.cpp:231
+#: src/ui/MainFrame.cpp:463
+msgid "Run search immediately (including 1-2 character words)"
+msgstr "Выканаць пошук адразу (уключаючы словы з 1–2 сімвалаў)"
+
+#: src/ui/MainFrame.cpp:464
 msgid "Clear search or return focus to book list"
 msgstr "Ачысціць пошук або вярнуць фокус у спіс кніг"
 
-#: src/ui/MainFrame.cpp:232
+#: src/ui/MainFrame.cpp:465
 msgid "Move from search field to book list"
 msgstr "Перайсці з поля пошуку ў спіс кніг"
 
-#: src/ui/MainFrame.cpp:233
+#: src/ui/MainFrame.cpp:466
+msgid "Select all visible books in the list"
+msgstr "Выбраць усе бачныя кнігі ў спісе"
+
+#: src/ui/MainFrame.cpp:467
+msgid "Toggle navigation panel"
+msgstr "Паказаць або схаваць панэль навігацыі"
+
+#: src/ui/MainFrame.cpp:468
+msgid "Toggle favorite for selected book(s)"
+msgstr "Дадаць выбраныя кнігі ў абранае або прыбраць"
+
+#: src/ui/MainFrame.cpp:469
 msgid "Navigate search history"
 msgstr "Навігацыя па гісторыі пошуку"
 
-#: src/ui/MainFrame.cpp:234 src/ui/MainFrame.cpp:860
+#: src/ui/MainFrame.cpp:470 src/ui/MainFrame.cpp:1353
 msgid "Open INPX library"
 msgstr "Адкрыць бібліятэку INPX"
 
-#: src/ui/MainFrame.cpp:235
+#: src/ui/MainFrame.cpp:471
 msgid "Save selected book(s)"
 msgstr "Захаваць выбраныя кнігі"
 
-#: src/ui/MainFrame.cpp:236
-msgid "Open selected book in system reader"
-msgstr "Адкрыць выбраную кнігу ў сістэмнай чыталцы"
+#: src/ui/MainFrame.cpp:472
+msgid "Save selected book(s) to another folder"
+msgstr "Захаваць выбраныя кнігі ў іншую папку"
 
-#: src/ui/MainFrame.cpp:237
+#: src/ui/MainFrame.cpp:473
+msgid "Open selected book in configured/system reader"
+msgstr "Адкрыць выбраную кнігу ў наладжанай або сістэмнай чыталцы"
+
+#: src/ui/MainFrame.cpp:474
 msgid "Open configured output folder"
 msgstr "Адкрыць наладжаную папку захавання"
 
-#: src/ui/MainFrame.cpp:238
+#: src/ui/MainFrame.cpp:475
 msgid "Open Settings"
 msgstr "Адкрыць Налады"
 
-#: src/ui/MainFrame.cpp:239
+#: src/ui/MainFrame.cpp:476
 msgid "Show this help"
 msgstr "Паказаць гэту даведку"
 
-#: src/ui/MainFrame.cpp:262
+#: src/ui/MainFrame.cpp:499
 msgid "About LitRealm"
 msgstr "Пра LitRealm"
 
-#: src/ui/MainFrame.cpp:297
+#: src/ui/MainFrame.cpp:534
 msgid "A fast desktop browser and converter for local INPX book libraries."
 msgstr ""
 "Хуткі настольны браўзер і канвертар для лакальных кніжных бібліятэк INPX."
 
-#: src/ui/MainFrame.cpp:302
+#: src/ui/MainFrame.cpp:539
 msgid ""
 "Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
 "TXT, Markdown."
@@ -217,172 +1483,234 @@ msgstr ""
 "Убудаваныя фарматы экспарту: Арыгінал, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB "
 "3, TXT, Markdown."
 
-#: src/ui/MainFrame.cpp:321
+#: src/ui/MainFrame.cpp:558
 msgid "Version:"
 msgstr "Версія:"
 
-#: src/ui/MainFrame.cpp:322
+#: src/ui/MainFrame.cpp:559
 msgid "Commit:"
 msgstr "Каміт:"
 
-#: src/ui/MainFrame.cpp:323
+#: src/ui/MainFrame.cpp:560
 msgid "Built:"
 msgstr "Зборка:"
 
-#: src/ui/MainFrame.cpp:324
+#: src/ui/MainFrame.cpp:561
 msgid "Author:"
 msgstr "Аўтар:"
 
-#: src/ui/MainFrame.cpp:325
+#: src/ui/MainFrame.cpp:562
 msgid "License:"
 msgstr "Ліцэнзія:"
 
-#: src/ui/MainFrame.cpp:606
+#: src/ui/MainFrame.cpp:627
+msgid "Drop a single .inpx library file to open it"
+msgstr "Перацягніце адзін файл бібліятэкі .inpx, каб адкрыць яго"
+
+#: src/ui/MainFrame.cpp:861
+msgid "Cancelling export..."
+msgstr "Адмена экспарту..."
+
+#: src/ui/MainFrame.cpp:1005
 msgid "Open..."
 msgstr "Адкрыць..."
 
-#: src/ui/MainFrame.cpp:609
+#: src/ui/MainFrame.cpp:1008
 msgid "Recent libraries"
 msgstr "Нядаўнія бібліятэкі"
 
-#: src/ui/MainFrame.cpp:612 src/ui/MainFrame.cpp:2006 src/ui/MainFrame.cpp:2380
-#: src/ui/MainFrame.cpp:2389
+#: src/ui/MainFrame.cpp:1011 src/ui/MainFrame.cpp:2780
+#: src/ui/MainFrame.cpp:3304 src/ui/MainFrame.cpp:3313
 msgid "Open book"
 msgstr "Адкрыць кнігу"
 
-#: src/ui/MainFrame.cpp:613 src/ui/MainFrame.cpp:712 src/ui/MainFrame.cpp:1815
-#: src/ui/MainFrame.cpp:2017 src/ui/MainFrame.cpp:2479
-#: src/ui/MainFrame.cpp:2495 src/ui/SettingsDialog.cpp:173
+#: src/ui/MainFrame.cpp:1012 src/ui/MainFrame.cpp:1176
+#: src/ui/MainFrame.cpp:2491 src/ui/MainFrame.cpp:2791
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/SettingsDialog.cpp:240
 msgid "Save book"
 msgstr "Захаваць кнігу"
 
-#: src/ui/MainFrame.cpp:623 src/ui/MainFrame.cpp:2032
+#: src/ui/MainFrame.cpp:1013 src/ui/MainFrame.cpp:2808
+msgid "Save to folder..."
+msgstr "Захаваць у папку..."
+
+#: src/ui/MainFrame.cpp:1023 src/ui/MainFrame.cpp:2806
 msgid "Save as..."
 msgstr "Захаваць як..."
 
-#: src/ui/MainFrame.cpp:625 src/ui/MainFrame.cpp:2733 src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:1025 src/ui/MainFrame.cpp:4132
+#: src/ui/MainFrame.cpp:4139
 msgid "Open output folder"
 msgstr "Адкрыць папку захавання"
 
-#: src/ui/MainFrame.cpp:627
+#: src/ui/MainFrame.cpp:1026
+msgid "OPDS Server..."
+msgstr "Сервер OPDS..."
+
+#: src/ui/MainFrame.cpp:1028
 msgid "Settings..."
 msgstr "Налады..."
 
-#: src/ui/MainFrame.cpp:630 src/ui/MainFrame.cpp:632
+#: src/ui/MainFrame.cpp:1031 src/ui/MainFrame.cpp:1033
 msgid "Exit"
 msgstr "Выхад"
 
-#: src/ui/MainFrame.cpp:634 src/ui/MainFrame.cpp:1673
+#: src/ui/MainFrame.cpp:1035 src/ui/MainFrame.cpp:2303
 msgid "File"
 msgstr "Файл"
 
-#: src/ui/MainFrame.cpp:638
+#: src/ui/MainFrame.cpp:1039
 msgid "Active only"
 msgstr "Толькі актыўныя"
 
-#: src/ui/MainFrame.cpp:639
+#: src/ui/MainFrame.cpp:1040
 msgid "All books"
 msgstr "Усе кнігі"
 
-#: src/ui/MainFrame.cpp:640
+#: src/ui/MainFrame.cpp:1041
 msgid "Deleted only"
 msgstr "Толькі выдаленыя"
 
-#: src/ui/MainFrame.cpp:642
+#: src/ui/MainFrame.cpp:1043
+msgid "Hide duplicates"
+msgstr "Хаваць дублікаты"
+
+#: src/ui/MainFrame.cpp:1044
+msgid "Navigation panel"
+msgstr "Панэль навігацыі"
+
+#: src/ui/MainFrame.cpp:1046
 msgid "Search back"
 msgstr "Пошук назад"
 
-#: src/ui/MainFrame.cpp:643
+#: src/ui/MainFrame.cpp:1047
 msgid "Search forward"
 msgstr "Пошук наперад"
 
-#: src/ui/MainFrame.cpp:645
-msgid "Reset column widths"
-msgstr "Скінуць шырыню слупкоў"
+#: src/ui/MainFrame.cpp:1059 src/ui/MainFrame.cpp:2635
+msgid "Reset columns"
+msgstr "Скінуць слупкі"
 
-#: src/ui/MainFrame.cpp:646
+#: src/ui/MainFrame.cpp:1060
+msgid "Columns"
+msgstr "Слупкі"
+
+#: src/ui/MainFrame.cpp:1061
 msgid "View"
 msgstr "Выгляд"
 
-#: src/ui/MainFrame.cpp:650
+#: src/ui/MainFrame.cpp:1065
 msgid "Search syntax and shortcuts..."
 msgstr "Сінтаксіс пошуку і гарачыя клавішы..."
 
-#: src/ui/MainFrame.cpp:652
+#: src/ui/MainFrame.cpp:1067
 msgid "About LitRealm..."
 msgstr "Пра LitRealm..."
 
-#: src/ui/MainFrame.cpp:653
+#: src/ui/MainFrame.cpp:1068
 msgid "Help"
 msgstr "Даведка"
 
-#: src/ui/MainFrame.cpp:710 src/ui/TactileControls.cpp:1292
+#: src/ui/MainFrame.cpp:1129
+msgid "Toggle favorite (Ctrl+D)"
+msgstr "Дадаць у абранае або прыбраць (Ctrl+D)"
+
+#: src/ui/MainFrame.cpp:1132 src/ui/MainFrame.cpp:2816
+msgid "No status"
+msgstr "Без статусу"
+
+#: src/ui/MainFrame.cpp:1137
+msgid "Reading status"
+msgstr "Статус чытання"
+
+#: src/ui/MainFrame.cpp:1139 src/ui/MainFrame.cpp:4316
+msgid "Shelves..."
+msgstr "Паліцы..."
+
+#: src/ui/MainFrame.cpp:1140
+msgid "Assign personal shelves"
+msgstr "Прызначыць асабістыя паліцы"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Personal rating"
+msgstr "Асабістая ацэнка"
+
+#: src/ui/MainFrame.cpp:1151 src/ui/MainFrame.cpp:4318
+msgid "Note..."
+msgstr "Нататка..."
+
+#: src/ui/MainFrame.cpp:1152
+msgid "Edit personal note"
+msgstr "Рэдагаваць асабістую нататку"
+
+#: src/ui/MainFrame.cpp:1174 src/ui/TactileControls.cpp:1340
 msgid "Open"
 msgstr "Адкрыць"
 
-#: src/ui/MainFrame.cpp:711
+#: src/ui/MainFrame.cpp:1175
 msgid "Open book in system reader (Ctrl+Enter)"
 msgstr "Адкрыць кнігу ў сістэмнай чыталцы (Ctrl+Enter)"
 
-#: src/ui/MainFrame.cpp:713
+#: src/ui/MainFrame.cpp:1177
 msgid "Save in default format, or click the arrow to choose another format"
 msgstr ""
 "Захаваць у фармаце па змаўчанні або націсніце стрэлку, каб выбраць іншы "
 "фармат"
 
-#: src/ui/MainFrame.cpp:838
+#: src/ui/MainFrame.cpp:1331
 msgid "Open a library to start"
 msgstr "Адкрыйце бібліятэку, каб пачаць"
 
-#: src/ui/MainFrame.cpp:840
+#: src/ui/MainFrame.cpp:1333
 msgid "No library loaded"
 msgstr "Бібліятэка не загружана"
 
-#: src/ui/MainFrame.cpp:842
+#: src/ui/MainFrame.cpp:1335
 msgid "LitRealm"
 msgstr "LitRealm"
 
-#: src/ui/MainFrame.cpp:843
+#: src/ui/MainFrame.cpp:1336
 msgid "Open an INPX library to browse, search, and convert books."
 msgstr "Адкрыйце бібліятэку INPX для прагляду, пошуку і канвертацыі кніг."
 
 #. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
 #. descriptions before each '|'.
-#: src/ui/MainFrame.cpp:865 src/ui/SettingsDialog.cpp:63
+#: src/ui/MainFrame.cpp:1358 src/ui/SettingsDialog.cpp:62
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr "Файлы INPX (*.inpx)|*.inpx|Усе файлы (*.*)|*.*"
 
-#: src/ui/MainFrame.cpp:884 src/ui/SettingsDialog.cpp:420
+#: src/ui/MainFrame.cpp:1377 src/ui/SettingsDialog.cpp:502
 msgid "The selected INPX file does not exist."
 msgstr "Выбраны файл INPX не існуе."
 
-#: src/ui/MainFrame.cpp:884
+#: src/ui/MainFrame.cpp:1377
 msgid "Open library"
 msgstr "Адкрыць бібліятэку"
 
-#: src/ui/MainFrame.cpp:901
+#: src/ui/MainFrame.cpp:1394
 msgid "Loading library..."
 msgstr "Загрузка бібліятэкі..."
 
-#: src/ui/MainFrame.cpp:998 src/ui/MainFrame.cpp:1247
+#: src/ui/MainFrame.cpp:1524 src/ui/MainFrame.cpp:1799
 msgid "Library loaded"
 msgstr "Бібліятэка загружана"
 
-#: src/ui/MainFrame.cpp:1008 src/ui/MainFrame.cpp:1205
-#: src/ui/MainFrame.cpp:1206
+#: src/ui/MainFrame.cpp:1534 src/ui/MainFrame.cpp:1751
+#: src/ui/MainFrame.cpp:1752
 msgid "Library load failed"
 msgstr "Не ўдалося загрузіць бібліятэку"
 
-#: src/ui/MainFrame.cpp:1110
+#: src/ui/MainFrame.cpp:1656
 #, c-format
 msgid "Selected: %s"
 msgstr "Выбрана: %s"
 
-#: src/ui/MainFrame.cpp:1129
+#: src/ui/MainFrame.cpp:1675
 msgid "Library"
 msgstr "Бібліятэка"
 
-#: src/ui/MainFrame.cpp:1144
+#: src/ui/MainFrame.cpp:1690
 #, c-format
 msgid "%s item skipped"
 msgid_plural "%s items skipped"
@@ -390,11 +1718,11 @@ msgstr[0] "Прапушчаны %s запіс"
 msgstr[1] "Прапушчаны %s запісы"
 msgstr[2] "Прапушчана %s запісаў"
 
-#: src/ui/MainFrame.cpp:1165
+#: src/ui/MainFrame.cpp:1711
 msgid "Preparing catalog..."
 msgstr "Падрыхтоўка каталога..."
 
-#: src/ui/MainFrame.cpp:1169
+#: src/ui/MainFrame.cpp:1715
 #, c-format
 msgid "Loading %s/%s, %s book"
 msgid_plural "Loading %s/%s, %s books"
@@ -402,36 +1730,54 @@ msgstr[0] "Загрузка %s/%s, %s кніга"
 msgstr[1] "Загрузка %s/%s, %s кнігі"
 msgstr[2] "Загрузка %s/%s, %s кніг"
 
-#: src/ui/MainFrame.cpp:1329
-msgid "Type at least 3 characters in each word"
-msgstr "Увядзіце не менш за 3 сімвалы ў кожным слове"
+#: src/ui/MainFrame.cpp:1837 src/ui/MainFrame.cpp:1986
+#, c-format
+msgid "Shown %s of %s"
+msgstr "Паказана %s з %s"
 
-#: src/ui/MainFrame.cpp:1331
-msgid "Type at least 3 characters in each word to search."
-msgstr "Увядзіце не менш за 3 сімвалы ў кожным слове для пошуку."
+#: src/ui/MainFrame.cpp:1840 src/ui/MainFrame.cpp:1989
+#: src/ui/MainFrame.cpp:2016
+#, c-format
+msgid " (%s duplicates hidden)"
+msgstr " (схавана дублікатаў: %s)"
 
-#: src/ui/MainFrame.cpp:1366
+#: src/ui/MainFrame.cpp:1844 src/ui/MainFrame.cpp:1993
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (%s схавана як выдаленыя)"
+
+#: src/ui/MainFrame.cpp:1903
+msgid "Type 3+ characters or press Enter to search short words"
+msgstr "Увядзіце ад 3 сімвалаў або націсніце Enter для пошуку кароткіх слоў"
+
+#: src/ui/MainFrame.cpp:1905
+msgid ""
+"Type at least 3 characters in each word, or press Enter to run a word-"
+"boundary search for 1-2 character terms."
+msgstr "Увядзіце не менш за 3 сімвалы ў кожным слове або націсніце Enter для пошуку слоў з 1–2 сімвалаў па межах слоў."
+
+#: src/ui/MainFrame.cpp:1942
 msgid "Searching..."
 msgstr "Пошук..."
 
-#: src/ui/MainFrame.cpp:1401
-#, c-format
-msgid "Sorted in %.0f ms"
-msgstr "Адсартавана за %.0f мс"
-
-#: src/ui/MainFrame.cpp:1409
+#: src/ui/MainFrame.cpp:1967
 msgid "Search failed"
 msgstr "Памылка пошуку"
 
-#: src/ui/MainFrame.cpp:1422
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Updated in %.0f ms"
+msgstr "Абноўлена за %.0f мс"
+
+#: src/ui/MainFrame.cpp:2007
 msgid "No books found"
 msgstr "Кнігі не знойдзены"
 
-#: src/ui/MainFrame.cpp:1423
+#: src/ui/MainFrame.cpp:2008
 msgid "No books match the query."
 msgstr "Ніводная кніга не адпавядае запыту."
 
-#: src/ui/MainFrame.cpp:1427
+#: src/ui/MainFrame.cpp:2012
 #, c-format
 msgid "Found %s book"
 msgid_plural "Found %s books"
@@ -439,63 +1785,65 @@ msgstr[0] "Знойдзена %s кніга"
 msgstr[1] "Знойдзены %s кнігі"
 msgstr[2] "Знойдзена %s кніг"
 
-#: src/ui/MainFrame.cpp:1431
+#: src/ui/MainFrame.cpp:2021
 #, c-format
 msgid "Search finished in %.0f ms"
 msgstr "Пошук завершаны за %.0f мс"
 
-#: src/ui/MainFrame.cpp:1449 src/ui/MainFrame.cpp:1933
-msgid "Sorting..."
-msgstr "Сартаванне..."
+#: src/ui/MainFrame.cpp:2048
+msgid "Updating catalog..."
+msgstr "Абнаўленне каталога..."
 
-#: src/ui/MainFrame.cpp:1475
-#, c-format
-msgid "Shown %s of %s"
-msgstr "Паказана %s з %s"
-
-#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
-#: src/ui/MainFrame.cpp:1479
-#, c-format
-msgid " (%s hidden as deleted)"
-msgstr " (%s схавана як выдаленыя)"
-
-#: src/ui/MainFrame.cpp:1573
+#: src/ui/MainFrame.cpp:2151
 msgid "Select a book to see its details."
 msgstr "Выберыце кнігу, каб убачыць звесткі."
 
-#: src/ui/MainFrame.cpp:1600
+#: src/ui/MainFrame.cpp:2181
+msgid "Favorite"
+msgstr "У абраным"
+
+#: src/ui/MainFrame.cpp:2199
+msgid "My rating"
+msgstr "Мая ацэнка"
+
+#: src/ui/MainFrame.cpp:2204 src/ui/MainFrame.cpp:2839
+msgid "Shelves"
+msgstr "Паліцы"
+
+#: src/ui/MainFrame.cpp:2221 src/ui/MainFrame.cpp:4438
+msgid "Personal note"
+msgstr "Асабістая нататка"
+
+#: src/ui/MainFrame.cpp:2230
 msgid "Keywords"
 msgstr "Ключавыя словы"
 
-#: src/ui/MainFrame.cpp:1645
-msgid "Authors"
-msgstr "Аўтары"
-
-#: src/ui/MainFrame.cpp:1657
-msgid "Genres"
-msgstr "Жанры"
-
-#: src/ui/MainFrame.cpp:1660
-msgid "Date"
-msgstr "Дата"
-
-#: src/ui/MainFrame.cpp:1677
+#: src/ui/MainFrame.cpp:2307
 msgid "Archive"
 msgstr "Архіў"
 
-#: src/ui/MainFrame.cpp:1680
+#: src/ui/MainFrame.cpp:2310
 msgid "LibID"
 msgstr "LibID"
 
-#: src/ui/MainFrame.cpp:1689
+#: src/ui/MainFrame.cpp:2319
 msgid "Collection"
 msgstr "Калекцыя"
 
-#: src/ui/MainFrame.cpp:1702 src/ui/MainFrame.cpp:1960
+#: src/ui/MainFrame.cpp:2331
+#, c-format
+msgid "Other editions (%zu)"
+msgstr "Іншыя выданні (%zu)"
+
+#: src/ui/MainFrame.cpp:2353
+msgid "viewing"
+msgstr "праглядаецца"
+
+#: src/ui/MainFrame.cpp:2374 src/ui/MainFrame.cpp:2734
 msgid "Annotation"
 msgstr "Анатацыя"
 
-#: src/ui/MainFrame.cpp:1814
+#: src/ui/MainFrame.cpp:2490
 #, c-format
 msgid "Save %s book"
 msgid_plural "Save %s books"
@@ -503,7 +1851,7 @@ msgstr[0] "Захаваць %s кнігу"
 msgstr[1] "Захаваць %s кнігі"
 msgstr[2] "Захаваць %s кніг"
 
-#: src/ui/MainFrame.cpp:1844
+#: src/ui/MainFrame.cpp:2524
 #, c-format
 msgid "Save %s book (%s)"
 msgid_plural "Save %s books (%s)"
@@ -511,12 +1859,12 @@ msgstr[0] "Захаваць %s кнігу (%s)"
 msgstr[1] "Захаваць %s кнігі (%s)"
 msgstr[2] "Захаваць %s кніг (%s)"
 
-#: src/ui/MainFrame.cpp:1850
+#: src/ui/MainFrame.cpp:2530
 #, c-format
 msgid "Save as %s"
 msgstr "Захаваць як %s"
 
-#: src/ui/MainFrame.cpp:2012
+#: src/ui/MainFrame.cpp:2786
 #, c-format
 msgid "Save %s book..."
 msgid_plural "Save %s books..."
@@ -524,7 +1872,7 @@ msgstr[0] "Захаваць %s кнігу..."
 msgstr[1] "Захаваць %s кнігі..."
 msgstr[2] "Захаваць %s кніг..."
 
-#: src/ui/MainFrame.cpp:2030
+#: src/ui/MainFrame.cpp:2804
 #, c-format
 msgid "Save %s book as..."
 msgid_plural "Save %s books as..."
@@ -532,31 +1880,43 @@ msgstr[0] "Захаваць %s кнігу як..."
 msgstr[1] "Захаваць %s кнігі як..."
 msgstr[2] "Захаваць %s кніг як..."
 
-#: src/ui/MainFrame.cpp:2034
+#: src/ui/MainFrame.cpp:2809
 msgid "Save entire series"
 msgstr "Захаваць усю серыю"
 
-#: src/ui/MainFrame.cpp:2038
+#: src/ui/MainFrame.cpp:2813
+msgid "Toggle favorite"
+msgstr "У абранае / прыбраць"
+
+#: src/ui/MainFrame.cpp:2820
+msgid "Set reading status"
+msgstr "Устанавіць статус чытання"
+
+#: src/ui/MainFrame.cpp:2838 src/ui/MainFrame.cpp:4482
+msgid "New shelf..."
+msgstr "Новая паліца..."
+
+#: src/ui/MainFrame.cpp:2842
 msgid "Show all books by author"
 msgstr "Паказаць усе кнігі аўтара"
 
-#: src/ui/MainFrame.cpp:2040
+#: src/ui/MainFrame.cpp:2844
 msgid "Show series"
 msgstr "Паказаць серыю"
 
-#: src/ui/MainFrame.cpp:2044
+#: src/ui/MainFrame.cpp:2848
 msgid "Copy title and author"
 msgstr "Капіяваць назву і аўтара"
 
-#: src/ui/MainFrame.cpp:2045
+#: src/ui/MainFrame.cpp:2849
 msgid "Copy LibID"
 msgstr "Капіяваць LibID"
 
-#: src/ui/MainFrame.cpp:2259
+#: src/ui/MainFrame.cpp:3121
 msgid "Select output folder"
 msgstr "Выберыце папку захавання"
 
-#: src/ui/MainFrame.cpp:2308
+#: src/ui/MainFrame.cpp:3195
 #, c-format
 msgid "Export %s book to the output folder?"
 msgid_plural "Export %s books to the output folder?"
@@ -564,57 +1924,66 @@ msgstr[0] "Экспартаваць %s кнігу ў папку захаванн
 msgstr[1] "Экспартаваць %s кнігі ў папку захавання?"
 msgstr[2] "Экспартаваць %s кніг у папку захавання?"
 
-#: src/ui/MainFrame.cpp:2312 src/ui/MainFrame.cpp:2437
-#: src/ui/MainFrame.cpp:2479 src/ui/MainFrame.cpp:2495
-#: src/ui/MainFrame.cpp:2528
+#: src/ui/MainFrame.cpp:3199 src/ui/MainFrame.cpp:3373
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/MainFrame.cpp:3464
 msgid "Save books"
 msgstr "Захаванне кніг"
 
-#: src/ui/MainFrame.cpp:2335
+#: src/ui/MainFrame.cpp:3226
 msgid "Saving book..."
 msgstr "Захаванне кнігі..."
 
-#: src/ui/MainFrame.cpp:2336
+#: src/ui/MainFrame.cpp:3230
 #, c-format
 msgid "Exporting 0/%s..."
 msgstr "Экспарт 0/%s..."
 
-#: src/ui/MainFrame.cpp:2347
+#: src/ui/MainFrame.cpp:3251
 msgid "Opening book..."
 msgstr "Адкрыццё кнігі..."
 
-#: src/ui/MainFrame.cpp:2358
+#: src/ui/MainFrame.cpp:3262
 #, c-format
 msgid "Exporting %s/%s..."
 msgstr "Экспарт %s/%s..."
 
-#: src/ui/MainFrame.cpp:2375
+#: src/ui/MainFrame.cpp:3297
 msgid "Opened:"
 msgstr "Адкрыта:"
 
-#: src/ui/MainFrame.cpp:2379
+#: src/ui/MainFrame.cpp:3302
+msgid "Could not launch the configured external reader for this file."
+msgstr "Не ўдалося запусціць наладжаную знешнюю чыталку для гэтага файла."
+
+#: src/ui/MainFrame.cpp:3303
 msgid "Could not launch the system application for this file."
 msgstr "Не ўдалося запусціць сістэмную праграму для гэтага файла."
 
-#: src/ui/MainFrame.cpp:2383 src/ui/MainFrame.cpp:2390
+#: src/ui/MainFrame.cpp:3307 src/ui/MainFrame.cpp:3314
 msgid "Open failed"
 msgstr "Памылка адкрыцця"
 
-#: src/ui/MainFrame.cpp:2407
+#: src/ui/MainFrame.cpp:3324
+#, c-format
+msgid "Export cancelled (%s saved)"
+msgstr "Экспарт адменены (захавана: %s)"
+
+#: src/ui/MainFrame.cpp:3343
 #, c-format
 msgid "... and %s more"
 msgstr "... і яшчэ %s"
 
-#: src/ui/MainFrame.cpp:2425
+#: src/ui/MainFrame.cpp:3361
 msgid "Saved:"
 msgstr "Захавана:"
 
-#: src/ui/MainFrame.cpp:2426
+#: src/ui/MainFrame.cpp:3362
 #, c-format
 msgid "Saved: %s"
 msgstr "Захавана: %s"
 
-#: src/ui/MainFrame.cpp:2431
+#: src/ui/MainFrame.cpp:3367
 #, c-format
 msgid "Saved %s book"
 msgid_plural "Saved %s books"
@@ -622,7 +1991,7 @@ msgstr[0] "Захавана %s кніга"
 msgstr[1] "Захаваны %s кнігі"
 msgstr[2] "Захавана %s кніг"
 
-#: src/ui/MainFrame.cpp:2433
+#: src/ui/MainFrame.cpp:3369
 #, c-format
 msgid ""
 "Saved %s book to:\n"
@@ -640,7 +2009,7 @@ msgstr[2] ""
 "Захавана %s кніг у:\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2447 src/ui/MainFrame.cpp:2506
+#: src/ui/MainFrame.cpp:3383 src/ui/MainFrame.cpp:3442
 #, c-format
 msgid ""
 "Output folder:\n"
@@ -649,12 +2018,12 @@ msgstr ""
 "Папка захавання:\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2451 src/ui/MainFrame.cpp:2514
+#: src/ui/MainFrame.cpp:3387 src/ui/MainFrame.cpp:3450
 #, c-format
 msgid "Saved (%s):"
 msgstr "Захавана (%s):"
 
-#: src/ui/MainFrame.cpp:2458 src/ui/MainFrame.cpp:2521
+#: src/ui/MainFrame.cpp:3394 src/ui/MainFrame.cpp:3457
 #, c-format
 msgid "Skipped (already exists, %s):"
 msgid_plural "Skipped (already exist, %s):"
@@ -662,7 +2031,7 @@ msgstr[0] "Прапушчана (ужо існуе, %s):"
 msgstr[1] "Прапушчана (ужо існуюць, %s):"
 msgstr[2] "Прапушчана (ужо існуюць, %s):"
 
-#: src/ui/MainFrame.cpp:2467
+#: src/ui/MainFrame.cpp:3403
 #, c-format
 msgid "Skipped %s existing file"
 msgid_plural "Skipped %s existing files"
@@ -670,12 +2039,12 @@ msgstr[0] "Прапушчаны %s існы файл"
 msgstr[1] "Прапушчаны %s існыя файлы"
 msgstr[2] "Прапушчана %s існых файлаў"
 
-#: src/ui/MainFrame.cpp:2474
+#: src/ui/MainFrame.cpp:3410
 #, c-format
 msgid "Saved %s, skipped %s"
 msgstr "Захавана: %s, прапушчана: %s"
 
-#: src/ui/MainFrame.cpp:2498 src/ui/MainFrame.cpp:2508
+#: src/ui/MainFrame.cpp:3434 src/ui/MainFrame.cpp:3444
 #, c-format
 msgid ""
 "Failed: %s\n"
@@ -684,349 +2053,580 @@ msgstr ""
 "Памылак: %s\n"
 "Першая памылка: %s"
 
-#: src/ui/MainFrame.cpp:2502
+#: src/ui/MainFrame.cpp:3438
 msgid "Export failed"
 msgstr "Памылка экспарту"
 
-#: src/ui/MainFrame.cpp:2532
+#: src/ui/MainFrame.cpp:3468
 #, c-format
 msgid "Saved %s, skipped %s, failed %s"
 msgstr "Захавана: %s, прапушчана: %s, памылак: %s"
 
-#: src/ui/MainFrame.cpp:2620
+#: src/ui/MainFrame.cpp:3698
 msgid "The language change takes effect after restart."
 msgstr "Змена мовы набудзе моц пасля перазапуску."
 
-#: src/ui/MainFrame.cpp:2620 src/ui/SettingsDialog.cpp:23
-#: src/ui/SettingsDialog.cpp:420 src/ui/SettingsDialog.cpp:436
-#: src/ui/SettingsDialog.cpp:450
+#: src/ui/MainFrame.cpp:3698 src/ui/SettingsDialog.cpp:23
+#: src/ui/SettingsDialog.cpp:502 src/ui/SettingsDialog.cpp:518
+#: src/ui/SettingsDialog.cpp:538
 msgid "Settings"
 msgstr "Налады"
 
-#: src/ui/MainFrame.cpp:2733
+#: src/ui/MainFrame.cpp:3725
+msgid "Select destination folder"
+msgstr "Выберыце папку прызначэння"
+
+#: src/ui/MainFrame.cpp:3950 src/ui/MainFrame.cpp:4050
+msgid "Saved searches"
+msgstr "Захаваныя пошукі"
+
+#: src/ui/MainFrame.cpp:3971
+msgid "Add..."
+msgstr "Дадаць..."
+
+#: src/ui/MainFrame.cpp:3972
+msgid "Edit..."
+msgstr "Змяніць..."
+
+#: src/ui/MainFrame.cpp:3973
+msgid "Delete"
+msgstr "Выдаліць"
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:4012
+msgid "Search query:"
+msgstr "Пошукавы запыт:"
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:3991
+msgid "Add saved search"
+msgstr "Дадаць захаваны пошук"
+
+#: src/ui/MainFrame.cpp:3991 src/ui/MainFrame.cpp:4087
+msgid "Name for this search:"
+msgstr "Назва для гэтага пошуку:"
+
+#: src/ui/MainFrame.cpp:4007
+msgid "Name:"
+msgstr "Назва:"
+
+#: src/ui/MainFrame.cpp:4007 src/ui/MainFrame.cpp:4012
+msgid "Edit saved search"
+msgstr "Змяніць захаваны пошук"
+
+#: src/ui/MainFrame.cpp:4061
+msgid "Save current search..."
+msgstr "Захаваць бягучы пошук..."
+
+#: src/ui/MainFrame.cpp:4063
+msgid "Manage saved searches..."
+msgstr "Кіраванне захаванымі пошукамі..."
+
+#: src/ui/MainFrame.cpp:4068
+msgid "Recent searches"
+msgstr "Нядаўнія пошукі"
+
+#: src/ui/MainFrame.cpp:4077
+msgid "Clear recent searches"
+msgstr "Ачысціць нядаўнія пошукі"
+
+#: src/ui/MainFrame.cpp:4087
+msgid "Save current search"
+msgstr "Захаваць бягучы пошук"
+
+#: src/ui/MainFrame.cpp:4132
 msgid "No output folder is configured yet."
 msgstr "Папка захавання яшчэ не наладжана."
 
-#: src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:4139
 msgid "The configured output folder does not exist."
 msgstr "Наладжаная папка захавання не існуе."
 
-#: src/ui/MainFrame.cpp:2889
+#: src/ui/MainFrame.cpp:4283
+msgid "Failed to save user library data"
+msgstr "Не ўдалося захаваць даныя бібліятэкі карыстальніка"
+
+#: src/ui/MainFrame.cpp:4312
+#, c-format
+msgid "Shelves (%zu)"
+msgstr "Паліцы (%zu)"
+
+#: src/ui/MainFrame.cpp:4318
+msgid "Note *"
+msgstr "Нататка *"
+
+#: src/ui/MainFrame.cpp:4405
+msgid "Shelf name:"
+msgstr "Назва паліцы:"
+
+#: src/ui/MainFrame.cpp:4405
+msgid "New shelf"
+msgstr "Новая паліца"
+
+#: src/ui/MainFrame.cpp:4572
 msgid "(Empty)"
 msgstr "(Пуста)"
 
-#: src/ui/MainFrame.cpp:2903
+#: src/ui/MainFrame.cpp:4586
 msgid "Clear recent"
 msgstr "Ачысціць спіс"
 
-#: src/ui/SettingsDialog.cpp:55
+#: src/ui/OpdsDialog.cpp:141
+msgid "No QR"
+msgstr "Няма QR"
+
+#: src/ui/OpdsDialog.cpp:177
+msgid "OPDS Server (LAN)"
+msgstr "Сервер OPDS (LAN)"
+
+#: src/ui/OpdsDialog.cpp:193 src/ui/OpdsDialog.cpp:380
+msgid "Stopped"
+msgstr "Спынены"
+
+#: src/ui/OpdsDialog.cpp:197 src/ui/OpdsDialog.cpp:381
+msgid "Start server"
+msgstr "Запусціць сервер"
+
+#: src/ui/OpdsDialog.cpp:209
+msgid "Bind address:"
+msgstr "Адрас праслухоўвання:"
+
+#: src/ui/OpdsDialog.cpp:211
+msgid "LAN (0.0.0.0)"
+msgstr "Лакальная сетка (LAN, 0.0.0.0)"
+
+#: src/ui/OpdsDialog.cpp:212
+msgid "Localhost only (127.0.0.1)"
+msgstr "Толькі гэты камп'ютар (127.0.0.1)"
+
+#: src/ui/OpdsDialog.cpp:217
+msgid "Port:"
+msgstr "Порт:"
+
+#: src/ui/OpdsDialog.cpp:221
+msgid "Username (optional):"
+msgstr "Імя карыстальніка (неабавязкова):"
+
+#: src/ui/OpdsDialog.cpp:225
+msgid "Password (optional):"
+msgstr "Пароль (неабавязкова):"
+
+#: src/ui/OpdsDialog.cpp:231
+msgid "Start OPDS server automatically at launch"
+msgstr "Аўтаматычна запускаць сервер OPDS пры старце"
+
+#: src/ui/OpdsDialog.cpp:235
+msgid "Download formats offered to e-readers:"
+msgstr "Фарматы загрузкі для чыталак:"
+
+#: src/ui/OpdsDialog.cpp:267
+msgid "Copy"
+msgstr "Капіяваць"
+
+#: src/ui/OpdsDialog.cpp:365
+msgid "Listening on localhost only (127.0.0.1)."
+msgstr "Праслухоўванне толькі на гэтым камп'ютары (127.0.0.1)."
+
+#: src/ui/OpdsDialog.cpp:366
+#, c-format
+msgid "Allow inbound TCP port %u in your firewall for LAN e-readers."
+msgstr "Дазвольце ўваходныя падключэнні на TCP-порт %u у брандмаўэры для чыталак у LAN."
+
+#: src/ui/OpdsDialog.cpp:375
+#, c-format
+msgid "Running on port %u"
+msgstr "Запушчаны на порце %u"
+
+#: src/ui/OpdsDialog.cpp:376
+msgid "Stop server"
+msgstr "Спыніць сервер"
+
+#: src/ui/OpdsDialog.cpp:394 src/ui/OpdsDialog.cpp:435
+#, c-format
+msgid "Requests: %llu  |  Active downloads: %u  |  Cache hits: %llu"
+msgstr "Запытаў: %llu  |  Актыўных загрузак: %u  |  Трапленняў у кэш: %llu"
+
+#: src/ui/OpdsDialog.cpp:416
+msgid "OPDS Server"
+msgstr "Сервер OPDS"
+
+#: src/ui/SettingsDialog.cpp:54
 msgid "Library (INPX):"
 msgstr "Бібліятэка (INPX):"
 
-#: src/ui/SettingsDialog.cpp:62
+#: src/ui/SettingsDialog.cpp:61
 msgid "Select a file"
 msgstr "Выберыце файл"
 
-#: src/ui/SettingsDialog.cpp:71
+#: src/ui/SettingsDialog.cpp:70 src/ui/SettingsDialog.cpp:165
 msgid "Clear"
 msgstr "Ачысціць"
 
-#: src/ui/SettingsDialog.cpp:72
+#: src/ui/SettingsDialog.cpp:71
 msgid "Clear the configured library path"
 msgstr "Ачысціць наладжаны шлях да бібліятэкі"
 
-#: src/ui/SettingsDialog.cpp:88
+#: src/ui/SettingsDialog.cpp:87
 msgid "Output folder:"
 msgstr "Папка захавання:"
 
-#: src/ui/SettingsDialog.cpp:93
+#: src/ui/SettingsDialog.cpp:92
 msgid "Select a folder"
 msgstr "Выберыце папку"
 
-#: src/ui/SettingsDialog.cpp:104
+#: src/ui/SettingsDialog.cpp:119
 msgid "Export format:"
 msgstr "Фармат экспарту:"
 
-#: src/ui/SettingsDialog.cpp:121
+#: src/ui/SettingsDialog.cpp:125
+msgid "If file exists:"
+msgstr "Калі файл існуе:"
+
+#: src/ui/SettingsDialog.cpp:127
+msgid "Skip existing file"
+msgstr "Прапусціць існы файл"
+
+#: src/ui/SettingsDialog.cpp:128
+msgid "Overwrite existing file"
+msgstr "Перазапісаць існы файл"
+
+#: src/ui/SettingsDialog.cpp:129
+msgid "Auto-rename (2)"
+msgstr "Аўтаперайменаванне (2)"
+
+#: src/ui/SettingsDialog.cpp:143
+msgid "Open book format:"
+msgstr "Фармат адкрыцця кнігі:"
+
+#: src/ui/SettingsDialog.cpp:149
+msgid "External reader:"
+msgstr "Знешняя чыталка:"
+
+#: src/ui/SettingsDialog.cpp:156
+msgid "Select external reader"
+msgstr "Выберыце знешнюю чыталку"
+
+#: src/ui/SettingsDialog.cpp:157
+msgid "All files (*.*)|*.*"
+msgstr "Усе файлы (*.*)|*.*"
+
+#: src/ui/SettingsDialog.cpp:166
+msgid "Use system default application"
+msgstr "Выкарыстоўваць сістэмную праграму па змаўчанні"
+
+#: src/ui/SettingsDialog.cpp:182
+msgid "Reader arguments:"
+msgstr "Аргументы чыталкі:"
+
+#: src/ui/SettingsDialog.cpp:184
+msgid "Optional, e.g. --open {file}"
+msgstr "Неабавязкова, напрыклад --open {file}"
+
+#: src/ui/SettingsDialog.cpp:188
 msgid "Theme:"
 msgstr "Тэма:"
 
-#: src/ui/SettingsDialog.cpp:123 src/ui/SettingsDialog.cpp:141
+#: src/ui/SettingsDialog.cpp:190 src/ui/SettingsDialog.cpp:208
 msgid "System default"
 msgstr "Сістэмная па змаўчанні"
 
-#: src/ui/SettingsDialog.cpp:124
+#: src/ui/SettingsDialog.cpp:191
 msgid "Classic Light"
 msgstr "Класічная светлая"
 
-#: src/ui/SettingsDialog.cpp:125
+#: src/ui/SettingsDialog.cpp:192
 msgid "Classic Dark"
 msgstr "Класічная цёмная"
 
-#: src/ui/SettingsDialog.cpp:139
+#: src/ui/SettingsDialog.cpp:206
 msgid "Language:"
 msgstr "Мова:"
 
-#: src/ui/SettingsDialog.cpp:171
+#: src/ui/SettingsDialog.cpp:238
 msgid "Double-click book:"
 msgstr "Двайная пстрычка па кнізе:"
 
-#: src/ui/SettingsDialog.cpp:174
+#: src/ui/SettingsDialog.cpp:241
 msgid "Open in reader"
 msgstr "Адкрыць у чыталцы"
 
-#: src/ui/SettingsDialog.cpp:184
-msgid "File name template:"
-msgstr "Шаблон імя файла:"
+#: src/ui/SettingsDialog.cpp:251
+msgid ""
+"File name template (supports '/' subfolders and '[...]' optional blocks):"
+msgstr "Шаблон імя файла (падтрымлівае падпапкі '/' і неабавязковыя блокі '[...]'):"
 
-#: src/ui/SettingsDialog.cpp:191
+#: src/ui/SettingsDialog.cpp:259
 msgid "Reset"
 msgstr "Скінуць"
 
-#: src/ui/SettingsDialog.cpp:192
+#: src/ui/SettingsDialog.cpp:260
 msgid "Restore the default file name template"
 msgstr "Аднавіць шаблон імя файла па змаўчанні"
 
-#: src/ui/SettingsDialog.cpp:207
+#: src/ui/SettingsDialog.cpp:274
+msgid "Transliterate Cyrillic and accents to Latin"
+msgstr "Транслітараваць кірыліцу і дыякрытыку ў лацініцу"
+
+#: src/ui/SettingsDialog.cpp:280
 msgid "Insert variable:"
 msgstr "Уставіць зменную:"
 
-#: src/ui/SettingsDialog.cpp:210
+#: src/ui/SettingsDialog.cpp:283
 msgid "Click or focus a variable to insert it at the cursor."
 msgstr ""
 "Націсніце або выберыце зменную з клавіятуры, каб уставіць яе ў пазіцыю "
 "курсора."
 
-#: src/ui/SettingsDialog.cpp:241 src/ui/SettingsDialog.cpp:369
+#: src/ui/SettingsDialog.cpp:314 src/ui/SettingsDialog.cpp:453
 msgid "Preview:"
 msgstr "Прыклад:"
 
-#: src/ui/SettingsDialog.cpp:247
+#: src/ui/SettingsDialog.cpp:320
 msgid "OK"
 msgstr "ОК"
 
-#: src/ui/SettingsDialog.cpp:248
+#: src/ui/SettingsDialog.cpp:321 src/ui/TactileControls.cpp:1476
 msgid "Cancel"
 msgstr "Адмена"
 
-#: src/ui/SettingsDialog.cpp:436
+#: src/ui/SettingsDialog.cpp:518
 msgid "The selected output folder does not exist."
 msgstr "Выбраная папка захавання не існуе."
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Active"
 msgstr "Актыўныя"
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "All"
 msgstr "Усе"
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Deleted"
 msgstr "Выдаленыя"
 
-#: src/ui/TactileControls.cpp:856
+#: src/ui/TactileControls.cpp:860
 msgid "Search author, title, series..."
 msgstr "Пошук па аўтары, назве, серыі..."
 
-#: src/ui/TactileControls.cpp:1197
+#: src/ui/TactileControls.cpp:1230
+msgid "Recent and saved searches"
+msgstr "Нядаўнія і захаваныя пошукі"
+
+#: src/ui/TactileControls.cpp:1234
 msgid "Clear search"
 msgstr "Ачысціць пошук"
 
-#: src/ui/TactileControls.cpp:1201
+#: src/ui/TactileControls.cpp:1238
 msgid "Search syntax and shortcuts (F1)"
 msgstr "Сінтаксіс пошуку і гарачыя клавішы (F1)"
 
-#: src/ui/TactileControls.cpp:1293
+#: src/ui/TactileControls.cpp:1338
+msgid "Toggle navigation panel (Ctrl+B)"
+msgstr "Паказаць або схаваць панэль навігацыі (Ctrl+B)"
+
+#: src/ui/TactileControls.cpp:1341
 msgid "Open an INPX library (Ctrl+O)"
 msgstr "Адкрыць бібліятэку INPX (Ctrl+O)"
 
-#: src/ui/TactileControls.cpp:1295
+#: src/ui/TactileControls.cpp:1343
 msgid "Save"
 msgstr "Захаваць"
 
-#: src/ui/TactileControls.cpp:1296
+#: src/ui/TactileControls.cpp:1344
 msgid "Save selected book (Ctrl+S)"
 msgstr "Захаваць выбраную кнігу (Ctrl+S)"
 
-#: src/ui/TactileControls.cpp:1299
+#: src/ui/TactileControls.cpp:1347
 msgid "Open output folder (Ctrl+Shift+O)"
 msgstr "Адкрыць папку захавання (Ctrl+Shift+O)"
 
-#: src/ui/TactileControls.cpp:1302
+#: src/ui/TactileControls.cpp:1350
 msgid "Settings (Ctrl+,)"
 msgstr "Налады (Ctrl+,)"
 
-#: src/ui/TactileControls.cpp:1305
+#: src/ui/TactileControls.cpp:1353
 msgid "Filter active or deleted books"
 msgstr "Фільтр актыўных і выдаленых кніг"
 
-#: src/ui/TactileControls.cpp:1308
+#: src/ui/TactileControls.cpp:1356
 msgid "Previous search (Alt+Left)"
 msgstr "Папярэдні пошук (Alt+Left)"
 
-#: src/ui/TactileControls.cpp:1312
+#: src/ui/TactileControls.cpp:1360
 msgid "Next search (Alt+Right)"
 msgstr "Наступны пошук (Alt+Right)"
 
-#: src/ui/TactileControls.cpp:1426
+#: src/ui/TactileControls.cpp:1479
 msgid "Dismiss"
 msgstr "Схаваць"
 
-#: src/ui/TactileControls.cpp:1602
+#: src/ui/TactileControls.cpp:1697
 #, c-format
 msgid "Format: %s"
 msgstr "Фармат: %s"
 
-#: src/ui/TactileControls.cpp:1745
+#: src/ui/TactileControls.cpp:1919
+msgid "Click to open OPDS Server settings"
+msgstr "Націсніце, каб адкрыць налады сервера OPDS"
+
+#: src/ui/TactileControls.cpp:1923
 msgid "Click to change default export format"
 msgstr "Націсніце, каб змяніць фармат экспарту па змаўчанні"
 
-#: src/ui/TactileControls.cpp:2053
+#: src/ui/TactileControls.cpp:2250
 msgid "Series:"
 msgstr "Серыя:"
 
-#: src/ui/TactileControls.cpp:2108
+#: src/ui/TactileControls.cpp:2305
 msgctxt "book status"
 msgid "Deleted"
 msgstr "Выдалена"
 
-#: src/books_export.cpp:45
+#: src/books_export.cpp:46
 msgid "Original format"
 msgstr "Зыходны фармат"
 
-#: src/books_export.cpp:46
+#: src/books_export.cpp:47
 msgid "FB2.ZIP"
 msgstr "FB2.ZIP"
 
-#: src/books_export.cpp:47
+#: src/books_export.cpp:48
 msgid "EPUB 2"
 msgstr "EPUB 2"
 
-#: src/books_export.cpp:48
+#: src/books_export.cpp:49
 msgid "EPUB 3 (Recommended / Send to Kindle)"
 msgstr "EPUB 3 (рэкамендуецца / Send to Kindle)"
 
-#: src/books_export.cpp:49
+#: src/books_export.cpp:50
 msgid "KEPUB (Kobo EPUB 2)"
 msgstr "KEPUB (Kobo EPUB 2)"
 
-#: src/books_export.cpp:50
+#: src/books_export.cpp:51
 msgid "KEPUB 3 (Kobo EPUB 3)"
 msgstr "KEPUB 3 (Kobo EPUB 3)"
 
-#: src/books_export.cpp:51
+#: src/books_export.cpp:52
 msgid "TXT (UTF-8)"
 msgstr "TXT (UTF-8)"
 
-#: src/books_export.cpp:52
+#: src/books_export.cpp:53
 msgid "Markdown (.md)"
 msgstr "Markdown (.md)"
 
-#: src/books_export.cpp:175
+#: src/books_export.cpp:146
 #, c-format
 msgid "converting from .%s to %s is not supported"
 msgstr "канвертацыя з .%s у %s не падтрымліваецца"
 
 #. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
-#: src/books_export.cpp:244
+#: src/books_export.cpp:183
 msgid "First author: last, first, and middle name"
 msgstr "Першы аўтар: прозвішча, імя і імя па бацьку"
 
-#: src/books_export.cpp:245
+#: src/books_export.cpp:184
 msgid "All authors separated by a comma"
 msgstr "Усе аўтары праз коску"
 
-#: src/books_export.cpp:246
+#: src/books_export.cpp:185
 msgid "Book title"
 msgstr "Назва кнігі"
 
-#: src/books_export.cpp:247
+#: src/books_export.cpp:186
 msgid "Series name"
 msgstr "Назва серыі"
 
-#: src/books_export.cpp:248
+#: src/books_export.cpp:187
 msgid "Number in the series"
 msgstr "Нумар у серыі"
 
-#: src/books_export.cpp:249
+#: src/books_export.cpp:188
 msgid "Library book id (recommended for unique file names)"
 msgstr ""
 "Ідэнтыфікатар кнігі ў бібліятэцы (рэкамендуецца для ўнікальнасці імёнаў)"
 
-#: src/books_export.cpp:250
+#: src/books_export.cpp:189
 msgid "Publication year"
 msgstr "Год выдання"
 
-#: src/books_export.cpp:251
+#: src/books_export.cpp:190
 msgid "Language code"
 msgstr "Код мовы"
 
-#: src/books_export.cpp:252
+#: src/books_export.cpp:191
 msgid "First genre code"
 msgstr "Код першага жанру"
 
-#: src/books_export.cpp:655
+#: src/books_export.cpp:249
 msgid "filename template is empty"
 msgstr "шаблон імя файла пусты"
 
-#: src/books_export.cpp:662
+#: src/books_export.cpp:286
+msgid "filename template does not allow nested '[' blocks"
+msgstr "шаблон імя файла не дапускае ўкладзеных блокаў '['"
+
+#: src/books_export.cpp:298
+msgid "filename template has an unexpected ']'"
+msgstr "у шаблоне імя файла выяўлена лішняя ']'"
+
+#: src/books_export.cpp:302
+msgid "conditional '[...]' block must contain at least one variable"
+msgstr "умоўны блок '[...]' мусіць утрымліваць прынамсі адну зменную"
+
+#: src/books_export.cpp:311
 msgid "filename template has an unexpected '}'"
 msgstr "у шаблоне імя файла выяўлена лішняя '}'"
 
-#: src/books_export.cpp:674
+#: src/books_export.cpp:319
 msgid "filename template has an unclosed variable"
 msgstr "у шаблоне імя файла ёсць незакрытая зменная"
 
-#: src/books_export.cpp:681
+#: src/books_export.cpp:325
 #, c-format
 msgid "unknown filename variable: %s"
 msgstr "невядомая зменная імя файла: %s"
 
-#: src/books_export.cpp:767
-#, c-format
-msgid "output directory does not exist: \"%s\""
-msgstr "папка захавання не існуе: «%s»"
+#: src/books_export.cpp:363
+msgid "filename template has an unclosed '[' block"
+msgstr "у шаблоне імя файла ёсць незакрыты блок '['"
 
-#: src/books_export.cpp:780
+#: src/books_export.cpp:1224
 #, c-format
 msgid "source archive does not exist: \"%s\""
 msgstr "зыходны архіў не існуе: «%s»"
 
-#: src/books_export.cpp:906
+#: src/books_export.cpp:1359
+#, c-format
+msgid "can not create directory \"%s\": %s"
+msgstr "не ўдалося стварыць папку «%s»: %s"
+
+#: src/books_export.cpp:1381
 msgid "the temporary file already exists"
 msgstr "часовы файл ужо існуе"
 
-#: src/books_export.cpp:909
+#: src/books_export.cpp:1383
 #, c-format
 msgid "can not create file \"%s\": %s"
 msgstr "не ўдалося стварыць файл «%s»: %s"
 
-#: src/books_export.cpp:920
+#: src/books_export.cpp:1395
 #, c-format
 msgid "can not write file: \"%s\""
 msgstr "не ўдалося запісаць файл: «%s»"
 
-#: src/books_export.cpp:952
+#: src/books_export.cpp:1405
 #, c-format
-msgid ""
-"can not replace file \"%s\": \"%s\" already exists or can not be checked"
-msgstr ""
-"не ўдалося замяніць файл «%s»: «%s» ужо існуе або недаступны для праверкі"
+msgid "can not replace file \"%s\": target is a directory"
+msgstr "не ўдалося замяніць файл «%s»: мэтавы шлях з'яўляецца папкай"
 
-#: src/books_export.cpp:980
-#, c-format
-msgid ""
-"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
-"is kept as \"%s\""
-msgstr ""
-"не ўдалося замяніць файл «%s»: %s; аднавіць папярэдні файл не ўдалося (%s), "
-"ён захаваны як «%s»"
-
-#: src/books_export.cpp:998
+#: src/books_export.cpp:1411
 #, c-format
 msgid "can not replace file \"%s\": %s"
 msgstr "не ўдалося замяніць файл «%s»: %s"
+
+#: src/books_export.cpp:1448
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "папка захавання не існуе: «%s»"
 
 #: src/inpx/book_source.hpp:14
 #, c-format
@@ -1048,7 +2648,7 @@ msgstr "у кнігі %u не пазначана імя файла"
 msgid "can not stat archive \"%s\": %s"
 msgstr "не ўдалося атрымаць звесткі пра архіў «%s»: %s"
 
-#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:49
 #, c-format
 msgid "can not open archive \"%s\""
 msgstr "не ўдалося адкрыць архіў «%s»"
@@ -1067,14 +2667,6 @@ msgstr "Ніводзін рабочы паток не змог загрузіц�
 msgid "Can not read the INPX archive: %s"
 msgstr "Не ўдалося прачытаць архіў INPX: %s"
 
-#: src/inpx/inpx_loader.hpp:721
-msgid "Unknown collection info"
-msgstr "Невядомая калекцыя"
-
-#: src/inpx/inpx_loader.hpp:722
-msgid "Unknown version info"
-msgstr "Невядомая версія"
-
 #: src/inpx/inpx_loader.hpp:778
 msgid "Can not find inp files in inpx archive"
 msgstr "У архіве INPX не знойдзены файлы .inp"
@@ -1083,30 +2675,56 @@ msgstr "У архіве INPX не знойдзены файлы .inp"
 msgid "No data for thread workers"
 msgstr "Няма даных для рабочых патокаў"
 
-#: src/inpx/zip_reader.hpp:43
+#: src/inpx/zip_reader.hpp:58
 #, c-format
 msgid "can not read archive \"%s\": %s"
 msgstr "не ўдалося прачытаць архіў «%s»: %s"
 
-#: src/inpx/zip_reader.hpp:61
+#: src/inpx/zip_reader.hpp:76
 msgid "archive is empty"
 msgstr "архіў пусты"
 
-#: src/inpx/zip_reader.hpp:68
+#: src/inpx/zip_reader.hpp:83
 #, c-format
 msgid "can not read archive from memory: %s"
 msgstr "не ўдалося прачытаць архіў з памяці: %s"
 
-#: src/inpx/zip_reader.hpp:105
+#: src/inpx/zip_reader.hpp:120
 msgid "archive is not open"
 msgstr "архіў не адкрыты"
 
-#: src/inpx/zip_reader.hpp:113
+#: src/inpx/zip_reader.hpp:128
 #, c-format
 msgid "member not found: \"%s\""
 msgstr "файл у архіве не знойдзены: «%s»"
 
-#: src/inpx/zip_reader.hpp:126
+#: src/inpx/zip_reader.hpp:141
 #, c-format
 msgid "member is too large: \"%s\""
 msgstr "файл у архіве занадта вялікі: «%s»"
+
+#~ msgid "Sorting..."
+#~ msgstr "Сартаванне..."
+
+#~ msgid "File name template:"
+#~ msgstr "Шаблон імя файла:"
+
+#, c-format
+#~ msgid ""
+#~ "can not replace file \"%s\": \"%s\" already exists or can not be checked"
+#~ msgstr ""
+#~ "не ўдалося замяніць файл «%s»: «%s» ужо існуе або недаступны для праверкі"
+
+#, c-format
+#~ msgid ""
+#~ "can not replace file \"%s\": %s; restoring the previous file failed (%s), "
+#~ "it is kept as \"%s\""
+#~ msgstr ""
+#~ "не ўдалося замяніць файл «%s»: %s; аднавіць папярэдні файл не ўдалося "
+#~ "(%s), ён захаваны як «%s»"
+
+#~ msgid "Unknown collection info"
+#~ msgstr "Невядомая калекцыя"
+
+#~ msgid "Unknown version info"
+#~ msgstr "Невядомая версія"

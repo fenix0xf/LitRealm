@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:19+0100\n"
+"POT-Creation-Date: 2026-12-24 22:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,28 +38,46 @@ msgstr ""
 msgid "FB2 is empty"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:50
+#: src/ui/BookListCtrl.cpp:112 src/ui/MainFrame.cpp:1051
 msgid "Author"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:51
+#: src/ui/BookListCtrl.cpp:113 src/ui/MainFrame.cpp:1051
 msgid "Title"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:52
+#: src/ui/BookListCtrl.cpp:114 src/ui/FacetSidebar.cpp:246
+#: src/ui/MainFrame.cpp:1051
 msgid "Series"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:53
+#: src/ui/BookListCtrl.cpp:115 src/ui/MainFrame.cpp:1051
 msgid "Year"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:54
+#: src/ui/BookListCtrl.cpp:116 src/ui/MainFrame.cpp:1051
 msgid "Lang"
 msgstr ""
 
-#: src/ui/BookListCtrl.cpp:55
+#: src/ui/BookListCtrl.cpp:117 src/ui/MainFrame.cpp:1052
 msgid "Size"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:118 src/ui/MainFrame.cpp:1052
+msgid "Rating"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:119 src/ui/MainFrame.cpp:1052
+msgid "Format"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:120 src/ui/MainFrame.cpp:1052
+msgid "Genre"
+msgstr ""
+
+#: src/ui/BookListCtrl.cpp:121 src/ui/MainFrame.cpp:1052
+#: src/ui/MainFrame.cpp:2290
+msgid "Date"
 msgstr ""
 
 #: src/ui/CoverCanvas.cpp:70
@@ -70,7 +88,87 @@ msgstr ""
 msgid "Click to view full cover"
 msgstr ""
 
-#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+#: src/ui/FacetSidebar.cpp:51
+msgid "Filter..."
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:54
+msgid "Count"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:55
+msgid "A-Z"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:244 src/ui/MainFrame.cpp:2287
+msgid "Genres"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:245 src/ui/MainFrame.cpp:2275
+msgid "Authors"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:247
+msgid "My Library"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:248
+msgid "Languages & Formats"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:407 src/ui/FacetSidebar.cpp:408
+#: src/ui/FacetSidebar.cpp:474 src/ui/FacetSidebar.cpp:475
+msgid "Loading..."
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:430
+msgid "Favorites"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:431 src/ui/MainFrame.cpp:1133
+#: src/ui/MainFrame.cpp:2189 src/ui/MainFrame.cpp:2817
+msgid "Want to read"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:432 src/ui/MainFrame.cpp:1134
+#: src/ui/MainFrame.cpp:2190 src/ui/MainFrame.cpp:2818
+msgid "Reading"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:433 src/ui/MainFrame.cpp:1135
+#: src/ui/MainFrame.cpp:2191 src/ui/MainFrame.cpp:2819
+msgid "Read"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:434
+msgid "With notes"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:440
+msgid "Shelf"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:509
+msgid "Filter by this item"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:510
+msgid "Add to current search (Ctrl+Click)"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:511
+msgid "Exclude from search (Shift+Click)"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:576
+msgid "Languages"
+msgstr ""
+
+#: src/ui/FacetSidebar.cpp:589
+msgid "Formats"
+msgstr ""
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2427
 msgid "Unknown author"
 msgstr ""
 
@@ -96,517 +194,1791 @@ msgstr ""
 msgid "Original"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:184 src/ui/TactileControls.cpp:1424
+#: src/ui/Genres.cpp:15
+msgid "Science Fiction & Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:16
+msgid "Detective & Thriller"
+msgstr ""
+
+#: src/ui/Genres.cpp:17 src/ui/Genres.cpp:185
+msgid "Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:18 src/ui/Genres.cpp:144
+msgid "Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:19 src/ui/Genres.cpp:44
+msgid "Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:20
+msgid "Children's"
+msgstr ""
+
+#: src/ui/Genres.cpp:21
+msgid "Poetry & Drama"
+msgstr ""
+
+#: src/ui/Genres.cpp:22
+msgid "Antique & Classics"
+msgstr ""
+
+#: src/ui/Genres.cpp:23
+msgid "Science & Education"
+msgstr ""
+
+#: src/ui/Genres.cpp:24
+msgid "Computers & Internet"
+msgstr ""
+
+#: src/ui/Genres.cpp:25 src/ui/Genres.cpp:208
+msgid "Reference"
+msgstr ""
+
+#: src/ui/Genres.cpp:26
+msgid "Religion & Esoterics"
+msgstr ""
+
+#: src/ui/Genres.cpp:27 src/ui/Genres.cpp:132
+msgid "Humor"
+msgstr ""
+
+#: src/ui/Genres.cpp:28
+msgid "Home & Hobby"
+msgstr ""
+
+#: src/ui/Genres.cpp:29
+msgid "Nonfiction & Documentary"
+msgstr ""
+
+#: src/ui/Genres.cpp:30 src/ui/Genres.cpp:169
+msgid "Other"
+msgstr ""
+
+#: src/ui/Genres.cpp:36
+msgid "Nature & Animals"
+msgstr ""
+
+#: src/ui/Genres.cpp:37
+msgid "Travel & Geography"
+msgstr ""
+
+#: src/ui/Genres.cpp:38
+msgid "Historical Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:39
+msgid "Native American Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:40
+msgid "Maritime Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:41
+msgid "Modern Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:42
+msgid "Adventure Stories"
+msgstr ""
+
+#: src/ui/Genres.cpp:43
+msgid "Western"
+msgstr ""
+
+#: src/ui/Genres.cpp:45
+msgid "Antique Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:46
+msgid "Ancient Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:47
+msgid "Ancient Eastern Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:48
+msgid "Ancient European Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:49
+msgid "Myths, Legends & Epics"
+msgstr ""
+
+#: src/ui/Genres.cpp:50
+msgid "Old Russian Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:51
+msgid "Aphorisms & Quotes"
+msgstr ""
+
+#: src/ui/Genres.cpp:52
+msgid "Architecture"
+msgstr ""
+
+#: src/ui/Genres.cpp:53
+msgid "Art Criticism"
+msgstr ""
+
+#: src/ui/Genres.cpp:54
+msgid "World Culture & Art"
+msgstr ""
+
+#: src/ui/Genres.cpp:55
+msgid "Astrology"
+msgstr ""
+
+#: src/ui/Genres.cpp:56
+msgid "Business & Finance"
+msgstr ""
+
+#: src/ui/Genres.cpp:57
+msgid "Traffic Regulations"
+msgstr ""
+
+#: src/ui/Genres.cpp:58
+msgid "Banking"
+msgstr ""
+
+#: src/ui/Genres.cpp:59
+msgid "Children's Adventure"
+msgstr ""
+
+#: src/ui/Genres.cpp:60
+msgid "Children's Classics"
+msgstr ""
+
+#: src/ui/Genres.cpp:61
+msgid "Children's Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:62
+msgid "Children's Educational"
+msgstr ""
+
+#: src/ui/Genres.cpp:63
+msgid "Children's Folklore"
+msgstr ""
+
+#: src/ui/Genres.cpp:64
+msgid "Children's Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:65
+msgid "Children's Sci-Fi & Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:66
+msgid "Fairy Tales"
+msgstr ""
+
+#: src/ui/Genres.cpp:67
+msgid "Russian Fairy Tales"
+msgstr ""
+
+#: src/ui/Genres.cpp:68
+msgid "Children's Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:69
+msgid "Children's Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:70
+msgid "Cinema"
+msgstr ""
+
+#: src/ui/Genres.cpp:71
+msgid "Comedy"
+msgstr ""
+
+#: src/ui/Genres.cpp:72
+msgid "Comics & Manga"
+msgstr ""
+
+#: src/ui/Genres.cpp:73
+msgid "Databases"
+msgstr ""
+
+#: src/ui/Genres.cpp:74
+msgid "Digital Signal Processing"
+msgstr ""
+
+#: src/ui/Genres.cpp:75
+msgid "Computer Hardware"
+msgstr ""
+
+#: src/ui/Genres.cpp:76
+msgid "OS & Networking"
+msgstr ""
+
+#: src/ui/Genres.cpp:77
+msgid "Programming"
+msgstr ""
+
+#: src/ui/Genres.cpp:78
+msgid "Software"
+msgstr ""
+
+#: src/ui/Genres.cpp:79
+msgid "Internet & Web"
+msgstr ""
+
+#: src/ui/Genres.cpp:80
+msgid "Computers"
+msgstr ""
+
+#: src/ui/Genres.cpp:81
+msgid "Art & Design"
+msgstr ""
+
+#: src/ui/Genres.cpp:82
+msgid "Action"
+msgstr ""
+
+#: src/ui/Genres.cpp:83
+msgid "Classic Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:84
+msgid "Cozy Mystery"
+msgstr ""
+
+#: src/ui/Genres.cpp:85
+msgid "Crime Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:86
+msgid "Espionage"
+msgstr ""
+
+#: src/ui/Genres.cpp:87
+msgid "Hard-Boiled Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:88
+msgid "Historical Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:89
+msgid "Ironic Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:90
+msgid "Maniacs & Serial Killers"
+msgstr ""
+
+#: src/ui/Genres.cpp:91
+msgid "Police Procedural"
+msgstr ""
+
+#: src/ui/Genres.cpp:92
+msgid "Political Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:93
+msgid "Soviet Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:94
+msgid "Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:95
+msgid "Dissident Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:96
+msgid "Drama"
+msgstr ""
+
+#: src/ui/Genres.cpp:97
+msgid "Antique Drama"
+msgstr ""
+
+#: src/ui/Genres.cpp:98
+msgid "Dramaturgy"
+msgstr ""
+
+#: src/ui/Genres.cpp:99
+msgid "Economics"
+msgstr ""
+
+#: src/ui/Genres.cpp:100
+msgid "Economics Reference"
+msgstr ""
+
+#: src/ui/Genres.cpp:101
+msgid "Epic Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:102
+msgid "Epistolary Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:103
+msgid "History of Technology"
+msgstr ""
+
+#: src/ui/Genres.cpp:104
+msgid "Essays"
+msgstr ""
+
+#: src/ui/Genres.cpp:105
+msgid "Extreme Sports"
+msgstr ""
+
+#: src/ui/Genres.cpp:106
+msgid "Mythological Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:107
+msgid "Fanfiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:108
+msgid "Alternate History Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:109
+msgid "Folk Songs"
+msgstr ""
+
+#: src/ui/Genres.cpp:110
+msgid "Folk Tales"
+msgstr ""
+
+#: src/ui/Genres.cpp:111
+msgid "Folklore"
+msgstr ""
+
+#: src/ui/Genres.cpp:112
+msgid "Foreign Classics"
+msgstr ""
+
+#: src/ui/Genres.cpp:113
+msgid "Foreign Children's Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:114
+msgid "Foreign Contemporary Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:115
+msgid "Foreign Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:116
+msgid "Foreign Sci-Fi"
+msgstr ""
+
+#: src/ui/Genres.cpp:117
+msgid "Travel Guides"
+msgstr ""
+
+#: src/ui/Genres.cpp:118
+msgid "Gothic Novel"
+msgstr ""
+
+#: src/ui/Genres.cpp:119
+msgid "Novella"
+msgstr ""
+
+#: src/ui/Genres.cpp:120
+msgid "Home & Family"
+msgstr ""
+
+#: src/ui/Genres.cpp:121
+msgid "Collecting"
+msgstr ""
+
+#: src/ui/Genres.cpp:122
+msgid "Cooking"
+msgstr ""
+
+#: src/ui/Genres.cpp:123
+msgid "Crafts & Hobbies"
+msgstr ""
+
+#: src/ui/Genres.cpp:124
+msgid "DIY & Repair"
+msgstr ""
+
+#: src/ui/Genres.cpp:125
+msgid "Entertainment & Games"
+msgstr ""
+
+#: src/ui/Genres.cpp:126
+msgid "Gardening"
+msgstr ""
+
+#: src/ui/Genres.cpp:127
+msgid "Health"
+msgstr ""
+
+#: src/ui/Genres.cpp:128
+msgid "Pets"
+msgstr ""
+
+#: src/ui/Genres.cpp:129
+msgid "Erotica & Sex"
+msgstr ""
+
+#: src/ui/Genres.cpp:130
+msgid "Sports"
+msgstr ""
+
+#: src/ui/Genres.cpp:131
+msgid "Chrono-Opera"
+msgstr ""
+
+#: src/ui/Genres.cpp:133
+msgid "Jokes & Anecdotes"
+msgstr ""
+
+#: src/ui/Genres.cpp:134
+msgid "Humorous Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:135
+msgid "Humorous Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:136
+msgid "Satire"
+msgstr ""
+
+#: src/ui/Genres.cpp:137
+msgid "Humorous Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:138
+msgid "Fiction in Verse"
+msgstr ""
+
+#: src/ui/Genres.cpp:139
+msgid "Career & Job Hunting"
+msgstr ""
+
+#: src/ui/Genres.cpp:140
+msgid "Limericks & Short Verse"
+msgstr ""
+
+#: src/ui/Genres.cpp:141
+msgid "18th Century Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:142
+msgid "19th Century Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:143
+msgid "20th Century Literature"
+msgstr ""
+
+#: src/ui/Genres.cpp:145
+msgid "Contemporary Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:146
+msgid "Romantic Suspense"
+msgstr ""
+
+#: src/ui/Genres.cpp:147
+msgid "Erotica"
+msgstr ""
+
+#: src/ui/Genres.cpp:148
+msgid "Explicit Erotica"
+msgstr ""
+
+#: src/ui/Genres.cpp:149
+msgid "Historical Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:150
+msgid "Sci-Fi & Fantasy Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:151
+msgid "Short Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:152
+msgid "Lyric Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:153
+msgid "Management"
+msgstr ""
+
+#: src/ui/Genres.cpp:154
+msgid "Marketing & PR"
+msgstr ""
+
+#: src/ui/Genres.cpp:155
+msgid "Military Affairs"
+msgstr ""
+
+#: src/ui/Genres.cpp:156
+msgid "Military History"
+msgstr ""
+
+#: src/ui/Genres.cpp:157
+msgid "Special Forces & Intelligence"
+msgstr ""
+
+#: src/ui/Genres.cpp:158
+msgid "Weapons & Armament"
+msgstr ""
+
+#: src/ui/Genres.cpp:159
+msgid "Modern Fairy Tales"
+msgstr ""
+
+#: src/ui/Genres.cpp:160
+msgid "Music"
+msgstr ""
+
+#: src/ui/Genres.cpp:161
+msgid "Web Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:162
+msgid "Biographies & Memoirs"
+msgstr ""
+
+#: src/ui/Genres.cpp:163
+msgid "Literary Criticism"
+msgstr ""
+
+#: src/ui/Genres.cpp:164
+msgid "Military Documentary"
+msgstr ""
+
+#: src/ui/Genres.cpp:165
+msgid "Journalism & Publicism"
+msgstr ""
+
+#: src/ui/Genres.cpp:166
+msgid "Nonfiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:167
+msgid "Diaries & Notes"
+msgstr ""
+
+#: src/ui/Genres.cpp:168
+msgid "Organizational Behavior"
+msgstr ""
+
+#: src/ui/Genres.cpp:170
+msgid "Painting & Graphics"
+msgstr ""
+
+#: src/ui/Genres.cpp:171
+msgid "Palindromes"
+msgstr ""
+
+#: src/ui/Genres.cpp:172
+msgid "Periodicals & Magazines"
+msgstr ""
+
+#: src/ui/Genres.cpp:173
+msgid "Personal Finance"
+msgstr ""
+
+#: src/ui/Genres.cpp:174
+msgid "Narrative Poem"
+msgstr ""
+
+#: src/ui/Genres.cpp:175
+msgid "Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:176
+msgid "Classical Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:177
+msgid "Eastern Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:178
+msgid "Foreign Classical Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:179
+msgid "Foreign Modern Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:180
+msgid "Modern Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:181
+msgid "Russian Classical Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:182
+msgid "Russian Modern Poetry"
+msgstr ""
+
+#: src/ui/Genres.cpp:183
+msgid "Portal Fantasy & Time Travel"
+msgstr ""
+
+#: src/ui/Genres.cpp:184
+msgid "Popular Business"
+msgstr ""
+
+#: src/ui/Genres.cpp:186
+msgid "Absurdist Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:187
+msgid "Classical Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:188
+msgid "Contemporary Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:189
+msgid "Counterculture"
+msgstr ""
+
+#: src/ui/Genres.cpp:190
+msgid "Gamebooks"
+msgstr ""
+
+#: src/ui/Genres.cpp:191
+msgid "Historical Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:192
+msgid "Magical Realism"
+msgstr ""
+
+#: src/ui/Genres.cpp:193
+msgid "War Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:194
+msgid "Experimental Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:195
+msgid "Russian Classical Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:196
+msgid "Soviet Classical Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:197
+msgid "Altruism & Ethics"
+msgstr ""
+
+#: src/ui/Genres.cpp:198
+msgid "Child Psychology"
+msgstr ""
+
+#: src/ui/Genres.cpp:199
+msgid "General Psychology"
+msgstr ""
+
+#: src/ui/Genres.cpp:200
+msgid "Self-Improvement"
+msgstr ""
+
+#: src/ui/Genres.cpp:201
+msgid "Family Psychology"
+msgstr ""
+
+#: src/ui/Genres.cpp:202
+msgid "Social Psychology"
+msgstr ""
+
+#: src/ui/Genres.cpp:203
+msgid "Psychotherapy"
+msgstr ""
+
+#: src/ui/Genres.cpp:204
+msgid "Dictionaries"
+msgstr ""
+
+#: src/ui/Genres.cpp:205
+msgid "Encyclopedias"
+msgstr ""
+
+#: src/ui/Genres.cpp:206
+msgid "Guides & Manuals"
+msgstr ""
+
+#: src/ui/Genres.cpp:207
+msgid "Reference Books"
+msgstr ""
+
+#: src/ui/Genres.cpp:209
+msgid "Religion"
+msgstr ""
+
+#: src/ui/Genres.cpp:210
+msgid "Buddhism"
+msgstr ""
+
+#: src/ui/Genres.cpp:211
+msgid "Catholicism"
+msgstr ""
+
+#: src/ui/Genres.cpp:212
+msgid "Christianity"
+msgstr ""
+
+#: src/ui/Genres.cpp:213
+msgid "Esoterics"
+msgstr ""
+
+#: src/ui/Genres.cpp:214
+msgid "Hinduism"
+msgstr ""
+
+#: src/ui/Genres.cpp:215
+msgid "Islam"
+msgstr ""
+
+#: src/ui/Genres.cpp:216
+msgid "Judaism"
+msgstr ""
+
+#: src/ui/Genres.cpp:217
+msgid "Orthodoxy"
+msgstr ""
+
+#: src/ui/Genres.cpp:218
+msgid "Paganism"
+msgstr ""
+
+#: src/ui/Genres.cpp:219
+msgid "Protestantism"
+msgstr ""
+
+#: src/ui/Genres.cpp:220
+msgid "Religious Studies"
+msgstr ""
+
+#: src/ui/Genres.cpp:221
+msgid "Self-Development"
+msgstr ""
+
+#: src/ui/Genres.cpp:222
+msgid "Russian Contemporary Prose"
+msgstr ""
+
+#: src/ui/Genres.cpp:223
+msgid "Slavic & Russian Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:224
+msgid "Family Sagas"
+msgstr ""
+
+#: src/ui/Genres.cpp:225
+msgid "Self-Published"
+msgstr ""
+
+#: src/ui/Genres.cpp:226
+msgid "Abstracts & Theses"
+msgstr ""
+
+#: src/ui/Genres.cpp:227
+msgid "Analytical Chemistry"
+msgstr ""
+
+#: src/ui/Genres.cpp:228
+msgid "Biochemistry"
+msgstr ""
+
+#: src/ui/Genres.cpp:229
+msgid "Biology"
+msgstr ""
+
+#: src/ui/Genres.cpp:230
+msgid "Biophysics"
+msgstr ""
+
+#: src/ui/Genres.cpp:231
+msgid "Botany"
+msgstr ""
+
+#: src/ui/Genres.cpp:232
+msgid "Construction & Civil Engineering"
+msgstr ""
+
+#: src/ui/Genres.cpp:233
+msgid "Business Studies"
+msgstr ""
+
+#: src/ui/Genres.cpp:234
+msgid "Chemistry"
+msgstr ""
+
+#: src/ui/Genres.cpp:235
+msgid "Astronomy & Space"
+msgstr ""
+
+#: src/ui/Genres.cpp:236
+msgid "Cultural Studies"
+msgstr ""
+
+#: src/ui/Genres.cpp:237
+msgid "Ecology"
+msgstr ""
+
+#: src/ui/Genres.cpp:238
+msgid "Economics & Theory"
+msgstr ""
+
+#: src/ui/Genres.cpp:239
+msgid "Geology & Geography"
+msgstr ""
+
+#: src/ui/Genres.cpp:240
+msgid "History"
+msgstr ""
+
+#: src/ui/Genres.cpp:241
+msgid "Law & Jurisprudence"
+msgstr ""
+
+#: src/ui/Genres.cpp:242
+msgid "Linguistics"
+msgstr ""
+
+#: src/ui/Genres.cpp:243
+msgid "Mathematics"
+msgstr ""
+
+#: src/ui/Genres.cpp:244
+msgid "Medicine"
+msgstr ""
+
+#: src/ui/Genres.cpp:245
+msgid "Alternative Medicine"
+msgstr ""
+
+#: src/ui/Genres.cpp:246
+msgid "Metallurgy"
+msgstr ""
+
+#: src/ui/Genres.cpp:247
+msgid "Organic Chemistry"
+msgstr ""
+
+#: src/ui/Genres.cpp:248
+msgid "Oriental Studies"
+msgstr ""
+
+#: src/ui/Genres.cpp:249
+msgid "Pedagogy"
+msgstr ""
+
+#: src/ui/Genres.cpp:250
+msgid "Philology"
+msgstr ""
+
+#: src/ui/Genres.cpp:251
+msgid "Philosophy"
+msgstr ""
+
+#: src/ui/Genres.cpp:252
+msgid "Physics"
+msgstr ""
+
+#: src/ui/Genres.cpp:253
+msgid "Physical Chemistry"
+msgstr ""
+
+#: src/ui/Genres.cpp:254
+msgid "Political Science"
+msgstr ""
+
+#: src/ui/Genres.cpp:255
+msgid "Popular Science"
+msgstr ""
+
+#: src/ui/Genres.cpp:256
+msgid "Psychology"
+msgstr ""
+
+#: src/ui/Genres.cpp:257
+msgid "Radio Electronics"
+msgstr ""
+
+#: src/ui/Genres.cpp:258
+msgid "Religious History"
+msgstr ""
+
+#: src/ui/Genres.cpp:259
+msgid "Social Studies"
+msgstr ""
+
+#: src/ui/Genres.cpp:260
+msgid "State & Law"
+msgstr ""
+
+#: src/ui/Genres.cpp:261
+msgid "Engineering & Technology"
+msgstr ""
+
+#: src/ui/Genres.cpp:262
+msgid "Textbooks"
+msgstr ""
+
+#: src/ui/Genres.cpp:263
+msgid "Alternative Theories"
+msgstr ""
+
+#: src/ui/Genres.cpp:264
+msgid "Transport & Aviation"
+msgstr ""
+
+#: src/ui/Genres.cpp:265
+msgid "Veterinary Science"
+msgstr ""
+
+#: src/ui/Genres.cpp:266
+msgid "Zoology"
+msgstr ""
+
+#: src/ui/Genres.cpp:267
+msgid "Science"
+msgstr ""
+
+#: src/ui/Genres.cpp:268
+msgid "Screenplays"
+msgstr ""
+
+#: src/ui/Genres.cpp:269
+msgid "Science Fiction"
+msgstr ""
+
+#: src/ui/Genres.cpp:270
+msgid "Sci-Fi Action"
+msgstr ""
+
+#: src/ui/Genres.cpp:271
+msgid "Cyberpunk"
+msgstr ""
+
+#: src/ui/Genres.cpp:272
+msgid "Sci-Fi Detective"
+msgstr ""
+
+#: src/ui/Genres.cpp:273
+msgid "Epic Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:274
+msgid "Other Sci-Fi"
+msgstr ""
+
+#: src/ui/Genres.cpp:275
+msgid "Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:276
+msgid "Urban Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:277
+msgid "Heroic Fantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:278
+msgid "Alternate History"
+msgstr ""
+
+#: src/ui/Genres.cpp:279
+msgid "Horror"
+msgstr ""
+
+#: src/ui/Genres.cpp:280
+msgid "Humorous Sci-Fi"
+msgstr ""
+
+#: src/ui/Genres.cpp:281
+msgid "Ironic Sci-Fi"
+msgstr ""
+
+#: src/ui/Genres.cpp:282
+msgid "LitRPG"
+msgstr ""
+
+#: src/ui/Genres.cpp:283
+msgid "Mysticism"
+msgstr ""
+
+#: src/ui/Genres.cpp:284
+msgid "Post-Apocalyptic"
+msgstr ""
+
+#: src/ui/Genres.cpp:285
+msgid "RealRPG"
+msgstr ""
+
+#: src/ui/Genres.cpp:286
+msgid "Social Sci-Fi"
+msgstr ""
+
+#: src/ui/Genres.cpp:287 src/ui/Genres.cpp:288
+msgid "Space Opera"
+msgstr ""
+
+#: src/ui/Genres.cpp:289
+msgid "Steampunk"
+msgstr ""
+
+#: src/ui/Genres.cpp:290
+msgid "Technofantasy"
+msgstr ""
+
+#: src/ui/Genres.cpp:291
+msgid "Short Stories"
+msgstr ""
+
+#: src/ui/Genres.cpp:292
+msgid "Song Lyrics"
+msgstr ""
+
+#: src/ui/Genres.cpp:293
+msgid "Short Story"
+msgstr ""
+
+#: src/ui/Genres.cpp:294
+msgid "Chivalric Romance"
+msgstr ""
+
+#: src/ui/Genres.cpp:295
+msgid "Theatre"
+msgstr ""
+
+#: src/ui/Genres.cpp:296
+msgid "Thriller"
+msgstr ""
+
+#: src/ui/Genres.cpp:297
+msgid "Legal Thriller"
+msgstr ""
+
+#: src/ui/Genres.cpp:298
+msgid "Medical Thriller"
+msgstr ""
+
+#: src/ui/Genres.cpp:299
+msgid "Techno-Thriller"
+msgstr ""
+
+#: src/ui/Genres.cpp:300
+msgid "Tragedy"
+msgstr ""
+
+#: src/ui/Genres.cpp:301
+msgid "Unfinished"
+msgstr ""
+
+#: src/ui/Genres.cpp:302
+msgid "Uncategorized"
+msgstr ""
+
+#: src/ui/Genres.cpp:303
+msgid "Vaudeville"
+msgstr ""
+
+#: src/ui/Genres.cpp:304
+msgid "Visual Arts"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:341 src/ui/TactileControls.cpp:1475
 msgid "Open folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:184 src/ui/MainFrame.cpp:246 src/ui/MainFrame.cpp:332
+#: src/ui/MainFrame.cpp:341 src/ui/MainFrame.cpp:483 src/ui/MainFrame.cpp:569
+#: src/ui/MainFrame.cpp:3974 src/ui/OpdsDialog.cpp:290
 msgid "Close"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:192
+#: src/ui/MainFrame.cpp:415
 msgid "Search syntax and shortcuts"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:208
+#: src/ui/MainFrame.cpp:431
 msgid "Search operators"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:210
+#: src/ui/MainFrame.cpp:433
 msgid ""
-"Each plain word must contain at least 3 characters. Prefix any clause with "
-"'-' to exclude matches, and wrap multi-word values in quotes."
+"While typing, each plain word needs at least 3 characters; press Enter to "
+"search 1-2 character words (matched at word boundaries). Prefix any clause "
+"with '-' to exclude, use uppercase OR between branches, and wrap multi-word "
+"values in quotes."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:217
+#: src/ui/MainFrame.cpp:440
 msgid "Match author name (short initials allowed with full name)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:218
+#: src/ui/MainFrame.cpp:441
 msgid "Match book title"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:219
+#: src/ui/MainFrame.cpp:442
 msgid "Match series name"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:220
+#: src/ui/MainFrame.cpp:443
 msgid "Filter by genre code"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:221
+#: src/ui/MainFrame.cpp:444
+msgid "Filter by top-level genre group"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:445
 msgid "Filter by language code"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:222
+#: src/ui/MainFrame.cpp:446
 msgid "Filter by file extension"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:223
+#: src/ui/MainFrame.cpp:447
 msgid "Publication year or range (2020.., ..2010, 2018)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:224
+#: src/ui/MainFrame.cpp:448
 msgid "Rating value or range (0..5)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:225
+#: src/ui/MainFrame.cpp:449
+msgid "File size or range (units: b, k/kb, m/mb, g/gb)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:450
+msgid "Match exact library book ID"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:451
+msgid "Filter favorite books (fav:1 or fav:0)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:452
+msgid "Filter by reading status (want, reading, read, none)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:453
+msgid "Filter by user shelf"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:454
+msgid "Filter by personal rating (0..5)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:455
+msgid "Books with a personal note"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:456
+msgid "Match either branch (uppercase OR outside quotes)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:457
 msgid "Exclude matching books"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:228
+#: src/ui/MainFrame.cpp:460
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:230
+#: src/ui/MainFrame.cpp:462
 msgid "Focus search field"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:231
+#: src/ui/MainFrame.cpp:463
+msgid "Run search immediately (including 1-2 character words)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:464
 msgid "Clear search or return focus to book list"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:232
+#: src/ui/MainFrame.cpp:465
 msgid "Move from search field to book list"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:233
+#: src/ui/MainFrame.cpp:466
+msgid "Select all visible books in the list"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:467
+msgid "Toggle navigation panel"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:468
+msgid "Toggle favorite for selected book(s)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:469
 msgid "Navigate search history"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:234 src/ui/MainFrame.cpp:860
+#: src/ui/MainFrame.cpp:470 src/ui/MainFrame.cpp:1353
 msgid "Open INPX library"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:235
+#: src/ui/MainFrame.cpp:471
 msgid "Save selected book(s)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:236
-msgid "Open selected book in system reader"
+#: src/ui/MainFrame.cpp:472
+msgid "Save selected book(s) to another folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:237
+#: src/ui/MainFrame.cpp:473
+msgid "Open selected book in configured/system reader"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:474
 msgid "Open configured output folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:238
+#: src/ui/MainFrame.cpp:475
 msgid "Open Settings"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:239
+#: src/ui/MainFrame.cpp:476
 msgid "Show this help"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:262
+#: src/ui/MainFrame.cpp:499
 msgid "About LitRealm"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:297
+#: src/ui/MainFrame.cpp:534
 msgid "A fast desktop browser and converter for local INPX book libraries."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:302
+#: src/ui/MainFrame.cpp:539
 msgid ""
 "Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
 "TXT, Markdown."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:321
+#: src/ui/MainFrame.cpp:558
 msgid "Version:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:322
+#: src/ui/MainFrame.cpp:559
 msgid "Commit:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:323
+#: src/ui/MainFrame.cpp:560
 msgid "Built:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:324
+#: src/ui/MainFrame.cpp:561
 msgid "Author:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:325
+#: src/ui/MainFrame.cpp:562
 msgid "License:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:606
+#: src/ui/MainFrame.cpp:627
+msgid "Drop a single .inpx library file to open it"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:861
+msgid "Cancelling export..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1005
 msgid "Open..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:609
+#: src/ui/MainFrame.cpp:1008
 msgid "Recent libraries"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:612 src/ui/MainFrame.cpp:2006 src/ui/MainFrame.cpp:2380
-#: src/ui/MainFrame.cpp:2389
+#: src/ui/MainFrame.cpp:1011 src/ui/MainFrame.cpp:2780
+#: src/ui/MainFrame.cpp:3304 src/ui/MainFrame.cpp:3313
 msgid "Open book"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:613 src/ui/MainFrame.cpp:712 src/ui/MainFrame.cpp:1815
-#: src/ui/MainFrame.cpp:2017 src/ui/MainFrame.cpp:2479
-#: src/ui/MainFrame.cpp:2495 src/ui/SettingsDialog.cpp:173
+#: src/ui/MainFrame.cpp:1012 src/ui/MainFrame.cpp:1176
+#: src/ui/MainFrame.cpp:2491 src/ui/MainFrame.cpp:2791
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/SettingsDialog.cpp:240
 msgid "Save book"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:623 src/ui/MainFrame.cpp:2032
+#: src/ui/MainFrame.cpp:1013 src/ui/MainFrame.cpp:2808
+msgid "Save to folder..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1023 src/ui/MainFrame.cpp:2806
 msgid "Save as..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:625 src/ui/MainFrame.cpp:2733 src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:1025 src/ui/MainFrame.cpp:4132
+#: src/ui/MainFrame.cpp:4139
 msgid "Open output folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:627
+#: src/ui/MainFrame.cpp:1026
+msgid "OPDS Server..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1028
 msgid "Settings..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:630 src/ui/MainFrame.cpp:632
+#: src/ui/MainFrame.cpp:1031 src/ui/MainFrame.cpp:1033
 msgid "Exit"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:634 src/ui/MainFrame.cpp:1673
+#: src/ui/MainFrame.cpp:1035 src/ui/MainFrame.cpp:2303
 msgid "File"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:638
+#: src/ui/MainFrame.cpp:1039
 msgid "Active only"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:639
+#: src/ui/MainFrame.cpp:1040
 msgid "All books"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:640
+#: src/ui/MainFrame.cpp:1041
 msgid "Deleted only"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:642
+#: src/ui/MainFrame.cpp:1043
+msgid "Hide duplicates"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1044
+msgid "Navigation panel"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1046
 msgid "Search back"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:643
+#: src/ui/MainFrame.cpp:1047
 msgid "Search forward"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:645
-msgid "Reset column widths"
+#: src/ui/MainFrame.cpp:1059 src/ui/MainFrame.cpp:2635
+msgid "Reset columns"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:646
+#: src/ui/MainFrame.cpp:1060
+msgid "Columns"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1061
 msgid "View"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:650
+#: src/ui/MainFrame.cpp:1065
 msgid "Search syntax and shortcuts..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:652
+#: src/ui/MainFrame.cpp:1067
 msgid "About LitRealm..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:653
+#: src/ui/MainFrame.cpp:1068
 msgid "Help"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:710 src/ui/TactileControls.cpp:1292
+#: src/ui/MainFrame.cpp:1129
+msgid "Toggle favorite (Ctrl+D)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1132 src/ui/MainFrame.cpp:2816
+msgid "No status"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1137
+msgid "Reading status"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1139 src/ui/MainFrame.cpp:4316
+msgid "Shelves..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1140
+msgid "Assign personal shelves"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Personal rating"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1151 src/ui/MainFrame.cpp:4318
+msgid "Note..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1152
+msgid "Edit personal note"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1174 src/ui/TactileControls.cpp:1340
 msgid "Open"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:711
+#: src/ui/MainFrame.cpp:1175
 msgid "Open book in system reader (Ctrl+Enter)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:713
+#: src/ui/MainFrame.cpp:1177
 msgid "Save in default format, or click the arrow to choose another format"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:838
+#: src/ui/MainFrame.cpp:1331
 msgid "Open a library to start"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:840
+#: src/ui/MainFrame.cpp:1333
 msgid "No library loaded"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:842
+#: src/ui/MainFrame.cpp:1335
 msgid "LitRealm"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:843
+#: src/ui/MainFrame.cpp:1336
 msgid "Open an INPX library to browse, search, and convert books."
 msgstr ""
 
 #. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
 #. descriptions before each '|'.
-#: src/ui/MainFrame.cpp:865 src/ui/SettingsDialog.cpp:63
+#: src/ui/MainFrame.cpp:1358 src/ui/SettingsDialog.cpp:62
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:884 src/ui/SettingsDialog.cpp:420
+#: src/ui/MainFrame.cpp:1377 src/ui/SettingsDialog.cpp:502
 msgid "The selected INPX file does not exist."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:884
+#: src/ui/MainFrame.cpp:1377
 msgid "Open library"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:901
+#: src/ui/MainFrame.cpp:1394
 msgid "Loading library..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:998 src/ui/MainFrame.cpp:1247
+#: src/ui/MainFrame.cpp:1524 src/ui/MainFrame.cpp:1799
 msgid "Library loaded"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1008 src/ui/MainFrame.cpp:1205
-#: src/ui/MainFrame.cpp:1206
+#: src/ui/MainFrame.cpp:1534 src/ui/MainFrame.cpp:1751
+#: src/ui/MainFrame.cpp:1752
 msgid "Library load failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1110
+#: src/ui/MainFrame.cpp:1656
 #, c-format
 msgid "Selected: %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1129
+#: src/ui/MainFrame.cpp:1675
 msgid "Library"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1144
+#: src/ui/MainFrame.cpp:1690
 #, c-format
 msgid "%s item skipped"
 msgid_plural "%s items skipped"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:1165
+#: src/ui/MainFrame.cpp:1711
 msgid "Preparing catalog..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1169
+#: src/ui/MainFrame.cpp:1715
 #, c-format
 msgid "Loading %s/%s, %s book"
 msgid_plural "Loading %s/%s, %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:1329
-msgid "Type at least 3 characters in each word"
+#: src/ui/MainFrame.cpp:1837 src/ui/MainFrame.cpp:1986
+#, c-format
+msgid "Shown %s of %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1331
-msgid "Type at least 3 characters in each word to search."
+#: src/ui/MainFrame.cpp:1840 src/ui/MainFrame.cpp:1989
+#: src/ui/MainFrame.cpp:2016
+#, c-format
+msgid " (%s duplicates hidden)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1366
+#: src/ui/MainFrame.cpp:1844 src/ui/MainFrame.cpp:1993
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1903
+msgid "Type 3+ characters or press Enter to search short words"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1905
+msgid ""
+"Type at least 3 characters in each word, or press Enter to run a word-"
+"boundary search for 1-2 character terms."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:1942
 msgid "Searching..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1401
-#, c-format
-msgid "Sorted in %.0f ms"
-msgstr ""
-
-#: src/ui/MainFrame.cpp:1409
+#: src/ui/MainFrame.cpp:1967
 msgid "Search failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1422
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Updated in %.0f ms"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2007
 msgid "No books found"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1423
+#: src/ui/MainFrame.cpp:2008
 msgid "No books match the query."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1427
+#: src/ui/MainFrame.cpp:2012
 #, c-format
 msgid "Found %s book"
 msgid_plural "Found %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:1431
+#: src/ui/MainFrame.cpp:2021
 #, c-format
 msgid "Search finished in %.0f ms"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1449 src/ui/MainFrame.cpp:1933
-msgid "Sorting..."
+#: src/ui/MainFrame.cpp:2048
+msgid "Updating catalog..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1475
-#, c-format
-msgid "Shown %s of %s"
-msgstr ""
-
-#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
-#: src/ui/MainFrame.cpp:1479
-#, c-format
-msgid " (%s hidden as deleted)"
-msgstr ""
-
-#: src/ui/MainFrame.cpp:1573
+#: src/ui/MainFrame.cpp:2151
 msgid "Select a book to see its details."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1600
+#: src/ui/MainFrame.cpp:2181
+msgid "Favorite"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2199
+msgid "My rating"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2204 src/ui/MainFrame.cpp:2839
+msgid "Shelves"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2221 src/ui/MainFrame.cpp:4438
+msgid "Personal note"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2230
 msgid "Keywords"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1645
-msgid "Authors"
-msgstr ""
-
-#: src/ui/MainFrame.cpp:1657
-msgid "Genres"
-msgstr ""
-
-#: src/ui/MainFrame.cpp:1660
-msgid "Date"
-msgstr ""
-
-#: src/ui/MainFrame.cpp:1677
+#: src/ui/MainFrame.cpp:2307
 msgid "Archive"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1680
+#: src/ui/MainFrame.cpp:2310
 msgid "LibID"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1689
+#: src/ui/MainFrame.cpp:2319
 msgid "Collection"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1702 src/ui/MainFrame.cpp:1960
+#: src/ui/MainFrame.cpp:2331
+#, c-format
+msgid "Other editions (%zu)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2353
+msgid "viewing"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2374 src/ui/MainFrame.cpp:2734
 msgid "Annotation"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:1814
+#: src/ui/MainFrame.cpp:2490
 #, c-format
 msgid "Save %s book"
 msgid_plural "Save %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:1844
+#: src/ui/MainFrame.cpp:2524
 #, c-format
 msgid "Save %s book (%s)"
 msgid_plural "Save %s books (%s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:1850
+#: src/ui/MainFrame.cpp:2530
 #, c-format
 msgid "Save as %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2012
+#: src/ui/MainFrame.cpp:2786
 #, c-format
 msgid "Save %s book..."
 msgid_plural "Save %s books..."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2030
+#: src/ui/MainFrame.cpp:2804
 #, c-format
 msgid "Save %s book as..."
 msgid_plural "Save %s books as..."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2034
+#: src/ui/MainFrame.cpp:2809
 msgid "Save entire series"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2038
+#: src/ui/MainFrame.cpp:2813
+msgid "Toggle favorite"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2820
+msgid "Set reading status"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2838 src/ui/MainFrame.cpp:4482
+msgid "New shelf..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:2842
 msgid "Show all books by author"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2040
+#: src/ui/MainFrame.cpp:2844
 msgid "Show series"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2044
+#: src/ui/MainFrame.cpp:2848
 msgid "Copy title and author"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2045
+#: src/ui/MainFrame.cpp:2849
 msgid "Copy LibID"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2259
+#: src/ui/MainFrame.cpp:3121
 msgid "Select output folder"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2308
+#: src/ui/MainFrame.cpp:3195
 #, c-format
 msgid "Export %s book to the output folder?"
 msgid_plural "Export %s books to the output folder?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2312 src/ui/MainFrame.cpp:2437
-#: src/ui/MainFrame.cpp:2479 src/ui/MainFrame.cpp:2495
-#: src/ui/MainFrame.cpp:2528
+#: src/ui/MainFrame.cpp:3199 src/ui/MainFrame.cpp:3373
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/MainFrame.cpp:3464
 msgid "Save books"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2335
+#: src/ui/MainFrame.cpp:3226
 msgid "Saving book..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2336
+#: src/ui/MainFrame.cpp:3230
 #, c-format
 msgid "Exporting 0/%s..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2347
+#: src/ui/MainFrame.cpp:3251
 msgid "Opening book..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2358
+#: src/ui/MainFrame.cpp:3262
 #, c-format
 msgid "Exporting %s/%s..."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2375
+#: src/ui/MainFrame.cpp:3297
 msgid "Opened:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2379
+#: src/ui/MainFrame.cpp:3302
+msgid "Could not launch the configured external reader for this file."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3303
 msgid "Could not launch the system application for this file."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2383 src/ui/MainFrame.cpp:2390
+#: src/ui/MainFrame.cpp:3307 src/ui/MainFrame.cpp:3314
 msgid "Open failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2407
+#: src/ui/MainFrame.cpp:3324
+#, c-format
+msgid "Export cancelled (%s saved)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3343
 #, c-format
 msgid "... and %s more"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2425
+#: src/ui/MainFrame.cpp:3361
 msgid "Saved:"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2426
+#: src/ui/MainFrame.cpp:3362
 #, c-format
 msgid "Saved: %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2431
+#: src/ui/MainFrame.cpp:3367
 #, c-format
 msgid "Saved %s book"
 msgid_plural "Saved %s books"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2433
+#: src/ui/MainFrame.cpp:3369
 #, c-format
 msgid ""
 "Saved %s book to:\n"
@@ -617,380 +1989,614 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2447 src/ui/MainFrame.cpp:2506
+#: src/ui/MainFrame.cpp:3383 src/ui/MainFrame.cpp:3442
 #, c-format
 msgid ""
 "Output folder:\n"
 "%s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2451 src/ui/MainFrame.cpp:2514
+#: src/ui/MainFrame.cpp:3387 src/ui/MainFrame.cpp:3450
 #, c-format
 msgid "Saved (%s):"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2458 src/ui/MainFrame.cpp:2521
+#: src/ui/MainFrame.cpp:3394 src/ui/MainFrame.cpp:3457
 #, c-format
 msgid "Skipped (already exists, %s):"
 msgid_plural "Skipped (already exist, %s):"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2467
+#: src/ui/MainFrame.cpp:3403
 #, c-format
 msgid "Skipped %s existing file"
 msgid_plural "Skipped %s existing files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/MainFrame.cpp:2474
+#: src/ui/MainFrame.cpp:3410
 #, c-format
 msgid "Saved %s, skipped %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2498 src/ui/MainFrame.cpp:2508
+#: src/ui/MainFrame.cpp:3434 src/ui/MainFrame.cpp:3444
 #, c-format
 msgid ""
 "Failed: %s\n"
 "First error: %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2502
+#: src/ui/MainFrame.cpp:3438
 msgid "Export failed"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2532
+#: src/ui/MainFrame.cpp:3468
 #, c-format
 msgid "Saved %s, skipped %s, failed %s"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2620
+#: src/ui/MainFrame.cpp:3698
 msgid "The language change takes effect after restart."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2620 src/ui/SettingsDialog.cpp:23
-#: src/ui/SettingsDialog.cpp:420 src/ui/SettingsDialog.cpp:436
-#: src/ui/SettingsDialog.cpp:450
+#: src/ui/MainFrame.cpp:3698 src/ui/SettingsDialog.cpp:23
+#: src/ui/SettingsDialog.cpp:502 src/ui/SettingsDialog.cpp:518
+#: src/ui/SettingsDialog.cpp:538
 msgid "Settings"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2733
+#: src/ui/MainFrame.cpp:3725
+msgid "Select destination folder"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3950 src/ui/MainFrame.cpp:4050
+msgid "Saved searches"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3971
+msgid "Add..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3972
+msgid "Edit..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3973
+msgid "Delete"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:4012
+msgid "Search query:"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:3991
+msgid "Add saved search"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:3991 src/ui/MainFrame.cpp:4087
+msgid "Name for this search:"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4007
+msgid "Name:"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4007 src/ui/MainFrame.cpp:4012
+msgid "Edit saved search"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4061
+msgid "Save current search..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4063
+msgid "Manage saved searches..."
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4068
+msgid "Recent searches"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4077
+msgid "Clear recent searches"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4087
+msgid "Save current search"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4132
 msgid "No output folder is configured yet."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:4139
 msgid "The configured output folder does not exist."
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2889
+#: src/ui/MainFrame.cpp:4283
+msgid "Failed to save user library data"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4312
+#, c-format
+msgid "Shelves (%zu)"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4318
+msgid "Note *"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4405
+msgid "Shelf name:"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4405
+msgid "New shelf"
+msgstr ""
+
+#: src/ui/MainFrame.cpp:4572
 msgid "(Empty)"
 msgstr ""
 
-#: src/ui/MainFrame.cpp:2903
+#: src/ui/MainFrame.cpp:4586
 msgid "Clear recent"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:55
+#: src/ui/OpdsDialog.cpp:141
+msgid "No QR"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:177
+msgid "OPDS Server (LAN)"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:193 src/ui/OpdsDialog.cpp:380
+msgid "Stopped"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:197 src/ui/OpdsDialog.cpp:381
+msgid "Start server"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:209
+msgid "Bind address:"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:211
+msgid "LAN (0.0.0.0)"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:212
+msgid "Localhost only (127.0.0.1)"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:217
+msgid "Port:"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:221
+msgid "Username (optional):"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:225
+msgid "Password (optional):"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:231
+msgid "Start OPDS server automatically at launch"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:235
+msgid "Download formats offered to e-readers:"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:267
+msgid "Copy"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:365
+msgid "Listening on localhost only (127.0.0.1)."
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:366
+#, c-format
+msgid "Allow inbound TCP port %u in your firewall for LAN e-readers."
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:375
+#, c-format
+msgid "Running on port %u"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:376
+msgid "Stop server"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:394 src/ui/OpdsDialog.cpp:435
+#, c-format
+msgid "Requests: %llu  |  Active downloads: %u  |  Cache hits: %llu"
+msgstr ""
+
+#: src/ui/OpdsDialog.cpp:416
+msgid "OPDS Server"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:54
 msgid "Library (INPX):"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:62
+#: src/ui/SettingsDialog.cpp:61
 msgid "Select a file"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:71
+#: src/ui/SettingsDialog.cpp:70 src/ui/SettingsDialog.cpp:165
 msgid "Clear"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:72
+#: src/ui/SettingsDialog.cpp:71
 msgid "Clear the configured library path"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:88
+#: src/ui/SettingsDialog.cpp:87
 msgid "Output folder:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:93
+#: src/ui/SettingsDialog.cpp:92
 msgid "Select a folder"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:104
+#: src/ui/SettingsDialog.cpp:119
 msgid "Export format:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:121
-msgid "Theme:"
-msgstr ""
-
-#: src/ui/SettingsDialog.cpp:123 src/ui/SettingsDialog.cpp:141
-msgid "System default"
-msgstr ""
-
-#: src/ui/SettingsDialog.cpp:124
-msgid "Classic Light"
-msgstr ""
-
 #: src/ui/SettingsDialog.cpp:125
-msgid "Classic Dark"
+msgid "If file exists:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:139
-msgid "Language:"
+#: src/ui/SettingsDialog.cpp:127
+msgid "Skip existing file"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:171
-msgid "Double-click book:"
+#: src/ui/SettingsDialog.cpp:128
+msgid "Overwrite existing file"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:174
-msgid "Open in reader"
+#: src/ui/SettingsDialog.cpp:129
+msgid "Auto-rename (2)"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:143
+msgid "Open book format:"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:149
+msgid "External reader:"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:156
+msgid "Select external reader"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:157
+msgid "All files (*.*)|*.*"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:166
+msgid "Use system default application"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:182
+msgid "Reader arguments:"
 msgstr ""
 
 #: src/ui/SettingsDialog.cpp:184
-msgid "File name template:"
+msgid "Optional, e.g. --open {file}"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:188
+msgid "Theme:"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:190 src/ui/SettingsDialog.cpp:208
+msgid "System default"
 msgstr ""
 
 #: src/ui/SettingsDialog.cpp:191
-msgid "Reset"
+msgid "Classic Light"
 msgstr ""
 
 #: src/ui/SettingsDialog.cpp:192
+msgid "Classic Dark"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:206
+msgid "Language:"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:238
+msgid "Double-click book:"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:241
+msgid "Open in reader"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:251
+msgid ""
+"File name template (supports '/' subfolders and '[...]' optional blocks):"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:259
+msgid "Reset"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:260
 msgid "Restore the default file name template"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:207
+#: src/ui/SettingsDialog.cpp:274
+msgid "Transliterate Cyrillic and accents to Latin"
+msgstr ""
+
+#: src/ui/SettingsDialog.cpp:280
 msgid "Insert variable:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:210
+#: src/ui/SettingsDialog.cpp:283
 msgid "Click or focus a variable to insert it at the cursor."
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:241 src/ui/SettingsDialog.cpp:369
+#: src/ui/SettingsDialog.cpp:314 src/ui/SettingsDialog.cpp:453
 msgid "Preview:"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:247
+#: src/ui/SettingsDialog.cpp:320
 msgid "OK"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:248
+#: src/ui/SettingsDialog.cpp:321 src/ui/TactileControls.cpp:1476
 msgid "Cancel"
 msgstr ""
 
-#: src/ui/SettingsDialog.cpp:436
+#: src/ui/SettingsDialog.cpp:518
 msgid "The selected output folder does not exist."
 msgstr ""
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Active"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "All"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Deleted"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:856
+#: src/ui/TactileControls.cpp:860
 msgid "Search author, title, series..."
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1197
+#: src/ui/TactileControls.cpp:1230
+msgid "Recent and saved searches"
+msgstr ""
+
+#: src/ui/TactileControls.cpp:1234
 msgid "Clear search"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1201
+#: src/ui/TactileControls.cpp:1238
 msgid "Search syntax and shortcuts (F1)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1293
+#: src/ui/TactileControls.cpp:1338
+msgid "Toggle navigation panel (Ctrl+B)"
+msgstr ""
+
+#: src/ui/TactileControls.cpp:1341
 msgid "Open an INPX library (Ctrl+O)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1295
+#: src/ui/TactileControls.cpp:1343
 msgid "Save"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1296
+#: src/ui/TactileControls.cpp:1344
 msgid "Save selected book (Ctrl+S)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1299
+#: src/ui/TactileControls.cpp:1347
 msgid "Open output folder (Ctrl+Shift+O)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1302
+#: src/ui/TactileControls.cpp:1350
 msgid "Settings (Ctrl+,)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1305
+#: src/ui/TactileControls.cpp:1353
 msgid "Filter active or deleted books"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1308
+#: src/ui/TactileControls.cpp:1356
 msgid "Previous search (Alt+Left)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1312
+#: src/ui/TactileControls.cpp:1360
 msgid "Next search (Alt+Right)"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1426
+#: src/ui/TactileControls.cpp:1479
 msgid "Dismiss"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1602
+#: src/ui/TactileControls.cpp:1697
 #, c-format
 msgid "Format: %s"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:1745
+#: src/ui/TactileControls.cpp:1919
+msgid "Click to open OPDS Server settings"
+msgstr ""
+
+#: src/ui/TactileControls.cpp:1923
 msgid "Click to change default export format"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:2053
+#: src/ui/TactileControls.cpp:2250
 msgid "Series:"
 msgstr ""
 
-#: src/ui/TactileControls.cpp:2108
+#: src/ui/TactileControls.cpp:2305
 msgctxt "book status"
 msgid "Deleted"
 msgstr ""
 
-#: src/books_export.cpp:45
+#: src/books_export.cpp:46
 msgid "Original format"
 msgstr ""
 
-#: src/books_export.cpp:46
+#: src/books_export.cpp:47
 msgid "FB2.ZIP"
 msgstr ""
 
-#: src/books_export.cpp:47
+#: src/books_export.cpp:48
 msgid "EPUB 2"
 msgstr ""
 
-#: src/books_export.cpp:48
+#: src/books_export.cpp:49
 msgid "EPUB 3 (Recommended / Send to Kindle)"
 msgstr ""
 
-#: src/books_export.cpp:49
+#: src/books_export.cpp:50
 msgid "KEPUB (Kobo EPUB 2)"
 msgstr ""
 
-#: src/books_export.cpp:50
+#: src/books_export.cpp:51
 msgid "KEPUB 3 (Kobo EPUB 3)"
 msgstr ""
 
-#: src/books_export.cpp:51
+#: src/books_export.cpp:52
 msgid "TXT (UTF-8)"
 msgstr ""
 
-#: src/books_export.cpp:52
+#: src/books_export.cpp:53
 msgid "Markdown (.md)"
 msgstr ""
 
-#: src/books_export.cpp:175
+#: src/books_export.cpp:146
 #, c-format
 msgid "converting from .%s to %s is not supported"
 msgstr ""
 
 #. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
-#: src/books_export.cpp:244
+#: src/books_export.cpp:183
 msgid "First author: last, first, and middle name"
 msgstr ""
 
-#: src/books_export.cpp:245
+#: src/books_export.cpp:184
 msgid "All authors separated by a comma"
 msgstr ""
 
-#: src/books_export.cpp:246
+#: src/books_export.cpp:185
 msgid "Book title"
 msgstr ""
 
-#: src/books_export.cpp:247
+#: src/books_export.cpp:186
 msgid "Series name"
 msgstr ""
 
-#: src/books_export.cpp:248
+#: src/books_export.cpp:187
 msgid "Number in the series"
 msgstr ""
 
-#: src/books_export.cpp:249
+#: src/books_export.cpp:188
 msgid "Library book id (recommended for unique file names)"
 msgstr ""
 
-#: src/books_export.cpp:250
+#: src/books_export.cpp:189
 msgid "Publication year"
 msgstr ""
 
-#: src/books_export.cpp:251
+#: src/books_export.cpp:190
 msgid "Language code"
 msgstr ""
 
-#: src/books_export.cpp:252
+#: src/books_export.cpp:191
 msgid "First genre code"
 msgstr ""
 
-#: src/books_export.cpp:655
+#: src/books_export.cpp:249
 msgid "filename template is empty"
 msgstr ""
 
-#: src/books_export.cpp:662
+#: src/books_export.cpp:286
+msgid "filename template does not allow nested '[' blocks"
+msgstr ""
+
+#: src/books_export.cpp:298
+msgid "filename template has an unexpected ']'"
+msgstr ""
+
+#: src/books_export.cpp:302
+msgid "conditional '[...]' block must contain at least one variable"
+msgstr ""
+
+#: src/books_export.cpp:311
 msgid "filename template has an unexpected '}'"
 msgstr ""
 
-#: src/books_export.cpp:674
+#: src/books_export.cpp:319
 msgid "filename template has an unclosed variable"
 msgstr ""
 
-#: src/books_export.cpp:681
+#: src/books_export.cpp:325
 #, c-format
 msgid "unknown filename variable: %s"
 msgstr ""
 
-#: src/books_export.cpp:767
-#, c-format
-msgid "output directory does not exist: \"%s\""
+#: src/books_export.cpp:363
+msgid "filename template has an unclosed '[' block"
 msgstr ""
 
-#: src/books_export.cpp:780
+#: src/books_export.cpp:1224
 #, c-format
 msgid "source archive does not exist: \"%s\""
 msgstr ""
 
-#: src/books_export.cpp:906
+#: src/books_export.cpp:1359
+#, c-format
+msgid "can not create directory \"%s\": %s"
+msgstr ""
+
+#: src/books_export.cpp:1381
 msgid "the temporary file already exists"
 msgstr ""
 
-#: src/books_export.cpp:909
+#: src/books_export.cpp:1383
 #, c-format
 msgid "can not create file \"%s\": %s"
 msgstr ""
 
-#: src/books_export.cpp:920
+#: src/books_export.cpp:1395
 #, c-format
 msgid "can not write file: \"%s\""
 msgstr ""
 
-#: src/books_export.cpp:952
+#: src/books_export.cpp:1405
 #, c-format
-msgid ""
-"can not replace file \"%s\": \"%s\" already exists or can not be checked"
+msgid "can not replace file \"%s\": target is a directory"
 msgstr ""
 
-#: src/books_export.cpp:980
-#, c-format
-msgid ""
-"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
-"is kept as \"%s\""
-msgstr ""
-
-#: src/books_export.cpp:998
+#: src/books_export.cpp:1411
 #, c-format
 msgid "can not replace file \"%s\": %s"
+msgstr ""
+
+#: src/books_export.cpp:1448
+#, c-format
+msgid "output directory does not exist: \"%s\""
 msgstr ""
 
 #: src/inpx/book_source.hpp:14
@@ -1013,7 +2619,7 @@ msgstr ""
 msgid "can not stat archive \"%s\": %s"
 msgstr ""
 
-#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:49
 #, c-format
 msgid "can not open archive \"%s\""
 msgstr ""
@@ -1032,14 +2638,6 @@ msgstr ""
 msgid "Can not read the INPX archive: %s"
 msgstr ""
 
-#: src/inpx/inpx_loader.hpp:721
-msgid "Unknown collection info"
-msgstr ""
-
-#: src/inpx/inpx_loader.hpp:722
-msgid "Unknown version info"
-msgstr ""
-
 #: src/inpx/inpx_loader.hpp:778
 msgid "Can not find inp files in inpx archive"
 msgstr ""
@@ -1048,30 +2646,30 @@ msgstr ""
 msgid "No data for thread workers"
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:43
+#: src/inpx/zip_reader.hpp:58
 #, c-format
 msgid "can not read archive \"%s\": %s"
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:61
+#: src/inpx/zip_reader.hpp:76
 msgid "archive is empty"
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:68
+#: src/inpx/zip_reader.hpp:83
 #, c-format
 msgid "can not read archive from memory: %s"
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:105
+#: src/inpx/zip_reader.hpp:120
 msgid "archive is not open"
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:113
+#: src/inpx/zip_reader.hpp:128
 #, c-format
 msgid "member not found: \"%s\""
 msgstr ""
 
-#: src/inpx/zip_reader.hpp:126
+#: src/inpx/zip_reader.hpp:141
 #, c-format
 msgid "member is too large: \"%s\""
 msgstr ""

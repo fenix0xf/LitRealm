@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LitRealm 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 21:19+0100\n"
-"PO-Revision-Date: 2026-12-19 21:50+0100\n"
+"POT-Creation-Date: 2026-12-24 22:35+0100\n"
+"PO-Revision-Date: 2026-12-24 22:45+0100\n"
 "Last-Translator: LitRealm Contributors\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -36,29 +36,47 @@ msgstr "归档中没有 FB2 文件"
 msgid "FB2 is empty"
 msgstr "FB2 文件为空"
 
-#: src/ui/BookListCtrl.cpp:50
+#: src/ui/BookListCtrl.cpp:112 src/ui/MainFrame.cpp:1051
 msgid "Author"
 msgstr "作者"
 
-#: src/ui/BookListCtrl.cpp:51
+#: src/ui/BookListCtrl.cpp:113 src/ui/MainFrame.cpp:1051
 msgid "Title"
 msgstr "书名"
 
-#: src/ui/BookListCtrl.cpp:52
+#: src/ui/BookListCtrl.cpp:114 src/ui/FacetSidebar.cpp:246
+#: src/ui/MainFrame.cpp:1051
 msgid "Series"
 msgstr "系列"
 
-#: src/ui/BookListCtrl.cpp:53
+#: src/ui/BookListCtrl.cpp:115 src/ui/MainFrame.cpp:1051
 msgid "Year"
 msgstr "年份"
 
-#: src/ui/BookListCtrl.cpp:54
+#: src/ui/BookListCtrl.cpp:116 src/ui/MainFrame.cpp:1051
 msgid "Lang"
 msgstr "语言"
 
-#: src/ui/BookListCtrl.cpp:55
+#: src/ui/BookListCtrl.cpp:117 src/ui/MainFrame.cpp:1052
 msgid "Size"
 msgstr "大小"
+
+#: src/ui/BookListCtrl.cpp:118 src/ui/MainFrame.cpp:1052
+msgid "Rating"
+msgstr "评分"
+
+#: src/ui/BookListCtrl.cpp:119 src/ui/MainFrame.cpp:1052
+msgid "Format"
+msgstr "格式"
+
+#: src/ui/BookListCtrl.cpp:120 src/ui/MainFrame.cpp:1052
+msgid "Genre"
+msgstr "分类"
+
+#: src/ui/BookListCtrl.cpp:121 src/ui/MainFrame.cpp:1052
+#: src/ui/MainFrame.cpp:2290
+msgid "Date"
+msgstr "日期"
 
 #: src/ui/CoverCanvas.cpp:70
 msgid "Cover preview"
@@ -68,7 +86,87 @@ msgstr "封面预览"
 msgid "Click to view full cover"
 msgstr "点击查看完整封面"
 
-#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2226
+#: src/ui/FacetSidebar.cpp:51
+msgid "Filter..."
+msgstr "筛选..."
+
+#: src/ui/FacetSidebar.cpp:54
+msgid "Count"
+msgstr "数量"
+
+#: src/ui/FacetSidebar.cpp:55
+msgid "A-Z"
+msgstr "A-Z"
+
+#: src/ui/FacetSidebar.cpp:244 src/ui/MainFrame.cpp:2287
+msgid "Genres"
+msgstr "分类"
+
+#: src/ui/FacetSidebar.cpp:245 src/ui/MainFrame.cpp:2275
+msgid "Authors"
+msgstr "作者"
+
+#: src/ui/FacetSidebar.cpp:247
+msgid "My Library"
+msgstr "我的书库"
+
+#: src/ui/FacetSidebar.cpp:248
+msgid "Languages & Formats"
+msgstr "语言与格式"
+
+#: src/ui/FacetSidebar.cpp:407 src/ui/FacetSidebar.cpp:408
+#: src/ui/FacetSidebar.cpp:474 src/ui/FacetSidebar.cpp:475
+msgid "Loading..."
+msgstr "正在加载..."
+
+#: src/ui/FacetSidebar.cpp:430
+msgid "Favorites"
+msgstr "收藏"
+
+#: src/ui/FacetSidebar.cpp:431 src/ui/MainFrame.cpp:1133
+#: src/ui/MainFrame.cpp:2189 src/ui/MainFrame.cpp:2817
+msgid "Want to read"
+msgstr "想读"
+
+#: src/ui/FacetSidebar.cpp:432 src/ui/MainFrame.cpp:1134
+#: src/ui/MainFrame.cpp:2190 src/ui/MainFrame.cpp:2818
+msgid "Reading"
+msgstr "在读"
+
+#: src/ui/FacetSidebar.cpp:433 src/ui/MainFrame.cpp:1135
+#: src/ui/MainFrame.cpp:2191 src/ui/MainFrame.cpp:2819
+msgid "Read"
+msgstr "已读"
+
+#: src/ui/FacetSidebar.cpp:434
+msgid "With notes"
+msgstr "有笔记"
+
+#: src/ui/FacetSidebar.cpp:440
+msgid "Shelf"
+msgstr "书架"
+
+#: src/ui/FacetSidebar.cpp:509
+msgid "Filter by this item"
+msgstr "按此项筛选"
+
+#: src/ui/FacetSidebar.cpp:510
+msgid "Add to current search (Ctrl+Click)"
+msgstr "添加到当前搜索 (Ctrl+点击)"
+
+#: src/ui/FacetSidebar.cpp:511
+msgid "Exclude from search (Shift+Click)"
+msgstr "从搜索中排除 (Shift+点击)"
+
+#: src/ui/FacetSidebar.cpp:576
+msgid "Languages"
+msgstr "语言"
+
+#: src/ui/FacetSidebar.cpp:589
+msgid "Formats"
+msgstr "格式"
+
+#: src/ui/Format.cpp:71 src/ui/TactileControls.cpp:2427
 msgid "Unknown author"
 msgstr "未知作者"
 
@@ -94,119 +192,1288 @@ msgstr "%.1f MB"
 msgid "Original"
 msgstr "原始格式"
 
-#: src/ui/MainFrame.cpp:184 src/ui/TactileControls.cpp:1424
+#: src/ui/Genres.cpp:15
+msgid "Science Fiction & Fantasy"
+msgstr "科幻与奇幻"
+
+#: src/ui/Genres.cpp:16
+msgid "Detective & Thriller"
+msgstr "侦探与惊悚"
+
+#: src/ui/Genres.cpp:17 src/ui/Genres.cpp:185
+msgid "Prose"
+msgstr "散文与小说"
+
+#: src/ui/Genres.cpp:18 src/ui/Genres.cpp:144
+msgid "Romance"
+msgstr "言情小说"
+
+#: src/ui/Genres.cpp:19 src/ui/Genres.cpp:44
+msgid "Adventure"
+msgstr "冒险"
+
+#: src/ui/Genres.cpp:20
+msgid "Children's"
+msgstr "儿童读物"
+
+#: src/ui/Genres.cpp:21
+msgid "Poetry & Drama"
+msgstr "诗歌与戏剧"
+
+#: src/ui/Genres.cpp:22
+msgid "Antique & Classics"
+msgstr "古代与古典文学"
+
+#: src/ui/Genres.cpp:23
+msgid "Science & Education"
+msgstr "科学与教育"
+
+#: src/ui/Genres.cpp:24
+msgid "Computers & Internet"
+msgstr "计算机与互联网"
+
+#: src/ui/Genres.cpp:25 src/ui/Genres.cpp:208
+msgid "Reference"
+msgstr "参考资料"
+
+#: src/ui/Genres.cpp:26
+msgid "Religion & Esoterics"
+msgstr "宗教与神秘学"
+
+#: src/ui/Genres.cpp:27 src/ui/Genres.cpp:132
+msgid "Humor"
+msgstr "幽默"
+
+#: src/ui/Genres.cpp:28
+msgid "Home & Hobby"
+msgstr "家居与爱好"
+
+#: src/ui/Genres.cpp:29
+msgid "Nonfiction & Documentary"
+msgstr "非虚构与纪实"
+
+#: src/ui/Genres.cpp:30 src/ui/Genres.cpp:169
+msgid "Other"
+msgstr "其他"
+
+#: src/ui/Genres.cpp:36
+msgid "Nature & Animals"
+msgstr "自然与动物"
+
+#: src/ui/Genres.cpp:37
+msgid "Travel & Geography"
+msgstr "旅行与地理"
+
+#: src/ui/Genres.cpp:38
+msgid "Historical Adventure"
+msgstr "历史冒险"
+
+#: src/ui/Genres.cpp:39
+msgid "Native American Adventure"
+msgstr "印第安冒险"
+
+#: src/ui/Genres.cpp:40
+msgid "Maritime Adventure"
+msgstr "航海冒险"
+
+#: src/ui/Genres.cpp:41
+msgid "Modern Adventure"
+msgstr "现代冒险"
+
+#: src/ui/Genres.cpp:42
+msgid "Adventure Stories"
+msgstr "冒险故事"
+
+#: src/ui/Genres.cpp:43
+msgid "Western"
+msgstr "西部小说"
+
+#: src/ui/Genres.cpp:45
+msgid "Antique Literature"
+msgstr "古典文学"
+
+#: src/ui/Genres.cpp:46
+msgid "Ancient Literature"
+msgstr "古代文学"
+
+#: src/ui/Genres.cpp:47
+msgid "Ancient Eastern Literature"
+msgstr "古代东方文学"
+
+#: src/ui/Genres.cpp:48
+msgid "Ancient European Literature"
+msgstr "古代欧洲文学"
+
+#: src/ui/Genres.cpp:49
+msgid "Myths, Legends & Epics"
+msgstr "神话、传说与史诗"
+
+#: src/ui/Genres.cpp:50
+msgid "Old Russian Literature"
+msgstr "古俄罗斯文学"
+
+#: src/ui/Genres.cpp:51
+msgid "Aphorisms & Quotes"
+msgstr "格言与名言"
+
+#: src/ui/Genres.cpp:52
+msgid "Architecture"
+msgstr "建筑学"
+
+#: src/ui/Genres.cpp:53
+msgid "Art Criticism"
+msgstr "艺术评论"
+
+#: src/ui/Genres.cpp:54
+msgid "World Culture & Art"
+msgstr "世界文化与艺术"
+
+#: src/ui/Genres.cpp:55
+msgid "Astrology"
+msgstr "占星术"
+
+#: src/ui/Genres.cpp:56
+msgid "Business & Finance"
+msgstr "商业与金融"
+
+#: src/ui/Genres.cpp:57
+msgid "Traffic Regulations"
+msgstr "交通法规"
+
+#: src/ui/Genres.cpp:58
+msgid "Banking"
+msgstr "银行业"
+
+#: src/ui/Genres.cpp:59
+msgid "Children's Adventure"
+msgstr "儿童冒险"
+
+#: src/ui/Genres.cpp:60
+msgid "Children's Classics"
+msgstr "儿童经典"
+
+#: src/ui/Genres.cpp:61
+msgid "Children's Detective"
+msgstr "儿童侦探"
+
+#: src/ui/Genres.cpp:62
+msgid "Children's Educational"
+msgstr "儿童科普与教育"
+
+#: src/ui/Genres.cpp:63
+msgid "Children's Folklore"
+msgstr "儿童民间文学"
+
+#: src/ui/Genres.cpp:64
+msgid "Children's Prose"
+msgstr "儿童小说"
+
+#: src/ui/Genres.cpp:65
+msgid "Children's Sci-Fi & Fantasy"
+msgstr "儿童科幻与奇幻"
+
+#: src/ui/Genres.cpp:66
+msgid "Fairy Tales"
+msgstr "童话"
+
+#: src/ui/Genres.cpp:67
+msgid "Russian Fairy Tales"
+msgstr "俄罗斯童话"
+
+#: src/ui/Genres.cpp:68
+msgid "Children's Poetry"
+msgstr "儿童诗歌"
+
+#: src/ui/Genres.cpp:69
+msgid "Children's Literature"
+msgstr "儿童文学"
+
+#: src/ui/Genres.cpp:70
+msgid "Cinema"
+msgstr "电影"
+
+#: src/ui/Genres.cpp:71
+msgid "Comedy"
+msgstr "喜剧"
+
+#: src/ui/Genres.cpp:72
+msgid "Comics & Manga"
+msgstr "漫画"
+
+#: src/ui/Genres.cpp:73
+msgid "Databases"
+msgstr "数据库"
+
+#: src/ui/Genres.cpp:74
+msgid "Digital Signal Processing"
+msgstr "数字信号处理"
+
+#: src/ui/Genres.cpp:75
+msgid "Computer Hardware"
+msgstr "计算机硬件"
+
+#: src/ui/Genres.cpp:76
+msgid "OS & Networking"
+msgstr "操作系统与网络"
+
+#: src/ui/Genres.cpp:77
+msgid "Programming"
+msgstr "编程"
+
+#: src/ui/Genres.cpp:78
+msgid "Software"
+msgstr "软件"
+
+#: src/ui/Genres.cpp:79
+msgid "Internet & Web"
+msgstr "互联网与 Web"
+
+#: src/ui/Genres.cpp:80
+msgid "Computers"
+msgstr "计算机"
+
+#: src/ui/Genres.cpp:81
+msgid "Art & Design"
+msgstr "艺术与设计"
+
+#: src/ui/Genres.cpp:82
+msgid "Action"
+msgstr "动作小说"
+
+#: src/ui/Genres.cpp:83
+msgid "Classic Detective"
+msgstr "古典侦探"
+
+#: src/ui/Genres.cpp:84
+msgid "Cozy Mystery"
+msgstr "舒适推理"
+
+#: src/ui/Genres.cpp:85
+msgid "Crime Detective"
+msgstr "犯罪侦探"
+
+#: src/ui/Genres.cpp:86
+msgid "Espionage"
+msgstr "谍战小说"
+
+#: src/ui/Genres.cpp:87
+msgid "Hard-Boiled Detective"
+msgstr "硬汉派侦探"
+
+#: src/ui/Genres.cpp:88
+msgid "Historical Detective"
+msgstr "历史侦探"
+
+#: src/ui/Genres.cpp:89
+msgid "Ironic Detective"
+msgstr "讽刺侦探小说"
+
+#: src/ui/Genres.cpp:90
+msgid "Maniacs & Serial Killers"
+msgstr "连环杀手与变态犯罪"
+
+#: src/ui/Genres.cpp:91
+msgid "Police Procedural"
+msgstr "刑侦小说"
+
+#: src/ui/Genres.cpp:92
+msgid "Political Detective"
+msgstr "政治侦探"
+
+#: src/ui/Genres.cpp:93
+msgid "Soviet Detective"
+msgstr "苏联侦探小说"
+
+#: src/ui/Genres.cpp:94
+msgid "Detective"
+msgstr "侦探推理"
+
+#: src/ui/Genres.cpp:95
+msgid "Dissident Literature"
+msgstr "异见文学"
+
+#: src/ui/Genres.cpp:96
+msgid "Drama"
+msgstr "戏剧"
+
+#: src/ui/Genres.cpp:97
+msgid "Antique Drama"
+msgstr "古代戏剧"
+
+#: src/ui/Genres.cpp:98
+msgid "Dramaturgy"
+msgstr "剧作法"
+
+#: src/ui/Genres.cpp:99
+msgid "Economics"
+msgstr "经济学"
+
+#: src/ui/Genres.cpp:100
+msgid "Economics Reference"
+msgstr "经济参考"
+
+#: src/ui/Genres.cpp:101
+msgid "Epic Poetry"
+msgstr "史诗"
+
+#: src/ui/Genres.cpp:102
+msgid "Epistolary Fiction"
+msgstr "书信体小说"
+
+#: src/ui/Genres.cpp:103
+msgid "History of Technology"
+msgstr "技术史"
+
+#: src/ui/Genres.cpp:104
+msgid "Essays"
+msgstr "散文随笔"
+
+#: src/ui/Genres.cpp:105
+msgid "Extreme Sports"
+msgstr "极限运动"
+
+#: src/ui/Genres.cpp:106
+msgid "Mythological Fantasy"
+msgstr "神话奇幻"
+
+#: src/ui/Genres.cpp:107
+msgid "Fanfiction"
+msgstr "同人小说"
+
+#: src/ui/Genres.cpp:108
+msgid "Alternate History Fantasy"
+msgstr "架空历史奇幻"
+
+#: src/ui/Genres.cpp:109
+msgid "Folk Songs"
+msgstr "民歌"
+
+#: src/ui/Genres.cpp:110
+msgid "Folk Tales"
+msgstr "民间故事"
+
+#: src/ui/Genres.cpp:111
+msgid "Folklore"
+msgstr "民俗文学"
+
+#: src/ui/Genres.cpp:112
+msgid "Foreign Classics"
+msgstr "外国经典"
+
+#: src/ui/Genres.cpp:113
+msgid "Foreign Children's Literature"
+msgstr "外国儿童文学"
+
+#: src/ui/Genres.cpp:114
+msgid "Foreign Contemporary Prose"
+msgstr "外国当代小说"
+
+#: src/ui/Genres.cpp:115
+msgid "Foreign Prose"
+msgstr "外国小说"
+
+#: src/ui/Genres.cpp:116
+msgid "Foreign Sci-Fi"
+msgstr "外国科幻"
+
+#: src/ui/Genres.cpp:117
+msgid "Travel Guides"
+msgstr "旅行指南"
+
+#: src/ui/Genres.cpp:118
+msgid "Gothic Novel"
+msgstr "哥特小说"
+
+#: src/ui/Genres.cpp:119
+msgid "Novella"
+msgstr "中篇小说"
+
+#: src/ui/Genres.cpp:120
+msgid "Home & Family"
+msgstr "家庭与生活"
+
+#: src/ui/Genres.cpp:121
+msgid "Collecting"
+msgstr "收藏鉴赏"
+
+#: src/ui/Genres.cpp:122
+msgid "Cooking"
+msgstr "烹饪美食"
+
+#: src/ui/Genres.cpp:123
+msgid "Crafts & Hobbies"
+msgstr "手工与爱好"
+
+#: src/ui/Genres.cpp:124
+msgid "DIY & Repair"
+msgstr "DIY 与维修"
+
+#: src/ui/Genres.cpp:125
+msgid "Entertainment & Games"
+msgstr "娱乐与游戏"
+
+#: src/ui/Genres.cpp:126
+msgid "Gardening"
+msgstr "园艺"
+
+#: src/ui/Genres.cpp:127
+msgid "Health"
+msgstr "健康养生"
+
+#: src/ui/Genres.cpp:128
+msgid "Pets"
+msgstr "宠物"
+
+#: src/ui/Genres.cpp:129
+msgid "Erotica & Sex"
+msgstr "情色与两性"
+
+#: src/ui/Genres.cpp:130
+msgid "Sports"
+msgstr "体育运动"
+
+#: src/ui/Genres.cpp:131
+msgid "Chrono-Opera"
+msgstr "时间歌剧"
+
+#: src/ui/Genres.cpp:133
+msgid "Jokes & Anecdotes"
+msgstr "笑话与轶事"
+
+#: src/ui/Genres.cpp:134
+msgid "Humorous Fantasy"
+msgstr "幽默奇幻"
+
+#: src/ui/Genres.cpp:135
+msgid "Humorous Prose"
+msgstr "幽默小说"
+
+#: src/ui/Genres.cpp:136
+msgid "Satire"
+msgstr "讽刺"
+
+#: src/ui/Genres.cpp:137
+msgid "Humorous Poetry"
+msgstr "幽默诗歌"
+
+#: src/ui/Genres.cpp:138
+msgid "Fiction in Verse"
+msgstr "诗体小说"
+
+#: src/ui/Genres.cpp:139
+msgid "Career & Job Hunting"
+msgstr "职业与求职"
+
+#: src/ui/Genres.cpp:140
+msgid "Limericks & Short Verse"
+msgstr "打油诗与短诗"
+
+#: src/ui/Genres.cpp:141
+msgid "18th Century Literature"
+msgstr "18 世纪文学"
+
+#: src/ui/Genres.cpp:142
+msgid "19th Century Literature"
+msgstr "19 世纪文学"
+
+#: src/ui/Genres.cpp:143
+msgid "20th Century Literature"
+msgstr "20 世纪文学"
+
+#: src/ui/Genres.cpp:145
+msgid "Contemporary Romance"
+msgstr "现代言情"
+
+#: src/ui/Genres.cpp:146
+msgid "Romantic Suspense"
+msgstr "言情悬疑"
+
+#: src/ui/Genres.cpp:147
+msgid "Erotica"
+msgstr "情色文学"
+
+#: src/ui/Genres.cpp:148
+msgid "Explicit Erotica"
+msgstr "成人情色"
+
+#: src/ui/Genres.cpp:149
+msgid "Historical Romance"
+msgstr "历史言情"
+
+#: src/ui/Genres.cpp:150
+msgid "Sci-Fi & Fantasy Romance"
+msgstr "科幻奇幻言情"
+
+#: src/ui/Genres.cpp:151
+msgid "Short Romance"
+msgstr "短篇言情"
+
+#: src/ui/Genres.cpp:152
+msgid "Lyric Poetry"
+msgstr "抒情诗"
+
+#: src/ui/Genres.cpp:153
+msgid "Management"
+msgstr "管理学"
+
+#: src/ui/Genres.cpp:154
+msgid "Marketing & PR"
+msgstr "市场营销与公关"
+
+#: src/ui/Genres.cpp:155
+msgid "Military Affairs"
+msgstr "军事"
+
+#: src/ui/Genres.cpp:156
+msgid "Military History"
+msgstr "军事史"
+
+#: src/ui/Genres.cpp:157
+msgid "Special Forces & Intelligence"
+msgstr "特种部队与情报"
+
+#: src/ui/Genres.cpp:158
+msgid "Weapons & Armament"
+msgstr "武器装备"
+
+#: src/ui/Genres.cpp:159
+msgid "Modern Fairy Tales"
+msgstr "现代童话"
+
+#: src/ui/Genres.cpp:160
+msgid "Music"
+msgstr "音乐"
+
+#: src/ui/Genres.cpp:161
+msgid "Web Fiction"
+msgstr "网络文学"
+
+#: src/ui/Genres.cpp:162
+msgid "Biographies & Memoirs"
+msgstr "传记与回忆录"
+
+#: src/ui/Genres.cpp:163
+msgid "Literary Criticism"
+msgstr "文学批评"
+
+#: src/ui/Genres.cpp:164
+msgid "Military Documentary"
+msgstr "军事纪实"
+
+#: src/ui/Genres.cpp:165
+msgid "Journalism & Publicism"
+msgstr "新闻与政论"
+
+#: src/ui/Genres.cpp:166
+msgid "Nonfiction"
+msgstr "非虚构"
+
+#: src/ui/Genres.cpp:167
+msgid "Diaries & Notes"
+msgstr "日记与札记"
+
+#: src/ui/Genres.cpp:168
+msgid "Organizational Behavior"
+msgstr "组织行为学"
+
+#: src/ui/Genres.cpp:170
+msgid "Painting & Graphics"
+msgstr "绘画与平面艺术"
+
+#: src/ui/Genres.cpp:171
+msgid "Palindromes"
+msgstr "回文诗"
+
+#: src/ui/Genres.cpp:172
+msgid "Periodicals & Magazines"
+msgstr "报刊杂志"
+
+#: src/ui/Genres.cpp:173
+msgid "Personal Finance"
+msgstr "个人理财"
+
+#: src/ui/Genres.cpp:174
+msgid "Narrative Poem"
+msgstr "叙事诗"
+
+#: src/ui/Genres.cpp:175
+msgid "Poetry"
+msgstr "诗歌"
+
+#: src/ui/Genres.cpp:176
+msgid "Classical Poetry"
+msgstr "古典诗歌"
+
+#: src/ui/Genres.cpp:177
+msgid "Eastern Poetry"
+msgstr "东方诗歌"
+
+#: src/ui/Genres.cpp:178
+msgid "Foreign Classical Poetry"
+msgstr "外国古典诗歌"
+
+#: src/ui/Genres.cpp:179
+msgid "Foreign Modern Poetry"
+msgstr "外国现代诗歌"
+
+#: src/ui/Genres.cpp:180
+msgid "Modern Poetry"
+msgstr "现代诗歌"
+
+#: src/ui/Genres.cpp:181
+msgid "Russian Classical Poetry"
+msgstr "俄罗斯古典诗歌"
+
+#: src/ui/Genres.cpp:182
+msgid "Russian Modern Poetry"
+msgstr "俄罗斯现代诗歌"
+
+#: src/ui/Genres.cpp:183
+msgid "Portal Fantasy & Time Travel"
+msgstr "穿越与时空旅行"
+
+#: src/ui/Genres.cpp:184
+msgid "Popular Business"
+msgstr "通俗商业"
+
+#: src/ui/Genres.cpp:186
+msgid "Absurdist Fiction"
+msgstr "荒诞派小说"
+
+#: src/ui/Genres.cpp:187
+msgid "Classical Prose"
+msgstr "古典小说"
+
+#: src/ui/Genres.cpp:188
+msgid "Contemporary Prose"
+msgstr "当代小说"
+
+#: src/ui/Genres.cpp:189
+msgid "Counterculture"
+msgstr "反主流文化"
+
+#: src/ui/Genres.cpp:190
+msgid "Gamebooks"
+msgstr "互动游戏书"
+
+#: src/ui/Genres.cpp:191
+msgid "Historical Fiction"
+msgstr "历史小说"
+
+#: src/ui/Genres.cpp:192
+msgid "Magical Realism"
+msgstr "魔幻现实主义"
+
+#: src/ui/Genres.cpp:193
+msgid "War Fiction"
+msgstr "战争小说"
+
+#: src/ui/Genres.cpp:194
+msgid "Experimental Prose"
+msgstr "实验文学"
+
+#: src/ui/Genres.cpp:195
+msgid "Russian Classical Prose"
+msgstr "俄罗斯古典小说"
+
+#: src/ui/Genres.cpp:196
+msgid "Soviet Classical Prose"
+msgstr "苏联古典小说"
+
+#: src/ui/Genres.cpp:197
+msgid "Altruism & Ethics"
+msgstr "利他与伦理"
+
+#: src/ui/Genres.cpp:198
+msgid "Child Psychology"
+msgstr "儿童心理学"
+
+#: src/ui/Genres.cpp:199
+msgid "General Psychology"
+msgstr "普通心理学"
+
+#: src/ui/Genres.cpp:200
+msgid "Self-Improvement"
+msgstr "自我提升"
+
+#: src/ui/Genres.cpp:201
+msgid "Family Psychology"
+msgstr "家庭心理学"
+
+#: src/ui/Genres.cpp:202
+msgid "Social Psychology"
+msgstr "社会心理学"
+
+#: src/ui/Genres.cpp:203
+msgid "Psychotherapy"
+msgstr "心理治疗"
+
+#: src/ui/Genres.cpp:204
+msgid "Dictionaries"
+msgstr "词典"
+
+#: src/ui/Genres.cpp:205
+msgid "Encyclopedias"
+msgstr "百科全书"
+
+#: src/ui/Genres.cpp:206
+msgid "Guides & Manuals"
+msgstr "指南与手册"
+
+#: src/ui/Genres.cpp:207
+msgid "Reference Books"
+msgstr "参考书"
+
+#: src/ui/Genres.cpp:209
+msgid "Religion"
+msgstr "宗教"
+
+#: src/ui/Genres.cpp:210
+msgid "Buddhism"
+msgstr "佛教"
+
+#: src/ui/Genres.cpp:211
+msgid "Catholicism"
+msgstr "天主教"
+
+#: src/ui/Genres.cpp:212
+msgid "Christianity"
+msgstr "基督教"
+
+#: src/ui/Genres.cpp:213
+msgid "Esoterics"
+msgstr "神秘学"
+
+#: src/ui/Genres.cpp:214
+msgid "Hinduism"
+msgstr "印度教"
+
+#: src/ui/Genres.cpp:215
+msgid "Islam"
+msgstr "伊斯兰教"
+
+#: src/ui/Genres.cpp:216
+msgid "Judaism"
+msgstr "犹太教"
+
+#: src/ui/Genres.cpp:217
+msgid "Orthodoxy"
+msgstr "东正教"
+
+#: src/ui/Genres.cpp:218
+msgid "Paganism"
+msgstr "多神教与异教"
+
+#: src/ui/Genres.cpp:219
+msgid "Protestantism"
+msgstr "新教"
+
+#: src/ui/Genres.cpp:220
+msgid "Religious Studies"
+msgstr "宗教学"
+
+#: src/ui/Genres.cpp:221
+msgid "Self-Development"
+msgstr "个人成长"
+
+#: src/ui/Genres.cpp:222
+msgid "Russian Contemporary Prose"
+msgstr "俄罗斯当代小说"
+
+#: src/ui/Genres.cpp:223
+msgid "Slavic & Russian Fantasy"
+msgstr "斯拉夫与俄罗斯奇幻"
+
+#: src/ui/Genres.cpp:224
+msgid "Family Sagas"
+msgstr "家族史诗"
+
+#: src/ui/Genres.cpp:225
+msgid "Self-Published"
+msgstr "自出版"
+
+#: src/ui/Genres.cpp:226
+msgid "Abstracts & Theses"
+msgstr "论文与摘要"
+
+#: src/ui/Genres.cpp:227
+msgid "Analytical Chemistry"
+msgstr "分析化学"
+
+#: src/ui/Genres.cpp:228
+msgid "Biochemistry"
+msgstr "生物化学"
+
+#: src/ui/Genres.cpp:229
+msgid "Biology"
+msgstr "生物学"
+
+#: src/ui/Genres.cpp:230
+msgid "Biophysics"
+msgstr "生物物理学"
+
+#: src/ui/Genres.cpp:231
+msgid "Botany"
+msgstr "植物学"
+
+#: src/ui/Genres.cpp:232
+msgid "Construction & Civil Engineering"
+msgstr "建筑与土木工程"
+
+#: src/ui/Genres.cpp:233
+msgid "Business Studies"
+msgstr "商业研究"
+
+#: src/ui/Genres.cpp:234
+msgid "Chemistry"
+msgstr "化学"
+
+#: src/ui/Genres.cpp:235
+msgid "Astronomy & Space"
+msgstr "天文与航天"
+
+#: src/ui/Genres.cpp:236
+msgid "Cultural Studies"
+msgstr "文化研究"
+
+#: src/ui/Genres.cpp:237
+msgid "Ecology"
+msgstr "生态学"
+
+#: src/ui/Genres.cpp:238
+msgid "Economics & Theory"
+msgstr "经济理论"
+
+#: src/ui/Genres.cpp:239
+msgid "Geology & Geography"
+msgstr "地质与地理"
+
+#: src/ui/Genres.cpp:240
+msgid "History"
+msgstr "历史"
+
+#: src/ui/Genres.cpp:241
+msgid "Law & Jurisprudence"
+msgstr "法学"
+
+#: src/ui/Genres.cpp:242
+msgid "Linguistics"
+msgstr "语言学"
+
+#: src/ui/Genres.cpp:243
+msgid "Mathematics"
+msgstr "数学"
+
+#: src/ui/Genres.cpp:244
+msgid "Medicine"
+msgstr "医学"
+
+#: src/ui/Genres.cpp:245
+msgid "Alternative Medicine"
+msgstr "替代医学"
+
+#: src/ui/Genres.cpp:246
+msgid "Metallurgy"
+msgstr "冶金学"
+
+#: src/ui/Genres.cpp:247
+msgid "Organic Chemistry"
+msgstr "有机化学"
+
+#: src/ui/Genres.cpp:248
+msgid "Oriental Studies"
+msgstr "东方学"
+
+#: src/ui/Genres.cpp:249
+msgid "Pedagogy"
+msgstr "教育学"
+
+#: src/ui/Genres.cpp:250
+msgid "Philology"
+msgstr "语文学"
+
+#: src/ui/Genres.cpp:251
+msgid "Philosophy"
+msgstr "哲学"
+
+#: src/ui/Genres.cpp:252
+msgid "Physics"
+msgstr "物理学"
+
+#: src/ui/Genres.cpp:253
+msgid "Physical Chemistry"
+msgstr "物理化学"
+
+#: src/ui/Genres.cpp:254
+msgid "Political Science"
+msgstr "政治学"
+
+#: src/ui/Genres.cpp:255
+msgid "Popular Science"
+msgstr "科普读物"
+
+#: src/ui/Genres.cpp:256
+msgid "Psychology"
+msgstr "心理学"
+
+#: src/ui/Genres.cpp:257
+msgid "Radio Electronics"
+msgstr "无线电电子学"
+
+#: src/ui/Genres.cpp:258
+msgid "Religious History"
+msgstr "宗教史"
+
+#: src/ui/Genres.cpp:259
+msgid "Social Studies"
+msgstr "社会学与社会研究"
+
+#: src/ui/Genres.cpp:260
+msgid "State & Law"
+msgstr "国家与法律"
+
+#: src/ui/Genres.cpp:261
+msgid "Engineering & Technology"
+msgstr "工程与技术"
+
+#: src/ui/Genres.cpp:262
+msgid "Textbooks"
+msgstr "教科书"
+
+#: src/ui/Genres.cpp:263
+msgid "Alternative Theories"
+msgstr "另类理论"
+
+#: src/ui/Genres.cpp:264
+msgid "Transport & Aviation"
+msgstr "交通与航空"
+
+#: src/ui/Genres.cpp:265
+msgid "Veterinary Science"
+msgstr "兽医学"
+
+#: src/ui/Genres.cpp:266
+msgid "Zoology"
+msgstr "动物学"
+
+#: src/ui/Genres.cpp:267
+msgid "Science"
+msgstr "科学"
+
+#: src/ui/Genres.cpp:268
+msgid "Screenplays"
+msgstr "影视剧本"
+
+#: src/ui/Genres.cpp:269
+msgid "Science Fiction"
+msgstr "科幻小说"
+
+#: src/ui/Genres.cpp:270
+msgid "Sci-Fi Action"
+msgstr "科幻动作"
+
+#: src/ui/Genres.cpp:271
+msgid "Cyberpunk"
+msgstr "赛博朋克"
+
+#: src/ui/Genres.cpp:272
+msgid "Sci-Fi Detective"
+msgstr "科幻侦探"
+
+#: src/ui/Genres.cpp:273
+msgid "Epic Fantasy"
+msgstr "史诗奇幻"
+
+#: src/ui/Genres.cpp:274
+msgid "Other Sci-Fi"
+msgstr "其他科幻"
+
+#: src/ui/Genres.cpp:275
+msgid "Fantasy"
+msgstr "奇幻小说"
+
+#: src/ui/Genres.cpp:276
+msgid "Urban Fantasy"
+msgstr "都市奇幻"
+
+#: src/ui/Genres.cpp:277
+msgid "Heroic Fantasy"
+msgstr "英雄奇幻"
+
+#: src/ui/Genres.cpp:278
+msgid "Alternate History"
+msgstr "架空历史"
+
+#: src/ui/Genres.cpp:279
+msgid "Horror"
+msgstr "恐怖小说"
+
+#: src/ui/Genres.cpp:280
+msgid "Humorous Sci-Fi"
+msgstr "幽默科幻"
+
+#: src/ui/Genres.cpp:281
+msgid "Ironic Sci-Fi"
+msgstr "讽刺科幻"
+
+#: src/ui/Genres.cpp:282
+msgid "LitRPG"
+msgstr "LitRPG"
+
+#: src/ui/Genres.cpp:283
+msgid "Mysticism"
+msgstr "神秘灵异"
+
+#: src/ui/Genres.cpp:284
+msgid "Post-Apocalyptic"
+msgstr "末世与后启示录"
+
+#: src/ui/Genres.cpp:285
+msgid "RealRPG"
+msgstr "RealRPG"
+
+#: src/ui/Genres.cpp:286
+msgid "Social Sci-Fi"
+msgstr "社会科幻"
+
+#: src/ui/Genres.cpp:287 src/ui/Genres.cpp:288
+msgid "Space Opera"
+msgstr "太空歌剧"
+
+#: src/ui/Genres.cpp:289
+msgid "Steampunk"
+msgstr "蒸汽朋克"
+
+#: src/ui/Genres.cpp:290
+msgid "Technofantasy"
+msgstr "科技奇幻"
+
+#: src/ui/Genres.cpp:291
+msgid "Short Stories"
+msgstr "短篇小说集"
+
+#: src/ui/Genres.cpp:292
+msgid "Song Lyrics"
+msgstr "歌词"
+
+#: src/ui/Genres.cpp:293
+msgid "Short Story"
+msgstr "短篇小说"
+
+#: src/ui/Genres.cpp:294
+msgid "Chivalric Romance"
+msgstr "骑士传奇"
+
+#: src/ui/Genres.cpp:295
+msgid "Theatre"
+msgstr "戏剧艺术"
+
+#: src/ui/Genres.cpp:296
+msgid "Thriller"
+msgstr "惊悚小说"
+
+#: src/ui/Genres.cpp:297
+msgid "Legal Thriller"
+msgstr "律政惊悚"
+
+#: src/ui/Genres.cpp:298
+msgid "Medical Thriller"
+msgstr "医疗惊悚"
+
+#: src/ui/Genres.cpp:299
+msgid "Techno-Thriller"
+msgstr "科技惊悚"
+
+#: src/ui/Genres.cpp:300
+msgid "Tragedy"
+msgstr "悲剧"
+
+#: src/ui/Genres.cpp:301
+msgid "Unfinished"
+msgstr "未完结"
+
+#: src/ui/Genres.cpp:302
+msgid "Uncategorized"
+msgstr "未分类"
+
+#: src/ui/Genres.cpp:303
+msgid "Vaudeville"
+msgstr "轻歌舞剧"
+
+#: src/ui/Genres.cpp:304
+msgid "Visual Arts"
+msgstr "视觉艺术"
+
+#: src/ui/MainFrame.cpp:341 src/ui/TactileControls.cpp:1475
 msgid "Open folder"
 msgstr "打开文件夹"
 
-#: src/ui/MainFrame.cpp:184 src/ui/MainFrame.cpp:246 src/ui/MainFrame.cpp:332
+#: src/ui/MainFrame.cpp:341 src/ui/MainFrame.cpp:483 src/ui/MainFrame.cpp:569
+#: src/ui/MainFrame.cpp:3974 src/ui/OpdsDialog.cpp:290
 msgid "Close"
 msgstr "关闭"
 
-#: src/ui/MainFrame.cpp:192
+#: src/ui/MainFrame.cpp:415
 msgid "Search syntax and shortcuts"
 msgstr "搜索语法与快捷键"
 
-#: src/ui/MainFrame.cpp:208
+#: src/ui/MainFrame.cpp:431
 msgid "Search operators"
 msgstr "搜索运算符"
 
-#: src/ui/MainFrame.cpp:210
+#: src/ui/MainFrame.cpp:433
 msgid ""
-"Each plain word must contain at least 3 characters. Prefix any clause with "
-"'-' to exclude matches, and wrap multi-word values in quotes."
-msgstr ""
-"每个普通词必须至少包含 3 个字符。在任意条件前加 '-' 可排除匹配项，包含多个词"
-"的值请用引号括起。"
+"While typing, each plain word needs at least 3 characters; press Enter to "
+"search 1-2 character words (matched at word boundaries). Prefix any clause "
+"with '-' to exclude, use uppercase OR between branches, and wrap multi-word "
+"values in quotes."
+msgstr "输入时每个普通词至少需要 3 个字符；按 Enter 可搜索 1-2 个字符的短词（按词边界匹配）。在任意条件前加 '-' 可排除匹配项，在分支之间使用大写的 OR，包含多个词的值请用引号括起。"
 
-#: src/ui/MainFrame.cpp:217
+#: src/ui/MainFrame.cpp:440
 msgid "Match author name (short initials allowed with full name)"
 msgstr "按作者姓名匹配（支持全名与缩写）"
 
-#: src/ui/MainFrame.cpp:218
+#: src/ui/MainFrame.cpp:441
 msgid "Match book title"
 msgstr "按书名匹配"
 
-#: src/ui/MainFrame.cpp:219
+#: src/ui/MainFrame.cpp:442
 msgid "Match series name"
 msgstr "按系列名匹配"
 
-#: src/ui/MainFrame.cpp:220
+#: src/ui/MainFrame.cpp:443
 msgid "Filter by genre code"
 msgstr "按分类代码筛选"
 
-#: src/ui/MainFrame.cpp:221
+#: src/ui/MainFrame.cpp:444
+msgid "Filter by top-level genre group"
+msgstr "按顶级分类组筛选"
+
+#: src/ui/MainFrame.cpp:445
 msgid "Filter by language code"
 msgstr "按语言代码筛选"
 
-#: src/ui/MainFrame.cpp:222
+#: src/ui/MainFrame.cpp:446
 msgid "Filter by file extension"
 msgstr "按文件扩展名筛选"
 
-#: src/ui/MainFrame.cpp:223
+#: src/ui/MainFrame.cpp:447
 msgid "Publication year or range (2020.., ..2010, 2018)"
 msgstr "出版年份或范围 (2020.., ..2010, 2018)"
 
-#: src/ui/MainFrame.cpp:224
+#: src/ui/MainFrame.cpp:448
 msgid "Rating value or range (0..5)"
 msgstr "评分或范围 (0..5)"
 
-#: src/ui/MainFrame.cpp:225
+#: src/ui/MainFrame.cpp:449
+msgid "File size or range (units: b, k/kb, m/mb, g/gb)"
+msgstr "文件大小或范围 (单位：b, k/kb, m/mb, g/gb)"
+
+#: src/ui/MainFrame.cpp:450
+msgid "Match exact library book ID"
+msgstr "精确匹配书库图书 ID"
+
+#: src/ui/MainFrame.cpp:451
+msgid "Filter favorite books (fav:1 or fav:0)"
+msgstr "筛选收藏书籍 (fav:1 或 fav:0)"
+
+#: src/ui/MainFrame.cpp:452
+msgid "Filter by reading status (want, reading, read, none)"
+msgstr "按阅读状态筛选 (want, reading, read, none)"
+
+#: src/ui/MainFrame.cpp:453
+msgid "Filter by user shelf"
+msgstr "按用户书架筛选"
+
+#: src/ui/MainFrame.cpp:454
+msgid "Filter by personal rating (0..5)"
+msgstr "按个人评分筛选 (0..5)"
+
+#: src/ui/MainFrame.cpp:455
+msgid "Books with a personal note"
+msgstr "带有个人笔记的书籍"
+
+#: src/ui/MainFrame.cpp:456
+msgid "Match either branch (uppercase OR outside quotes)"
+msgstr "匹配任一分支（引号外使用大写的 OR）"
+
+#: src/ui/MainFrame.cpp:457
 msgid "Exclude matching books"
 msgstr "排除匹配的书籍"
 
-#: src/ui/MainFrame.cpp:228
+#: src/ui/MainFrame.cpp:460
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: src/ui/MainFrame.cpp:230
+#: src/ui/MainFrame.cpp:462
 msgid "Focus search field"
 msgstr "聚焦搜索框"
 
-#: src/ui/MainFrame.cpp:231
+#: src/ui/MainFrame.cpp:463
+msgid "Run search immediately (including 1-2 character words)"
+msgstr "立即执行搜索（包括 1-2 个字符的短词）"
+
+#: src/ui/MainFrame.cpp:464
 msgid "Clear search or return focus to book list"
 msgstr "清空搜索或将焦点返回书籍列表"
 
-#: src/ui/MainFrame.cpp:232
+#: src/ui/MainFrame.cpp:465
 msgid "Move from search field to book list"
 msgstr "从搜索框切换到书籍列表"
 
-#: src/ui/MainFrame.cpp:233
+#: src/ui/MainFrame.cpp:466
+msgid "Select all visible books in the list"
+msgstr "选择列表中所有可见书籍"
+
+#: src/ui/MainFrame.cpp:467
+msgid "Toggle navigation panel"
+msgstr "切换导航面板"
+
+#: src/ui/MainFrame.cpp:468
+msgid "Toggle favorite for selected book(s)"
+msgstr "切换所选书籍的收藏状态"
+
+#: src/ui/MainFrame.cpp:469
 msgid "Navigate search history"
 msgstr "浏览搜索历史"
 
-#: src/ui/MainFrame.cpp:234 src/ui/MainFrame.cpp:860
+#: src/ui/MainFrame.cpp:470 src/ui/MainFrame.cpp:1353
 msgid "Open INPX library"
 msgstr "打开 INPX 书库"
 
-#: src/ui/MainFrame.cpp:235
+#: src/ui/MainFrame.cpp:471
 msgid "Save selected book(s)"
 msgstr "保存所选书籍"
 
-#: src/ui/MainFrame.cpp:236
-msgid "Open selected book in system reader"
-msgstr "使用系统阅读器打开所选书籍"
+#: src/ui/MainFrame.cpp:472
+msgid "Save selected book(s) to another folder"
+msgstr "将所选书籍保存到其他文件夹"
 
-#: src/ui/MainFrame.cpp:237
+#: src/ui/MainFrame.cpp:473
+msgid "Open selected book in configured/system reader"
+msgstr "在已配置或系统阅读器中打开所选书籍"
+
+#: src/ui/MainFrame.cpp:474
 msgid "Open configured output folder"
 msgstr "打开已配置的输出文件夹"
 
-#: src/ui/MainFrame.cpp:238
+#: src/ui/MainFrame.cpp:475
 msgid "Open Settings"
 msgstr "打开设置"
 
-#: src/ui/MainFrame.cpp:239
+#: src/ui/MainFrame.cpp:476
 msgid "Show this help"
 msgstr "显示此帮助"
 
-#: src/ui/MainFrame.cpp:262
+#: src/ui/MainFrame.cpp:499
 msgid "About LitRealm"
 msgstr "关于 LitRealm"
 
-#: src/ui/MainFrame.cpp:297
+#: src/ui/MainFrame.cpp:534
 msgid "A fast desktop browser and converter for local INPX book libraries."
 msgstr "一款快速的本地 INPX 书库桌面浏览与转换工具。"
 
-#: src/ui/MainFrame.cpp:302
+#: src/ui/MainFrame.cpp:539
 msgid ""
 "Native export formats: Original, FB2.ZIP, EPUB 2, EPUB 3, KEPUB, KEPUB 3, "
 "TXT, Markdown."
@@ -214,392 +1481,495 @@ msgstr ""
 "内置导出格式：原始格式、FB2.ZIP、EPUB 2、EPUB 3、KEPUB、KEPUB 3、TXT、"
 "Markdown。"
 
-#: src/ui/MainFrame.cpp:321
+#: src/ui/MainFrame.cpp:558
 msgid "Version:"
 msgstr "版本："
 
-#: src/ui/MainFrame.cpp:322
+#: src/ui/MainFrame.cpp:559
 msgid "Commit:"
 msgstr "提交："
 
-#: src/ui/MainFrame.cpp:323
+#: src/ui/MainFrame.cpp:560
 msgid "Built:"
 msgstr "构建时间："
 
-#: src/ui/MainFrame.cpp:324
+#: src/ui/MainFrame.cpp:561
 msgid "Author:"
 msgstr "作者："
 
-#: src/ui/MainFrame.cpp:325
+#: src/ui/MainFrame.cpp:562
 msgid "License:"
 msgstr "许可证："
 
-#: src/ui/MainFrame.cpp:606
+#: src/ui/MainFrame.cpp:627
+msgid "Drop a single .inpx library file to open it"
+msgstr "拖放单个 .inpx 书库文件以打开"
+
+#: src/ui/MainFrame.cpp:861
+msgid "Cancelling export..."
+msgstr "正在取消导出..."
+
+#: src/ui/MainFrame.cpp:1005
 msgid "Open..."
 msgstr "打开..."
 
-#: src/ui/MainFrame.cpp:609
+#: src/ui/MainFrame.cpp:1008
 msgid "Recent libraries"
 msgstr "最近打开的书库"
 
-#: src/ui/MainFrame.cpp:612 src/ui/MainFrame.cpp:2006 src/ui/MainFrame.cpp:2380
-#: src/ui/MainFrame.cpp:2389
+#: src/ui/MainFrame.cpp:1011 src/ui/MainFrame.cpp:2780
+#: src/ui/MainFrame.cpp:3304 src/ui/MainFrame.cpp:3313
 msgid "Open book"
 msgstr "打开书籍"
 
-#: src/ui/MainFrame.cpp:613 src/ui/MainFrame.cpp:712 src/ui/MainFrame.cpp:1815
-#: src/ui/MainFrame.cpp:2017 src/ui/MainFrame.cpp:2479
-#: src/ui/MainFrame.cpp:2495 src/ui/SettingsDialog.cpp:173
+#: src/ui/MainFrame.cpp:1012 src/ui/MainFrame.cpp:1176
+#: src/ui/MainFrame.cpp:2491 src/ui/MainFrame.cpp:2791
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/SettingsDialog.cpp:240
 msgid "Save book"
 msgstr "保存书籍"
 
-#: src/ui/MainFrame.cpp:623 src/ui/MainFrame.cpp:2032
+#: src/ui/MainFrame.cpp:1013 src/ui/MainFrame.cpp:2808
+msgid "Save to folder..."
+msgstr "保存到文件夹..."
+
+#: src/ui/MainFrame.cpp:1023 src/ui/MainFrame.cpp:2806
 msgid "Save as..."
 msgstr "另存为..."
 
-#: src/ui/MainFrame.cpp:625 src/ui/MainFrame.cpp:2733 src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:1025 src/ui/MainFrame.cpp:4132
+#: src/ui/MainFrame.cpp:4139
 msgid "Open output folder"
 msgstr "打开输出文件夹"
 
-#: src/ui/MainFrame.cpp:627
+#: src/ui/MainFrame.cpp:1026
+msgid "OPDS Server..."
+msgstr "OPDS 服务器..."
+
+#: src/ui/MainFrame.cpp:1028
 msgid "Settings..."
 msgstr "设置..."
 
-#: src/ui/MainFrame.cpp:630 src/ui/MainFrame.cpp:632
+#: src/ui/MainFrame.cpp:1031 src/ui/MainFrame.cpp:1033
 msgid "Exit"
 msgstr "退出"
 
-#: src/ui/MainFrame.cpp:634 src/ui/MainFrame.cpp:1673
+#: src/ui/MainFrame.cpp:1035 src/ui/MainFrame.cpp:2303
 msgid "File"
 msgstr "文件"
 
-#: src/ui/MainFrame.cpp:638
+#: src/ui/MainFrame.cpp:1039
 msgid "Active only"
 msgstr "仅正常"
 
-#: src/ui/MainFrame.cpp:639
+#: src/ui/MainFrame.cpp:1040
 msgid "All books"
 msgstr "全部书籍"
 
-#: src/ui/MainFrame.cpp:640
+#: src/ui/MainFrame.cpp:1041
 msgid "Deleted only"
 msgstr "仅已删除"
 
-#: src/ui/MainFrame.cpp:642
+#: src/ui/MainFrame.cpp:1043
+msgid "Hide duplicates"
+msgstr "隐藏重复书籍"
+
+#: src/ui/MainFrame.cpp:1044
+msgid "Navigation panel"
+msgstr "导航面板"
+
+#: src/ui/MainFrame.cpp:1046
 msgid "Search back"
 msgstr "上一条搜索"
 
-#: src/ui/MainFrame.cpp:643
+#: src/ui/MainFrame.cpp:1047
 msgid "Search forward"
 msgstr "下一条搜索"
 
-#: src/ui/MainFrame.cpp:645
-msgid "Reset column widths"
-msgstr "重置列宽"
+#: src/ui/MainFrame.cpp:1059 src/ui/MainFrame.cpp:2635
+msgid "Reset columns"
+msgstr "重置列"
 
-#: src/ui/MainFrame.cpp:646
+#: src/ui/MainFrame.cpp:1060
+msgid "Columns"
+msgstr "列"
+
+#: src/ui/MainFrame.cpp:1061
 msgid "View"
 msgstr "视图"
 
-#: src/ui/MainFrame.cpp:650
+#: src/ui/MainFrame.cpp:1065
 msgid "Search syntax and shortcuts..."
 msgstr "搜索语法与快捷键..."
 
-#: src/ui/MainFrame.cpp:652
+#: src/ui/MainFrame.cpp:1067
 msgid "About LitRealm..."
 msgstr "关于 LitRealm..."
 
-#: src/ui/MainFrame.cpp:653
+#: src/ui/MainFrame.cpp:1068
 msgid "Help"
 msgstr "帮助"
 
-#: src/ui/MainFrame.cpp:710 src/ui/TactileControls.cpp:1292
+#: src/ui/MainFrame.cpp:1129
+msgid "Toggle favorite (Ctrl+D)"
+msgstr "切换收藏状态 (Ctrl+D)"
+
+#: src/ui/MainFrame.cpp:1132 src/ui/MainFrame.cpp:2816
+msgid "No status"
+msgstr "无状态"
+
+#: src/ui/MainFrame.cpp:1137
+msgid "Reading status"
+msgstr "阅读状态"
+
+#: src/ui/MainFrame.cpp:1139 src/ui/MainFrame.cpp:4316
+msgid "Shelves..."
+msgstr "书架..."
+
+#: src/ui/MainFrame.cpp:1140
+msgid "Assign personal shelves"
+msgstr "分配个人书架"
+
+#: src/ui/MainFrame.cpp:1149
+msgid "Personal rating"
+msgstr "个人评分"
+
+#: src/ui/MainFrame.cpp:1151 src/ui/MainFrame.cpp:4318
+msgid "Note..."
+msgstr "笔记..."
+
+#: src/ui/MainFrame.cpp:1152
+msgid "Edit personal note"
+msgstr "编辑个人笔记"
+
+#: src/ui/MainFrame.cpp:1174 src/ui/TactileControls.cpp:1340
 msgid "Open"
 msgstr "打开"
 
-#: src/ui/MainFrame.cpp:711
+#: src/ui/MainFrame.cpp:1175
 msgid "Open book in system reader (Ctrl+Enter)"
 msgstr "在系统阅读器中打开书籍 (Ctrl+Enter)"
 
-#: src/ui/MainFrame.cpp:713
+#: src/ui/MainFrame.cpp:1177
 msgid "Save in default format, or click the arrow to choose another format"
 msgstr "按默认格式保存，或点击箭头选择其他格式"
 
-#: src/ui/MainFrame.cpp:838
+#: src/ui/MainFrame.cpp:1331
 msgid "Open a library to start"
 msgstr "打开书库以开始"
 
-#: src/ui/MainFrame.cpp:840
+#: src/ui/MainFrame.cpp:1333
 msgid "No library loaded"
 msgstr "未加载书库"
 
-#: src/ui/MainFrame.cpp:842
+#: src/ui/MainFrame.cpp:1335
 msgid "LitRealm"
 msgstr "LitRealm"
 
-#: src/ui/MainFrame.cpp:843
+#: src/ui/MainFrame.cpp:1336
 msgid "Open an INPX library to browse, search, and convert books."
 msgstr "打开 INPX 书库以浏览、搜索和转换书籍。"
 
 #. TRANSLATORS: Keep the file patterns (*.inpx, *.*) unchanged; translate only the
 #. descriptions before each '|'.
-#: src/ui/MainFrame.cpp:865 src/ui/SettingsDialog.cpp:63
+#: src/ui/MainFrame.cpp:1358 src/ui/SettingsDialog.cpp:62
 msgid "INPX files (*.inpx)|*.inpx|All files (*.*)|*.*"
 msgstr "INPX 文件 (*.inpx)|*.inpx|所有文件 (*.*)|*.*"
 
-#: src/ui/MainFrame.cpp:884 src/ui/SettingsDialog.cpp:420
+#: src/ui/MainFrame.cpp:1377 src/ui/SettingsDialog.cpp:502
 msgid "The selected INPX file does not exist."
 msgstr "所选 INPX 文件不存在。"
 
-#: src/ui/MainFrame.cpp:884
+#: src/ui/MainFrame.cpp:1377
 msgid "Open library"
 msgstr "打开书库"
 
-#: src/ui/MainFrame.cpp:901
+#: src/ui/MainFrame.cpp:1394
 msgid "Loading library..."
 msgstr "正在加载书库..."
 
-#: src/ui/MainFrame.cpp:998 src/ui/MainFrame.cpp:1247
+#: src/ui/MainFrame.cpp:1524 src/ui/MainFrame.cpp:1799
 msgid "Library loaded"
 msgstr "书库已加载"
 
-#: src/ui/MainFrame.cpp:1008 src/ui/MainFrame.cpp:1205
-#: src/ui/MainFrame.cpp:1206
+#: src/ui/MainFrame.cpp:1534 src/ui/MainFrame.cpp:1751
+#: src/ui/MainFrame.cpp:1752
 msgid "Library load failed"
 msgstr "书库加载失败"
 
-#: src/ui/MainFrame.cpp:1110
+#: src/ui/MainFrame.cpp:1656
 #, c-format
 msgid "Selected: %s"
 msgstr "已选择：%s"
 
-#: src/ui/MainFrame.cpp:1129
+#: src/ui/MainFrame.cpp:1675
 msgid "Library"
 msgstr "书库"
 
-#: src/ui/MainFrame.cpp:1144
+#: src/ui/MainFrame.cpp:1690
 #, c-format
 msgid "%s item skipped"
 msgid_plural "%s items skipped"
 msgstr[0] "已跳过 %s 项"
 
-#: src/ui/MainFrame.cpp:1165
+#: src/ui/MainFrame.cpp:1711
 msgid "Preparing catalog..."
 msgstr "正在准备目录..."
 
-#: src/ui/MainFrame.cpp:1169
+#: src/ui/MainFrame.cpp:1715
 #, c-format
 msgid "Loading %s/%s, %s book"
 msgid_plural "Loading %s/%s, %s books"
 msgstr[0] "正在加载 %s/%s，共 %s 本书"
 
-#: src/ui/MainFrame.cpp:1329
-msgid "Type at least 3 characters in each word"
-msgstr "每个词请至少输入 3 个字符"
+#: src/ui/MainFrame.cpp:1837 src/ui/MainFrame.cpp:1986
+#, c-format
+msgid "Shown %s of %s"
+msgstr "已显示 %s / %s"
 
-#: src/ui/MainFrame.cpp:1331
-msgid "Type at least 3 characters in each word to search."
-msgstr "请为每个词输入至少 3 个字符以进行搜索。"
+#: src/ui/MainFrame.cpp:1840 src/ui/MainFrame.cpp:1989
+#: src/ui/MainFrame.cpp:2016
+#, c-format
+msgid " (%s duplicates hidden)"
+msgstr " (已隐藏 %s 本重复书籍)"
 
-#: src/ui/MainFrame.cpp:1366
+#: src/ui/MainFrame.cpp:1844 src/ui/MainFrame.cpp:1993
+#, c-format
+msgid " (%s hidden as deleted)"
+msgstr " (已隐藏 %s 本已删除书籍)"
+
+#: src/ui/MainFrame.cpp:1903
+msgid "Type 3+ characters or press Enter to search short words"
+msgstr "请输入至少 3 个字符，或按 Enter 搜索短词"
+
+#: src/ui/MainFrame.cpp:1905
+msgid ""
+"Type at least 3 characters in each word, or press Enter to run a word-"
+"boundary search for 1-2 character terms."
+msgstr "请为每个词输入至少 3 个字符，或按 Enter 对 1-2 个字符的短词执行词边界搜索。"
+
+#: src/ui/MainFrame.cpp:1942
 msgid "Searching..."
 msgstr "正在搜索..."
 
-#: src/ui/MainFrame.cpp:1401
-#, c-format
-msgid "Sorted in %.0f ms"
-msgstr "排序耗时 %.0f ms"
-
-#: src/ui/MainFrame.cpp:1409
+#: src/ui/MainFrame.cpp:1967
 msgid "Search failed"
 msgstr "搜索失败"
 
-#: src/ui/MainFrame.cpp:1422
+#: src/ui/MainFrame.cpp:1996
+#, c-format
+msgid "Updated in %.0f ms"
+msgstr "更新耗时 %.0f ms"
+
+#: src/ui/MainFrame.cpp:2007
 msgid "No books found"
 msgstr "未找到书籍"
 
-#: src/ui/MainFrame.cpp:1423
+#: src/ui/MainFrame.cpp:2008
 msgid "No books match the query."
 msgstr "没有符合查询条件的书籍。"
 
-#: src/ui/MainFrame.cpp:1427
+#: src/ui/MainFrame.cpp:2012
 #, c-format
 msgid "Found %s book"
 msgid_plural "Found %s books"
 msgstr[0] "找到 %s 本书"
 
-#: src/ui/MainFrame.cpp:1431
+#: src/ui/MainFrame.cpp:2021
 #, c-format
 msgid "Search finished in %.0f ms"
 msgstr "搜索完成，耗时 %.0f ms"
 
-#: src/ui/MainFrame.cpp:1449 src/ui/MainFrame.cpp:1933
-msgid "Sorting..."
-msgstr "正在排序..."
+#: src/ui/MainFrame.cpp:2048
+msgid "Updating catalog..."
+msgstr "正在更新目录..."
 
-#: src/ui/MainFrame.cpp:1475
-#, c-format
-msgid "Shown %s of %s"
-msgstr "已显示 %s / %s"
-
-#. TRANSLATORS: %s is the number of books hidden by the Active only filter.
-#: src/ui/MainFrame.cpp:1479
-#, c-format
-msgid " (%s hidden as deleted)"
-msgstr " (已隐藏 %s 本已删除书籍)"
-
-#: src/ui/MainFrame.cpp:1573
+#: src/ui/MainFrame.cpp:2151
 msgid "Select a book to see its details."
 msgstr "选择一本书籍以查看详情。"
 
-#: src/ui/MainFrame.cpp:1600
+#: src/ui/MainFrame.cpp:2181
+msgid "Favorite"
+msgstr "收藏"
+
+#: src/ui/MainFrame.cpp:2199
+msgid "My rating"
+msgstr "我的评分"
+
+#: src/ui/MainFrame.cpp:2204 src/ui/MainFrame.cpp:2839
+msgid "Shelves"
+msgstr "书架"
+
+#: src/ui/MainFrame.cpp:2221 src/ui/MainFrame.cpp:4438
+msgid "Personal note"
+msgstr "个人笔记"
+
+#: src/ui/MainFrame.cpp:2230
 msgid "Keywords"
 msgstr "关键词"
 
-#: src/ui/MainFrame.cpp:1645
-msgid "Authors"
-msgstr "作者"
-
-#: src/ui/MainFrame.cpp:1657
-msgid "Genres"
-msgstr "分类"
-
-#: src/ui/MainFrame.cpp:1660
-msgid "Date"
-msgstr "日期"
-
-#: src/ui/MainFrame.cpp:1677
+#: src/ui/MainFrame.cpp:2307
 msgid "Archive"
 msgstr "归档"
 
-#: src/ui/MainFrame.cpp:1680
+#: src/ui/MainFrame.cpp:2310
 msgid "LibID"
 msgstr "LibID"
 
-#: src/ui/MainFrame.cpp:1689
+#: src/ui/MainFrame.cpp:2319
 msgid "Collection"
 msgstr "书库集合"
 
-#: src/ui/MainFrame.cpp:1702 src/ui/MainFrame.cpp:1960
+#: src/ui/MainFrame.cpp:2331
+#, c-format
+msgid "Other editions (%zu)"
+msgstr "其他版本 (%zu)"
+
+#: src/ui/MainFrame.cpp:2353
+msgid "viewing"
+msgstr "当前查看"
+
+#: src/ui/MainFrame.cpp:2374 src/ui/MainFrame.cpp:2734
 msgid "Annotation"
 msgstr "简介"
 
-#: src/ui/MainFrame.cpp:1814
+#: src/ui/MainFrame.cpp:2490
 #, c-format
 msgid "Save %s book"
 msgid_plural "Save %s books"
 msgstr[0] "保存 %s 本书"
 
-#: src/ui/MainFrame.cpp:1844
+#: src/ui/MainFrame.cpp:2524
 #, c-format
 msgid "Save %s book (%s)"
 msgid_plural "Save %s books (%s)"
 msgstr[0] "保存 %s 本书 (%s)"
 
-#: src/ui/MainFrame.cpp:1850
+#: src/ui/MainFrame.cpp:2530
 #, c-format
 msgid "Save as %s"
 msgstr "另存为 %s"
 
-#: src/ui/MainFrame.cpp:2012
+#: src/ui/MainFrame.cpp:2786
 #, c-format
 msgid "Save %s book..."
 msgid_plural "Save %s books..."
 msgstr[0] "保存 %s 本书..."
 
-#: src/ui/MainFrame.cpp:2030
+#: src/ui/MainFrame.cpp:2804
 #, c-format
 msgid "Save %s book as..."
 msgid_plural "Save %s books as..."
 msgstr[0] "将 %s 本书另存为..."
 
-#: src/ui/MainFrame.cpp:2034
+#: src/ui/MainFrame.cpp:2809
 msgid "Save entire series"
 msgstr "保存整个系列"
 
-#: src/ui/MainFrame.cpp:2038
+#: src/ui/MainFrame.cpp:2813
+msgid "Toggle favorite"
+msgstr "切换收藏状态"
+
+#: src/ui/MainFrame.cpp:2820
+msgid "Set reading status"
+msgstr "设置阅读状态"
+
+#: src/ui/MainFrame.cpp:2838 src/ui/MainFrame.cpp:4482
+msgid "New shelf..."
+msgstr "新建书架..."
+
+#: src/ui/MainFrame.cpp:2842
 msgid "Show all books by author"
 msgstr "显示该作者的全部书籍"
 
-#: src/ui/MainFrame.cpp:2040
+#: src/ui/MainFrame.cpp:2844
 msgid "Show series"
 msgstr "显示该系列"
 
-#: src/ui/MainFrame.cpp:2044
+#: src/ui/MainFrame.cpp:2848
 msgid "Copy title and author"
 msgstr "复制书名和作者"
 
-#: src/ui/MainFrame.cpp:2045
+#: src/ui/MainFrame.cpp:2849
 msgid "Copy LibID"
 msgstr "复制 LibID"
 
-#: src/ui/MainFrame.cpp:2259
+#: src/ui/MainFrame.cpp:3121
 msgid "Select output folder"
 msgstr "选择输出文件夹"
 
-#: src/ui/MainFrame.cpp:2308
+#: src/ui/MainFrame.cpp:3195
 #, c-format
 msgid "Export %s book to the output folder?"
 msgid_plural "Export %s books to the output folder?"
 msgstr[0] "将 %s 本书导出到输出文件夹？"
 
-#: src/ui/MainFrame.cpp:2312 src/ui/MainFrame.cpp:2437
-#: src/ui/MainFrame.cpp:2479 src/ui/MainFrame.cpp:2495
-#: src/ui/MainFrame.cpp:2528
+#: src/ui/MainFrame.cpp:3199 src/ui/MainFrame.cpp:3373
+#: src/ui/MainFrame.cpp:3415 src/ui/MainFrame.cpp:3431
+#: src/ui/MainFrame.cpp:3464
 msgid "Save books"
 msgstr "保存书籍"
 
-#: src/ui/MainFrame.cpp:2335
+#: src/ui/MainFrame.cpp:3226
 msgid "Saving book..."
 msgstr "正在保存书籍..."
 
-#: src/ui/MainFrame.cpp:2336
+#: src/ui/MainFrame.cpp:3230
 #, c-format
 msgid "Exporting 0/%s..."
 msgstr "正在导出 0/%s..."
 
-#: src/ui/MainFrame.cpp:2347
+#: src/ui/MainFrame.cpp:3251
 msgid "Opening book..."
 msgstr "正在打开书籍..."
 
-#: src/ui/MainFrame.cpp:2358
+#: src/ui/MainFrame.cpp:3262
 #, c-format
 msgid "Exporting %s/%s..."
 msgstr "正在导出 %s/%s..."
 
-#: src/ui/MainFrame.cpp:2375
+#: src/ui/MainFrame.cpp:3297
 msgid "Opened:"
 msgstr "已打开："
 
-#: src/ui/MainFrame.cpp:2379
+#: src/ui/MainFrame.cpp:3302
+msgid "Could not launch the configured external reader for this file."
+msgstr "无法为此文件启动已配置的外部阅读器。"
+
+#: src/ui/MainFrame.cpp:3303
 msgid "Could not launch the system application for this file."
 msgstr "无法为此文件启动系统应用程序。"
 
-#: src/ui/MainFrame.cpp:2383 src/ui/MainFrame.cpp:2390
+#: src/ui/MainFrame.cpp:3307 src/ui/MainFrame.cpp:3314
 msgid "Open failed"
 msgstr "打开失败"
 
-#: src/ui/MainFrame.cpp:2407
+#: src/ui/MainFrame.cpp:3324
+#, c-format
+msgid "Export cancelled (%s saved)"
+msgstr "导出已取消（已保存 %s）"
+
+#: src/ui/MainFrame.cpp:3343
 #, c-format
 msgid "... and %s more"
 msgstr "... 还有 %s 项"
 
-#: src/ui/MainFrame.cpp:2425
+#: src/ui/MainFrame.cpp:3361
 msgid "Saved:"
 msgstr "已保存："
 
-#: src/ui/MainFrame.cpp:2426
+#: src/ui/MainFrame.cpp:3362
 #, c-format
 msgid "Saved: %s"
 msgstr "已保存：%s"
 
-#: src/ui/MainFrame.cpp:2431
+#: src/ui/MainFrame.cpp:3367
 #, c-format
 msgid "Saved %s book"
 msgid_plural "Saved %s books"
 msgstr[0] "已保存 %s 本书"
 
-#: src/ui/MainFrame.cpp:2433
+#: src/ui/MainFrame.cpp:3369
 #, c-format
 msgid ""
 "Saved %s book to:\n"
@@ -611,7 +1981,7 @@ msgstr[0] ""
 "已将 %s 本书保存至：\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2447 src/ui/MainFrame.cpp:2506
+#: src/ui/MainFrame.cpp:3383 src/ui/MainFrame.cpp:3442
 #, c-format
 msgid ""
 "Output folder:\n"
@@ -620,29 +1990,29 @@ msgstr ""
 "输出文件夹：\n"
 "%s"
 
-#: src/ui/MainFrame.cpp:2451 src/ui/MainFrame.cpp:2514
+#: src/ui/MainFrame.cpp:3387 src/ui/MainFrame.cpp:3450
 #, c-format
 msgid "Saved (%s):"
 msgstr "已保存 (%s)："
 
-#: src/ui/MainFrame.cpp:2458 src/ui/MainFrame.cpp:2521
+#: src/ui/MainFrame.cpp:3394 src/ui/MainFrame.cpp:3457
 #, c-format
 msgid "Skipped (already exists, %s):"
 msgid_plural "Skipped (already exist, %s):"
 msgstr[0] "已跳过（已存在，%s）："
 
-#: src/ui/MainFrame.cpp:2467
+#: src/ui/MainFrame.cpp:3403
 #, c-format
 msgid "Skipped %s existing file"
 msgid_plural "Skipped %s existing files"
 msgstr[0] "已跳过 %s 个已存在的文件"
 
-#: src/ui/MainFrame.cpp:2474
+#: src/ui/MainFrame.cpp:3410
 #, c-format
 msgid "Saved %s, skipped %s"
 msgstr "已保存 %s，已跳过 %s"
 
-#: src/ui/MainFrame.cpp:2498 src/ui/MainFrame.cpp:2508
+#: src/ui/MainFrame.cpp:3434 src/ui/MainFrame.cpp:3444
 #, c-format
 msgid ""
 "Failed: %s\n"
@@ -651,343 +2021,577 @@ msgstr ""
 "失败：%s\n"
 "首个错误：%s"
 
-#: src/ui/MainFrame.cpp:2502
+#: src/ui/MainFrame.cpp:3438
 msgid "Export failed"
 msgstr "导出失败"
 
-#: src/ui/MainFrame.cpp:2532
+#: src/ui/MainFrame.cpp:3468
 #, c-format
 msgid "Saved %s, skipped %s, failed %s"
 msgstr "已保存 %s，已跳过 %s，失败 %s"
 
-#: src/ui/MainFrame.cpp:2620
+#: src/ui/MainFrame.cpp:3698
 msgid "The language change takes effect after restart."
 msgstr "语言更改将在重启后生效。"
 
-#: src/ui/MainFrame.cpp:2620 src/ui/SettingsDialog.cpp:23
-#: src/ui/SettingsDialog.cpp:420 src/ui/SettingsDialog.cpp:436
-#: src/ui/SettingsDialog.cpp:450
+#: src/ui/MainFrame.cpp:3698 src/ui/SettingsDialog.cpp:23
+#: src/ui/SettingsDialog.cpp:502 src/ui/SettingsDialog.cpp:518
+#: src/ui/SettingsDialog.cpp:538
 msgid "Settings"
 msgstr "设置"
 
-#: src/ui/MainFrame.cpp:2733
+#: src/ui/MainFrame.cpp:3725
+msgid "Select destination folder"
+msgstr "选择目标文件夹"
+
+#: src/ui/MainFrame.cpp:3950 src/ui/MainFrame.cpp:4050
+msgid "Saved searches"
+msgstr "已保存的搜索"
+
+#: src/ui/MainFrame.cpp:3971
+msgid "Add..."
+msgstr "添加..."
+
+#: src/ui/MainFrame.cpp:3972
+msgid "Edit..."
+msgstr "编辑..."
+
+#: src/ui/MainFrame.cpp:3973
+msgid "Delete"
+msgstr "删除"
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:4012
+msgid "Search query:"
+msgstr "搜索查询："
+
+#: src/ui/MainFrame.cpp:3986 src/ui/MainFrame.cpp:3991
+msgid "Add saved search"
+msgstr "添加已保存的搜索"
+
+#: src/ui/MainFrame.cpp:3991 src/ui/MainFrame.cpp:4087
+msgid "Name for this search:"
+msgstr "此搜索的名称："
+
+#: src/ui/MainFrame.cpp:4007
+msgid "Name:"
+msgstr "名称："
+
+#: src/ui/MainFrame.cpp:4007 src/ui/MainFrame.cpp:4012
+msgid "Edit saved search"
+msgstr "编辑已保存的搜索"
+
+#: src/ui/MainFrame.cpp:4061
+msgid "Save current search..."
+msgstr "保存当前搜索..."
+
+#: src/ui/MainFrame.cpp:4063
+msgid "Manage saved searches..."
+msgstr "管理已保存的搜索..."
+
+#: src/ui/MainFrame.cpp:4068
+msgid "Recent searches"
+msgstr "最近搜索"
+
+#: src/ui/MainFrame.cpp:4077
+msgid "Clear recent searches"
+msgstr "清空最近搜索"
+
+#: src/ui/MainFrame.cpp:4087
+msgid "Save current search"
+msgstr "保存当前搜索"
+
+#: src/ui/MainFrame.cpp:4132
 msgid "No output folder is configured yet."
 msgstr "尚未配置输出文件夹。"
 
-#: src/ui/MainFrame.cpp:2740
+#: src/ui/MainFrame.cpp:4139
 msgid "The configured output folder does not exist."
 msgstr "已配置的输出文件夹不存在。"
 
-#: src/ui/MainFrame.cpp:2889
+#: src/ui/MainFrame.cpp:4283
+msgid "Failed to save user library data"
+msgstr "保存用户书库数据失败"
+
+#: src/ui/MainFrame.cpp:4312
+#, c-format
+msgid "Shelves (%zu)"
+msgstr "书架 (%zu)"
+
+#: src/ui/MainFrame.cpp:4318
+msgid "Note *"
+msgstr "笔记 *"
+
+#: src/ui/MainFrame.cpp:4405
+msgid "Shelf name:"
+msgstr "书架名称："
+
+#: src/ui/MainFrame.cpp:4405
+msgid "New shelf"
+msgstr "新建书架"
+
+#: src/ui/MainFrame.cpp:4572
 msgid "(Empty)"
 msgstr "（空）"
 
-#: src/ui/MainFrame.cpp:2903
+#: src/ui/MainFrame.cpp:4586
 msgid "Clear recent"
 msgstr "清空最近列表"
 
-#: src/ui/SettingsDialog.cpp:55
+#: src/ui/OpdsDialog.cpp:141
+msgid "No QR"
+msgstr "无 QR"
+
+#: src/ui/OpdsDialog.cpp:177
+msgid "OPDS Server (LAN)"
+msgstr "OPDS 服务器 (LAN)"
+
+#: src/ui/OpdsDialog.cpp:193 src/ui/OpdsDialog.cpp:380
+msgid "Stopped"
+msgstr "已停止"
+
+#: src/ui/OpdsDialog.cpp:197 src/ui/OpdsDialog.cpp:381
+msgid "Start server"
+msgstr "启动服务器"
+
+#: src/ui/OpdsDialog.cpp:209
+msgid "Bind address:"
+msgstr "绑定地址："
+
+#: src/ui/OpdsDialog.cpp:211
+msgid "LAN (0.0.0.0)"
+msgstr "LAN (0.0.0.0)"
+
+#: src/ui/OpdsDialog.cpp:212
+msgid "Localhost only (127.0.0.1)"
+msgstr "仅限本机 (127.0.0.1)"
+
+#: src/ui/OpdsDialog.cpp:217
+msgid "Port:"
+msgstr "端口："
+
+#: src/ui/OpdsDialog.cpp:221
+msgid "Username (optional):"
+msgstr "用户名（可选）："
+
+#: src/ui/OpdsDialog.cpp:225
+msgid "Password (optional):"
+msgstr "密码（可选）："
+
+#: src/ui/OpdsDialog.cpp:231
+msgid "Start OPDS server automatically at launch"
+msgstr "启动时自动启动 OPDS 服务器"
+
+#: src/ui/OpdsDialog.cpp:235
+msgid "Download formats offered to e-readers:"
+msgstr "提供给电子书阅读器的下载格式："
+
+#: src/ui/OpdsDialog.cpp:267
+msgid "Copy"
+msgstr "复制"
+
+#: src/ui/OpdsDialog.cpp:365
+msgid "Listening on localhost only (127.0.0.1)."
+msgstr "仅在本机 (127.0.0.1) 上监听。"
+
+#: src/ui/OpdsDialog.cpp:366
+#, c-format
+msgid "Allow inbound TCP port %u in your firewall for LAN e-readers."
+msgstr "请在防火墙中允许 LAN 电子书阅读器访问入站 TCP 端口 %u。"
+
+#: src/ui/OpdsDialog.cpp:375
+#, c-format
+msgid "Running on port %u"
+msgstr "正在端口 %u 上运行"
+
+#: src/ui/OpdsDialog.cpp:376
+msgid "Stop server"
+msgstr "停止服务器"
+
+#: src/ui/OpdsDialog.cpp:394 src/ui/OpdsDialog.cpp:435
+#, c-format
+msgid "Requests: %llu  |  Active downloads: %u  |  Cache hits: %llu"
+msgstr "请求数：%llu  |  活动下载：%u  |  缓存命中：%llu"
+
+#: src/ui/OpdsDialog.cpp:416
+msgid "OPDS Server"
+msgstr "OPDS 服务器"
+
+#: src/ui/SettingsDialog.cpp:54
 msgid "Library (INPX):"
 msgstr "书库 (INPX)："
 
-#: src/ui/SettingsDialog.cpp:62
+#: src/ui/SettingsDialog.cpp:61
 msgid "Select a file"
 msgstr "选择文件"
 
-#: src/ui/SettingsDialog.cpp:71
+#: src/ui/SettingsDialog.cpp:70 src/ui/SettingsDialog.cpp:165
 msgid "Clear"
 msgstr "清除"
 
-#: src/ui/SettingsDialog.cpp:72
+#: src/ui/SettingsDialog.cpp:71
 msgid "Clear the configured library path"
 msgstr "清除已配置的书库路径"
 
-#: src/ui/SettingsDialog.cpp:88
+#: src/ui/SettingsDialog.cpp:87
 msgid "Output folder:"
 msgstr "输出文件夹："
 
-#: src/ui/SettingsDialog.cpp:93
+#: src/ui/SettingsDialog.cpp:92
 msgid "Select a folder"
 msgstr "选择文件夹"
 
-#: src/ui/SettingsDialog.cpp:104
+#: src/ui/SettingsDialog.cpp:119
 msgid "Export format:"
 msgstr "导出格式："
 
-#: src/ui/SettingsDialog.cpp:121
+#: src/ui/SettingsDialog.cpp:125
+msgid "If file exists:"
+msgstr "如果文件已存在："
+
+#: src/ui/SettingsDialog.cpp:127
+msgid "Skip existing file"
+msgstr "跳过已存在的文件"
+
+#: src/ui/SettingsDialog.cpp:128
+msgid "Overwrite existing file"
+msgstr "覆盖已存在的文件"
+
+#: src/ui/SettingsDialog.cpp:129
+msgid "Auto-rename (2)"
+msgstr "自动重命名 (2)"
+
+#: src/ui/SettingsDialog.cpp:143
+msgid "Open book format:"
+msgstr "打开书籍格式："
+
+#: src/ui/SettingsDialog.cpp:149
+msgid "External reader:"
+msgstr "外部阅读器："
+
+#: src/ui/SettingsDialog.cpp:156
+msgid "Select external reader"
+msgstr "选择外部阅读器"
+
+#: src/ui/SettingsDialog.cpp:157
+msgid "All files (*.*)|*.*"
+msgstr "所有文件 (*.*)|*.*"
+
+#: src/ui/SettingsDialog.cpp:166
+msgid "Use system default application"
+msgstr "使用系统默认应用程序"
+
+#: src/ui/SettingsDialog.cpp:182
+msgid "Reader arguments:"
+msgstr "阅读器参数："
+
+#: src/ui/SettingsDialog.cpp:184
+msgid "Optional, e.g. --open {file}"
+msgstr "可选，例如 --open {file}"
+
+#: src/ui/SettingsDialog.cpp:188
 msgid "Theme:"
 msgstr "主题："
 
-#: src/ui/SettingsDialog.cpp:123 src/ui/SettingsDialog.cpp:141
+#: src/ui/SettingsDialog.cpp:190 src/ui/SettingsDialog.cpp:208
 msgid "System default"
 msgstr "跟随系统"
 
-#: src/ui/SettingsDialog.cpp:124
+#: src/ui/SettingsDialog.cpp:191
 msgid "Classic Light"
 msgstr "经典浅色"
 
-#: src/ui/SettingsDialog.cpp:125
+#: src/ui/SettingsDialog.cpp:192
 msgid "Classic Dark"
 msgstr "经典深色"
 
-#: src/ui/SettingsDialog.cpp:139
+#: src/ui/SettingsDialog.cpp:206
 msgid "Language:"
 msgstr "语言："
 
-#: src/ui/SettingsDialog.cpp:171
+#: src/ui/SettingsDialog.cpp:238
 msgid "Double-click book:"
 msgstr "双击书籍："
 
-#: src/ui/SettingsDialog.cpp:174
+#: src/ui/SettingsDialog.cpp:241
 msgid "Open in reader"
 msgstr "在阅读器中打开"
 
-#: src/ui/SettingsDialog.cpp:184
-msgid "File name template:"
-msgstr "文件名模板："
+#: src/ui/SettingsDialog.cpp:251
+msgid ""
+"File name template (supports '/' subfolders and '[...]' optional blocks):"
+msgstr "文件名模板（支持 '/' 子文件夹和 '[...]' 可选块）："
 
-#: src/ui/SettingsDialog.cpp:191
+#: src/ui/SettingsDialog.cpp:259
 msgid "Reset"
 msgstr "重置"
 
-#: src/ui/SettingsDialog.cpp:192
+#: src/ui/SettingsDialog.cpp:260
 msgid "Restore the default file name template"
 msgstr "恢复默认文件名模板"
 
-#: src/ui/SettingsDialog.cpp:207
+#: src/ui/SettingsDialog.cpp:274
+msgid "Transliterate Cyrillic and accents to Latin"
+msgstr "将西里尔字母和重音符号转写为拉丁字母"
+
+#: src/ui/SettingsDialog.cpp:280
 msgid "Insert variable:"
 msgstr "插入变量："
 
-#: src/ui/SettingsDialog.cpp:210
+#: src/ui/SettingsDialog.cpp:283
 msgid "Click or focus a variable to insert it at the cursor."
 msgstr "点击或聚焦变量以将其插入光标处。"
 
-#: src/ui/SettingsDialog.cpp:241 src/ui/SettingsDialog.cpp:369
+#: src/ui/SettingsDialog.cpp:314 src/ui/SettingsDialog.cpp:453
 msgid "Preview:"
 msgstr "预览："
 
-#: src/ui/SettingsDialog.cpp:247
+#: src/ui/SettingsDialog.cpp:320
 msgid "OK"
 msgstr "确定"
 
-#: src/ui/SettingsDialog.cpp:248
+#: src/ui/SettingsDialog.cpp:321 src/ui/TactileControls.cpp:1476
 msgid "Cancel"
 msgstr "取消"
 
-#: src/ui/SettingsDialog.cpp:436
+#: src/ui/SettingsDialog.cpp:518
 msgid "The selected output folder does not exist."
 msgstr "所选输出文件夹不存在。"
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Active"
 msgstr "正常"
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "All"
 msgstr "全部"
 
-#: src/ui/TactileControls.cpp:567
+#: src/ui/TactileControls.cpp:571
 msgid "Deleted"
 msgstr "已删除"
 
-#: src/ui/TactileControls.cpp:856
+#: src/ui/TactileControls.cpp:860
 msgid "Search author, title, series..."
 msgstr "搜索作者、书名、系列..."
 
-#: src/ui/TactileControls.cpp:1197
+#: src/ui/TactileControls.cpp:1230
+msgid "Recent and saved searches"
+msgstr "最近与已保存的搜索"
+
+#: src/ui/TactileControls.cpp:1234
 msgid "Clear search"
 msgstr "清空搜索"
 
-#: src/ui/TactileControls.cpp:1201
+#: src/ui/TactileControls.cpp:1238
 msgid "Search syntax and shortcuts (F1)"
 msgstr "搜索语法与快捷键 (F1)"
 
-#: src/ui/TactileControls.cpp:1293
+#: src/ui/TactileControls.cpp:1338
+msgid "Toggle navigation panel (Ctrl+B)"
+msgstr "切换导航面板 (Ctrl+B)"
+
+#: src/ui/TactileControls.cpp:1341
 msgid "Open an INPX library (Ctrl+O)"
 msgstr "打开 INPX 书库 (Ctrl+O)"
 
-#: src/ui/TactileControls.cpp:1295
+#: src/ui/TactileControls.cpp:1343
 msgid "Save"
 msgstr "保存"
 
-#: src/ui/TactileControls.cpp:1296
+#: src/ui/TactileControls.cpp:1344
 msgid "Save selected book (Ctrl+S)"
 msgstr "保存所选书籍 (Ctrl+S)"
 
-#: src/ui/TactileControls.cpp:1299
+#: src/ui/TactileControls.cpp:1347
 msgid "Open output folder (Ctrl+Shift+O)"
 msgstr "打开输出文件夹 (Ctrl+Shift+O)"
 
-#: src/ui/TactileControls.cpp:1302
+#: src/ui/TactileControls.cpp:1350
 msgid "Settings (Ctrl+,)"
 msgstr "设置 (Ctrl+,)"
 
-#: src/ui/TactileControls.cpp:1305
+#: src/ui/TactileControls.cpp:1353
 msgid "Filter active or deleted books"
 msgstr "筛选正常或已删除书籍"
 
-#: src/ui/TactileControls.cpp:1308
+#: src/ui/TactileControls.cpp:1356
 msgid "Previous search (Alt+Left)"
 msgstr "上一条搜索 (Alt+Left)"
 
-#: src/ui/TactileControls.cpp:1312
+#: src/ui/TactileControls.cpp:1360
 msgid "Next search (Alt+Right)"
 msgstr "下一条搜索 (Alt+Right)"
 
-#: src/ui/TactileControls.cpp:1426
+#: src/ui/TactileControls.cpp:1479
 msgid "Dismiss"
 msgstr "关闭"
 
-#: src/ui/TactileControls.cpp:1602
+#: src/ui/TactileControls.cpp:1697
 #, c-format
 msgid "Format: %s"
 msgstr "格式：%s"
 
-#: src/ui/TactileControls.cpp:1745
+#: src/ui/TactileControls.cpp:1919
+msgid "Click to open OPDS Server settings"
+msgstr "点击打开 OPDS 服务器设置"
+
+#: src/ui/TactileControls.cpp:1923
 msgid "Click to change default export format"
 msgstr "点击更改默认导出格式"
 
-#: src/ui/TactileControls.cpp:2053
+#: src/ui/TactileControls.cpp:2250
 msgid "Series:"
 msgstr "系列："
 
-#: src/ui/TactileControls.cpp:2108
+#: src/ui/TactileControls.cpp:2305
 msgctxt "book status"
 msgid "Deleted"
 msgstr "已删除"
 
-#: src/books_export.cpp:45
+#: src/books_export.cpp:46
 msgid "Original format"
 msgstr "原始格式"
 
-#: src/books_export.cpp:46
+#: src/books_export.cpp:47
 msgid "FB2.ZIP"
 msgstr "FB2.ZIP"
 
-#: src/books_export.cpp:47
+#: src/books_export.cpp:48
 msgid "EPUB 2"
 msgstr "EPUB 2"
 
-#: src/books_export.cpp:48
+#: src/books_export.cpp:49
 msgid "EPUB 3 (Recommended / Send to Kindle)"
 msgstr "EPUB 3（推荐 / Send to Kindle）"
 
-#: src/books_export.cpp:49
+#: src/books_export.cpp:50
 msgid "KEPUB (Kobo EPUB 2)"
 msgstr "KEPUB (Kobo EPUB 2)"
 
-#: src/books_export.cpp:50
+#: src/books_export.cpp:51
 msgid "KEPUB 3 (Kobo EPUB 3)"
 msgstr "KEPUB 3 (Kobo EPUB 3)"
 
-#: src/books_export.cpp:51
+#: src/books_export.cpp:52
 msgid "TXT (UTF-8)"
 msgstr "TXT (UTF-8)"
 
-#: src/books_export.cpp:52
+#: src/books_export.cpp:53
 msgid "Markdown (.md)"
 msgstr "Markdown (.md)"
 
-#: src/books_export.cpp:175
+#: src/books_export.cpp:146
 #, c-format
 msgid "converting from .%s to %s is not supported"
 msgstr "不支持从 .%s 转换为 %s"
 
 #. TRANSLATORS: Descriptions of the file name template variables shown in the Settings dialog.
-#: src/books_export.cpp:244
+#: src/books_export.cpp:183
 msgid "First author: last, first, and middle name"
 msgstr "第一作者：姓、名及中间名"
 
-#: src/books_export.cpp:245
+#: src/books_export.cpp:184
 msgid "All authors separated by a comma"
 msgstr "所有作者（逗号分隔）"
 
-#: src/books_export.cpp:246
+#: src/books_export.cpp:185
 msgid "Book title"
 msgstr "书名"
 
-#: src/books_export.cpp:247
+#: src/books_export.cpp:186
 msgid "Series name"
 msgstr "系列名"
 
-#: src/books_export.cpp:248
+#: src/books_export.cpp:187
 msgid "Number in the series"
 msgstr "系列编号"
 
-#: src/books_export.cpp:249
+#: src/books_export.cpp:188
 msgid "Library book id (recommended for unique file names)"
 msgstr "书库图书 ID（推荐用于保证文件名唯一）"
 
-#: src/books_export.cpp:250
+#: src/books_export.cpp:189
 msgid "Publication year"
 msgstr "出版年份"
 
-#: src/books_export.cpp:251
+#: src/books_export.cpp:190
 msgid "Language code"
 msgstr "语言代码"
 
-#: src/books_export.cpp:252
+#: src/books_export.cpp:191
 msgid "First genre code"
 msgstr "首个分类代码"
 
-#: src/books_export.cpp:655
+#: src/books_export.cpp:249
 msgid "filename template is empty"
 msgstr "文件名模板为空"
 
-#: src/books_export.cpp:662
+#: src/books_export.cpp:286
+msgid "filename template does not allow nested '[' blocks"
+msgstr "文件名模板不允许嵌套的 '[' 块"
+
+#: src/books_export.cpp:298
+msgid "filename template has an unexpected ']'"
+msgstr "文件名模板包含意外的 ']'"
+
+#: src/books_export.cpp:302
+msgid "conditional '[...]' block must contain at least one variable"
+msgstr "条件 '[...]' 块必须至少包含一个变量"
+
+#: src/books_export.cpp:311
 msgid "filename template has an unexpected '}'"
 msgstr "文件名模板包含意外的 '}'"
 
-#: src/books_export.cpp:674
+#: src/books_export.cpp:319
 msgid "filename template has an unclosed variable"
 msgstr "文件名模板包含未闭合的变量"
 
-#: src/books_export.cpp:681
+#: src/books_export.cpp:325
 #, c-format
 msgid "unknown filename variable: %s"
 msgstr "未知的文件名变量：%s"
 
-#: src/books_export.cpp:767
-#, c-format
-msgid "output directory does not exist: \"%s\""
-msgstr "输出目录不存在：“%s”"
+#: src/books_export.cpp:363
+msgid "filename template has an unclosed '[' block"
+msgstr "文件名模板包含未闭合的 '[' 块"
 
-#: src/books_export.cpp:780
+#: src/books_export.cpp:1224
 #, c-format
 msgid "source archive does not exist: \"%s\""
 msgstr "源归档不存在：“%s”"
 
-#: src/books_export.cpp:906
+#: src/books_export.cpp:1359
+#, c-format
+msgid "can not create directory \"%s\": %s"
+msgstr "无法创建目录“%s”：%s"
+
+#: src/books_export.cpp:1381
 msgid "the temporary file already exists"
 msgstr "临时文件已存在"
 
-#: src/books_export.cpp:909
+#: src/books_export.cpp:1383
 #, c-format
 msgid "can not create file \"%s\": %s"
 msgstr "无法创建文件“%s”：%s"
 
-#: src/books_export.cpp:920
+#: src/books_export.cpp:1395
 #, c-format
 msgid "can not write file: \"%s\""
 msgstr "无法写入文件：“%s”"
 
-#: src/books_export.cpp:952
+#: src/books_export.cpp:1405
 #, c-format
-msgid ""
-"can not replace file \"%s\": \"%s\" already exists or can not be checked"
-msgstr "无法替换文件“%s”：“%s”已存在或无法检查"
+msgid "can not replace file \"%s\": target is a directory"
+msgstr "无法替换文件“%s”：目标是一个目录"
 
-#: src/books_export.cpp:980
-#, c-format
-msgid ""
-"can not replace file \"%s\": %s; restoring the previous file failed (%s), it "
-"is kept as \"%s\""
-msgstr "无法替换文件“%s”：%s；恢复原文件失败（%s），已保留为“%s”"
-
-#: src/books_export.cpp:998
+#: src/books_export.cpp:1411
 #, c-format
 msgid "can not replace file \"%s\": %s"
 msgstr "无法替换文件“%s”：%s"
+
+#: src/books_export.cpp:1448
+#, c-format
+msgid "output directory does not exist: \"%s\""
+msgstr "输出目录不存在：“%s”"
 
 #: src/inpx/book_source.hpp:14
 #, c-format
@@ -1009,7 +2613,7 @@ msgstr "书籍 %u 没有文件名"
 msgid "can not stat archive \"%s\": %s"
 msgstr "无法获取归档“%s”的信息：%s"
 
-#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:34
+#: src/inpx/inpx_loader.hpp:110 src/inpx/zip_reader.hpp:49
 #, c-format
 msgid "can not open archive \"%s\""
 msgstr "无法打开归档“%s”"
@@ -1028,14 +2632,6 @@ msgstr "所有工作线程加载失败"
 msgid "Can not read the INPX archive: %s"
 msgstr "无法读取 INPX 归档：%s"
 
-#: src/inpx/inpx_loader.hpp:721
-msgid "Unknown collection info"
-msgstr "未知集合信息"
-
-#: src/inpx/inpx_loader.hpp:722
-msgid "Unknown version info"
-msgstr "未知版本信息"
-
 #: src/inpx/inpx_loader.hpp:778
 msgid "Can not find inp files in inpx archive"
 msgstr "INPX 归档中未找到 .inp 文件"
@@ -1044,30 +2640,53 @@ msgstr "INPX 归档中未找到 .inp 文件"
 msgid "No data for thread workers"
 msgstr "没有可供工作线程处理的数据"
 
-#: src/inpx/zip_reader.hpp:43
+#: src/inpx/zip_reader.hpp:58
 #, c-format
 msgid "can not read archive \"%s\": %s"
 msgstr "无法读取归档“%s”：%s"
 
-#: src/inpx/zip_reader.hpp:61
+#: src/inpx/zip_reader.hpp:76
 msgid "archive is empty"
 msgstr "归档为空"
 
-#: src/inpx/zip_reader.hpp:68
+#: src/inpx/zip_reader.hpp:83
 #, c-format
 msgid "can not read archive from memory: %s"
 msgstr "无法从内存读取归档：%s"
 
-#: src/inpx/zip_reader.hpp:105
+#: src/inpx/zip_reader.hpp:120
 msgid "archive is not open"
 msgstr "归档未打开"
 
-#: src/inpx/zip_reader.hpp:113
+#: src/inpx/zip_reader.hpp:128
 #, c-format
 msgid "member not found: \"%s\""
 msgstr "未在归档中找到文件：“%s”"
 
-#: src/inpx/zip_reader.hpp:126
+#: src/inpx/zip_reader.hpp:141
 #, c-format
 msgid "member is too large: \"%s\""
 msgstr "归档中的文件过大：“%s”"
+
+#~ msgid "Sorting..."
+#~ msgstr "正在排序..."
+
+#~ msgid "File name template:"
+#~ msgstr "文件名模板："
+
+#, c-format
+#~ msgid ""
+#~ "can not replace file \"%s\": \"%s\" already exists or can not be checked"
+#~ msgstr "无法替换文件“%s”：“%s”已存在或无法检查"
+
+#, c-format
+#~ msgid ""
+#~ "can not replace file \"%s\": %s; restoring the previous file failed (%s), "
+#~ "it is kept as \"%s\""
+#~ msgstr "无法替换文件“%s”：%s；恢复原文件失败（%s），已保留为“%s”"
+
+#~ msgid "Unknown collection info"
+#~ msgstr "未知集合信息"
+
+#~ msgid "Unknown version info"
+#~ msgstr "未知版本信息"

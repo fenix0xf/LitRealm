@@ -11,6 +11,9 @@ pot)
     shopt -s nullglob
     sources=(src/main.cpp src/books_cover.cpp src/ui/*.cpp src/ui/*.hpp
              src/books_common.hpp src/books_export.cpp
+             src/catalog_facets.cpp src/catalog_facets.hpp
+             src/user_library.cpp src/user_library.hpp
+             src/opds/*.cpp src/opds/*.hpp
              src/inpx/book_source.hpp src/inpx/inpx_loader.hpp src/inpx/zip_reader.hpp)
     app_version="$(tr '\n' ' ' < CMakeLists.txt | sed -n 's/.*project([[:space:]]*LitRealm[^)]*VERSION[[:space:]]\+\([0-9][0-9.]*\).*/\1/p')"
     if [ -z "$app_version" ]; then
