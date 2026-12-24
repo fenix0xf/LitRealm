@@ -193,8 +193,9 @@ takes effect after a restart.
 - Covers are extracted on selection without a persistent cache.
 - Search is substring-based, not morphological stemming.
 - Exact diacritic search is not available; the search index is folded.
-- INPX variants with `FOLDER`, non-numeric LIBID, 7z archives, or non-FB2
-  books are not supported.
+- INPX variants with unpacked directories in `FOLDER` (only relative `.zip`
+  archives are supported), non-numeric LIBID, 7z archives, or non-FB2
+  book preview/conversion are not supported.
 - Native Windows GUI and high-DPI appearance are not verified yet
   (Windows cross-compilation and unit tests are verified under MinGW-w64
   and Wine).
