@@ -394,6 +394,94 @@ namespace ui
         return std::format("{},{},{},{},{},{}", norm[0], norm[1], norm[2], norm[3], norm[4], norm[5]);
     }
 
+    std::vector<int> normalize_column_shares_vec(const std::span<const int> raw)
+    {
+        if (raw.empty())
+        {
+            return {};
+        }
+
+        const int        effective_min = std::min(min_column_share, std::max(1, column_shares_total / static_cast<int>(raw.size())));
+        std::vector<int> out(raw.size(), effective_min);
+        long long        sum = 0;
+
+        for (size_t i = 0; i < raw.size(); ++i)
+        {
+            out[i] = std::max(effective_min, raw[i]);
+            sum += static_cast<long long>(out[i]);
+        }
+
+        if (sum <= 0)
+        {
+            const int even = std::max(1, column_shares_total / static_cast<int>(raw.size()));
+            std::ranges::fill(out, even);
+            out.front() += column_shares_total - even * static_cast<int>(raw.size());
+            return out;
+        }
+
+        int scaled_sum = 0;
+        for (size_t i = 0; i < raw.size(); ++i)
+        {
+            out[i] = std::max(effective_min, static_cast<int>(static_cast<long long>(out[i]) * column_shares_total / sum));
+            scaled_sum += out[i];
+        }
+
+        int diff = column_shares_total - scaled_sum;
+        while (diff != 0)
+        {
+            auto it = std::ranges::max_element(out);
+            if (diff < 0 && *it <= effective_min)
+            {
+                break;
+            }
+            const int step = diff > 0 ? diff : -std::min(-diff, *it - effective_min);
+            *it += step;
+            diff -= step;
+        }
+
+        return out;
+    }
+
+    std::optional<std::array<int, 10>> parse_column_shares_v2(const std::string_view encoded) noexcept
+    {
+        std::array<int, 10> values = default_all_column_shares;
+        size_t              idx    = 0;
+        size_t              pos    = 0;
+
+        while (pos <= encoded.size() && idx < values.size())
+        {
+            const size_t next = encoded.find(',', pos);
+            const auto   part = encoded.substr(pos, next == std::string_view::npos ? encoded.size() - pos : next - pos);
+            int          val  = 0;
+            const auto   res  = std::from_chars(part.data(), part.data() + part.size(), val);
+            if (res.ec != std::errc{} || res.ptr != part.data() + part.size() || val <= 0)
+            {
+                return std::nullopt;
+            }
+            values[idx++] = std::clamp(val, min_column_share, 5000);
+            if (next == std::string_view::npos)
+            {
+                pos = encoded.size() + 1;
+                break;
+            }
+            pos = next + 1;
+        }
+
+        if (idx != values.size() || pos <= encoded.size())
+        {
+            return std::nullopt;
+        }
+
+        return values;
+    }
+
+    std::string format_column_shares_v2(const std::array<int, 10>& shares)
+    {
+        return std::format("{},{},{},{},{},{},{},{},{},{}",
+                           shares[0], shares[1], shares[2], shares[3], shares[4],
+                           shares[5], shares[6], shares[7], shares[8], shares[9]);
+    }
+
     std::string format_recent_library_label(const std::filesystem::path& path)
     {
         const std::string file = litrealm::path_to_utf8(path.filename());

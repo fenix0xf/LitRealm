@@ -4,14 +4,58 @@
 
 namespace ui
 {
+    std::string_view sort_column_key(const sort_column column) noexcept
+    {
+        switch (column)
+        {
+        case sort_column::author: return "author";
+        case sort_column::title:  return "title";
+        case sort_column::series: return "series";
+        case sort_column::year:   return "year";
+        case sort_column::lang:   return "lang";
+        case sort_column::size:   return "size";
+        case sort_column::rating: return "rating";
+        case sort_column::format: return "format";
+        case sort_column::genre:  return "genre";
+        case sort_column::date:   return "date";
+        }
+        return "author";
+    }
+
+    std::optional<sort_column> parse_sort_column(const std::string_view key) noexcept
+    {
+        if (key == "author") return sort_column::author;
+        if (key == "title")  return sort_column::title;
+        if (key == "series") return sort_column::series;
+        if (key == "year")   return sort_column::year;
+        if (key == "lang")   return sort_column::lang;
+        if (key == "size")   return sort_column::size;
+        if (key == "rating") return sort_column::rating;
+        if (key == "format") return sort_column::format;
+        if (key == "genre")  return sort_column::genre;
+        if (key == "date")   return sort_column::date;
+        return std::nullopt;
+    }
+
     namespace
     {
+        std::string_view strip_leading_dots(std::string_view ext) noexcept
+        {
+            while (!ext.empty() && ext.front() == '.')
+            {
+                ext.remove_prefix(1);
+            }
+            return ext;
+        }
+
         // The key is normalized, so case, accents, "ё" and "й" fold the same way as in search results:
         // without it the list sorts by raw UTF-8 bytes and puts "Ёлкин" before "Абрамов".
         // Normalization keeps the newline, and INPX fields cannot contain one, so the fields never
         // run together and compare in order. The three name fields always take their place, so a book
         // without authors compares by title like a book with empty names.
-        std::string make_sort_key(const litrealm::book_item& book, const sort_column column)
+        std::string make_sort_key(const litrealm::book_item& book,
+                                  const sort_column          column,
+                                  const genre_label_map*     genre_labels)
         {
             switch (column)
             {
@@ -42,8 +86,36 @@ namespace ui
                 return litrealm::book_index::normalize(book.series.name);
             case sort_column::lang:
                 return litrealm::book_index::normalize(book.lang);
+            case sort_column::format:
+                return litrealm::book_index::normalize(strip_leading_dots(book.file.ext));
+            case sort_column::genre:
+            {
+                if (book.genres.empty())
+                {
+                    return {};
+                }
+                const std::string& raw = book.genres.front();
+                if (genre_labels)
+                {
+                    // Lookup normalized ASCII-lower trimmed code in the UI-built localized map.
+                    std::string code;
+                    code.reserve(raw.size());
+                    for (const unsigned char c : raw)
+                    {
+                        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+                        code.push_back((c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : static_cast<char>(c));
+                    }
+                    if (const auto it = genre_labels->find(code); it != genre_labels->end())
+                    {
+                        return litrealm::book_index::normalize(it->second);
+                    }
+                }
+                return litrealm::book_index::normalize(raw);
+            }
             case sort_column::year:
+            case sort_column::date:
             case sort_column::size:
+            case sort_column::rating:
                 return {};
             }
 
@@ -62,7 +134,8 @@ namespace ui
 
     void sort_books(std::vector<const litrealm::book_item*>& books,
                     const sort_spec                          spec,
-                    const std::atomic<bool>*                 cancel)
+                    const std::atomic<bool>*                 cancel,
+                    const genre_label_map*                   genre_labels)
     {
         if (books.empty() || (cancel && cancel->load(std::memory_order_relaxed)))
         {
@@ -84,7 +157,30 @@ namespace ui
             return;
         }
 
-        if (spec.column == sort_column::year)
+        if (spec.column == sort_column::rating)
+        {
+            std::ranges::sort(books, [asc = spec.ascending](const litrealm::book_item* lhs, const litrealm::book_item* rhs)
+            {
+                const bool lhs_valid = lhs->rate >= 0;
+                const bool rhs_valid = rhs->rate >= 0;
+
+                // Unrated books always sort last in both ASC and DESC.
+                if (lhs_valid != rhs_valid)
+                {
+                    return lhs_valid;
+                }
+
+                if (lhs_valid && lhs->rate != rhs->rate)
+                {
+                    return asc ? (lhs->rate < rhs->rate) : (lhs->rate > rhs->rate);
+                }
+
+                return lhs->unique_id < rhs->unique_id;
+            });
+            return;
+        }
+
+        if (spec.column == sort_column::year || spec.column == sort_column::date)
         {
             std::ranges::sort(books, [asc = spec.ascending](const litrealm::book_item* lhs, const litrealm::book_item* rhs)
             {
@@ -110,11 +206,11 @@ namespace ui
 
         std::vector<sort_entry> entries(books.size());
 
-        const auto build_entry = [col = spec.column](const litrealm::book_item* book) -> sort_entry
+        const auto build_entry = [col = spec.column, genre_labels](const litrealm::book_item* book) -> sort_entry
         {
             sort_entry entry;
             entry.book = book;
-            entry.key  = make_sort_key(*book, col);
+            entry.key  = make_sort_key(*book, col, genre_labels);
 
             if (col == sort_column::series)
             {
@@ -125,6 +221,14 @@ namespace ui
             else if (col == sort_column::lang)
             {
                 entry.empty_primary = book->lang.empty();
+            }
+            else if (col == sort_column::format)
+            {
+                entry.empty_primary = strip_leading_dots(book->file.ext).empty();
+            }
+            else if (col == sort_column::genre)
+            {
+                entry.empty_primary = book->genres.empty();
             }
 
             return entry;
@@ -173,7 +277,7 @@ namespace ui
         {
             if (lhs.empty_primary != rhs.empty_primary)
             {
-                // Books without series/lang always sort last in both ASC and DESC.
+                // Books without series/lang/format/genre always sort last in both ASC and DESC.
                 return !lhs.empty_primary;
             }
 
@@ -207,7 +311,8 @@ namespace ui
 
     std::vector<const litrealm::book_item*> make_sorted_catalog(const litrealm::book_collection& collection,
                                                                 const sort_spec                  spec,
-                                                                const std::atomic<bool>*         cancel)
+                                                                const std::atomic<bool>*         cancel,
+                                                                const genre_label_map*           genre_labels)
     {
         if (cancel && cancel->load(std::memory_order_relaxed))
         {
@@ -222,7 +327,7 @@ namespace ui
             catalog.push_back(&entry.second);
         }
 
-        sort_books(catalog, spec, cancel);
+        sort_books(catalog, spec, cancel, genre_labels);
 
         if (cancel && cancel->load(std::memory_order_relaxed))
         {

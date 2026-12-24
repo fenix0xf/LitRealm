@@ -32,7 +32,9 @@ namespace ui
     void SearchService::search(std::shared_ptr<const litrealm::book_collection> collection,
                                std::string                                      query,
                                litrealm::search_options                         options,
-                               const sort_spec                                  sort)
+                               const sort_spec                                  sort,
+                               std::shared_ptr<const genre_label_map>           genre_labels,
+                               const bool                                       hide_duplicates)
     {
         if (!collection)
         {
@@ -44,18 +46,24 @@ namespace ui
 
         m_cancel.store(true);
         m_pending = request{
-            .collection   = std::move(collection),
-            .query        = std::move(query),
-            .options      = options,
-            .sort         = sort,
-            .generation   = generation,
-            .catalog_sort = false,
+            .collection       = std::move(collection),
+            .query            = std::move(query),
+            .options          = std::move(options),
+            .sort             = sort,
+            .genre_labels     = std::move(genre_labels),
+            .generation      = generation,
+            .catalog_sort    = false,
+            .hide_duplicates = hide_duplicates,
         };
 
         m_condition.notify_one();
     }
 
-    void SearchService::sort_catalog(std::shared_ptr<const litrealm::book_collection> collection, const sort_spec sort)
+    void SearchService::filter_and_sort_catalog(std::shared_ptr<const litrealm::book_collection> collection,
+                                                const litrealm::books_filter                     filter,
+                                                const sort_spec                                  sort,
+                                                const bool                                       hide_duplicates,
+                                                std::shared_ptr<const genre_label_map>           genre_labels)
     {
         if (!collection)
         {
@@ -67,12 +75,14 @@ namespace ui
 
         m_cancel.store(true);
         m_pending = request{
-            .collection   = std::move(collection),
-            .query        = {},
-            .options      = {},
-            .sort         = sort,
-            .generation   = generation,
-            .catalog_sort = true,
+            .collection       = std::move(collection),
+            .query            = {},
+            .options          = {.filter = filter},
+            .sort             = sort,
+            .genre_labels     = std::move(genre_labels),
+            .generation      = generation,
+            .catalog_sort    = true,
+            .hide_duplicates = hide_duplicates,
         };
 
         m_condition.notify_one();
@@ -125,12 +135,55 @@ namespace ui
 
             try
             {
-                const auto started = std::chrono::steady_clock::now();
+                const auto                              started = std::chrono::steady_clock::now();
                 std::vector<const litrealm::book_item*> books;
+                std::shared_ptr<edition_group_map>      edition_groups;
+                size_t                                  hidden_duplicates   = 0;
+                const size_t                            total_catalog_count = current.collection->data.size();
 
                 if (current.catalog_sort)
                 {
-                    books = make_sorted_catalog(*current.collection, current.sort, &m_cancel);
+                    books.reserve(current.collection->data.size());
+                    size_t checked = 0;
+                    for (const auto& [id, book] : current.collection->data)
+                    {
+                        if (((++checked & 0x3FFu) == 0) && m_cancel.load(std::memory_order_relaxed))
+                        {
+                            break;
+                        }
+                        if (current.options.filter == litrealm::books_filter::active && book.is_deleted)
+                        {
+                            continue;
+                        }
+                        if (current.options.filter == litrealm::books_filter::deleted && !book.is_deleted)
+                        {
+                            continue;
+                        }
+                        books.push_back(&book);
+                    }
+
+                    if (m_cancel.load() || current.generation != m_generation.load())
+                    {
+                        continue;
+                    }
+
+                    if (current.hide_duplicates)
+                    {
+                        auto grouped      = group_duplicates(books, &m_cancel);
+                        books             = std::move(grouped.canonical_books);
+                        hidden_duplicates = grouped.hidden_count;
+                        if (!grouped.edition_groups.empty())
+                        {
+                            edition_groups = std::make_shared<edition_group_map>(std::move(grouped.edition_groups));
+                        }
+                    }
+
+                    if (m_cancel.load() || current.generation != m_generation.load())
+                    {
+                        continue;
+                    }
+
+                    sort_books(books, current.sort, &m_cancel, current.genre_labels.get());
                 }
                 else
                 {
@@ -145,13 +198,28 @@ namespace ui
                     }
 
                     books.reserve(found.size());
-
                     for (const auto& book : found)
                     {
                         books.push_back(&book.get());
                     }
 
-                    sort_books(books, current.sort, &m_cancel);
+                    if (current.hide_duplicates)
+                    {
+                        auto grouped      = group_duplicates(books, &m_cancel);
+                        books             = std::move(grouped.canonical_books);
+                        hidden_duplicates = grouped.hidden_count;
+                        if (!grouped.edition_groups.empty())
+                        {
+                            edition_groups = std::make_shared<edition_group_map>(std::move(grouped.edition_groups));
+                        }
+                    }
+
+                    if (m_cancel.load() || current.generation != m_generation.load())
+                    {
+                        continue;
+                    }
+
+                    sort_books(books, current.sort, &m_cancel, current.genre_labels.get());
                 }
 
                 if (m_cancel.load() || current.generation != m_generation.load())
@@ -159,11 +227,14 @@ namespace ui
                     continue;
                 }
 
-                auto result          = std::make_shared<search_result>();
-                result->generation   = current.generation;
-                result->query        = current.query;
-                result->books        = std::move(books);
-                result->elapsed_ms   =
+                auto result                 = std::make_shared<search_result>();
+                result->generation          = current.generation;
+                result->query               = current.query;
+                result->books               = std::move(books);
+                result->edition_groups      = std::move(edition_groups);
+                result->total_catalog_count = total_catalog_count;
+                result->hidden_duplicates   = hidden_duplicates;
+                result->elapsed_ms =
                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
                 result->catalog_sort = current.catalog_sort;
                 result->sort         = current.sort;

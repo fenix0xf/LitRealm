@@ -8,6 +8,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace ui
 {
@@ -31,9 +32,10 @@ namespace ui
         deleted,
     };
 
-    inline constexpr std::array<int, 6> default_column_shares{233, 360, 190, 64, 58, 95};
-    inline constexpr int                column_shares_total = 1000;
-    inline constexpr int                min_column_share    = 30;
+    inline constexpr std::array<int, 6>  default_column_shares{233, 360, 190, 64, 58, 95};
+    inline constexpr std::array<int, 10> default_all_column_shares{170, 269, 139, 46, 42, 69, 47, 51, 102, 65};
+    inline constexpr int                 column_shares_total = 1000;
+    inline constexpr int                 min_column_share    = 30;
 
     // Classic OS X Snow Leopard / Mavericks / early iBooks (Variant A) color palette.
     struct theme_palette
@@ -133,6 +135,10 @@ namespace ui
     [[nodiscard]] std::array<int, 6>  normalize_column_shares(std::span<const int, 6> raw) noexcept;
     [[nodiscard]] std::optional<std::array<int, 6>> parse_column_shares(std::string_view encoded) noexcept;
     [[nodiscard]] std::string         format_column_shares(std::span<const int, 6> shares);
+
+    [[nodiscard]] std::vector<int>                   normalize_column_shares_vec(std::span<const int> raw);
+    [[nodiscard]] std::optional<std::array<int, 10>> parse_column_shares_v2(std::string_view encoded) noexcept;
+    [[nodiscard]] std::string                        format_column_shares_v2(const std::array<int, 10>& shares);
 
     [[nodiscard]] std::string         format_recent_library_label(const std::filesystem::path& path);
 }

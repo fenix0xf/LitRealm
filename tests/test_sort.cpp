@@ -3,6 +3,7 @@
 #include "test_framework.hpp"
 
 #include "ui/BookSort.hpp"
+#include "ui/Theme.hpp"
 
 namespace
 {
@@ -198,5 +199,62 @@ namespace
         ui::sort_books(books, {.column = ui::sort_column::lang, .ascending = true});
         tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
                       "lang ASC puts empty lang last");
+
+        // Rating, format, genre, and date columns.
+        b1.rate     = 3;
+        b1.file.ext = ".fb2";
+        b1.genres   = {"sf_fantasy"};
+        b2.rate     = 5;
+        b2.file.ext = "epub";
+        b2.genres   = {"det_classic"};
+        b3.rate     = -1;
+        b3.file.ext = "";
+        b3.genres.clear();
+
+        ui::sort_books(books, {.column = ui::sort_column::rating, .ascending = false});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "rating DESC puts highest first and unrated last");
+
+        ui::sort_books(books, {.column = ui::sort_column::rating, .ascending = true});
+        tests::expect(books[0]->unique_id == 101 && books[1]->unique_id == 102 && books[2]->unique_id == 103,
+                      "rating ASC puts lowest rated first and unrated still last");
+
+        ui::sort_books(books, {.column = ui::sort_column::format, .ascending = true});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "format ASC orders epub before fb2 and empty last");
+
+        ui::genre_label_map labels{
+            {"sf_fantasy", "Альфа-фэнтези"},
+            {"det_classic", "Явный детектив"},
+        };
+        ui::sort_books(books, {.column = ui::sort_column::genre, .ascending = true}, nullptr, &labels);
+        tests::expect(books[0]->unique_id == 101 && books[1]->unique_id == 102 && books[2]->unique_id == 103,
+                      "genre ASC uses localized label map and puts empty genre last");
+
+        ui::sort_books(books, {.column = ui::sort_column::date, .ascending = true});
+        tests::expect(books[0]->unique_id == 102 && books[1]->unique_id == 101 && books[2]->unique_id == 103,
+                      "date ASC orders by full date and puts missing date last");
+    }};
+
+    tests::test_adder column_shares_v2{"ui.column_shares_v2", []
+    {
+        const std::array<int, 3> a3{300, 300, 400};
+        const auto               norm = ui::normalize_column_shares_vec(a3);
+        tests::expect(norm.size() == 3 && norm[0] + norm[1] + norm[2] == ui::column_shares_total,
+                      "normalize_column_shares_vec preserves sum == 1000");
+
+        const std::array<int, 2> a2{100, 100};
+        const auto               scaled = ui::normalize_column_shares_vec(a2);
+        tests::expect(scaled.size() == 2 && scaled[0] == 500 && scaled[1] == 500,
+                      "normalize_column_shares_vec rescales to 1000");
+
+        const std::array<int, 10> orig{180, 220, 140, 60, 50, 70, 60, 70, 80, 70};
+        const auto                formatted = ui::format_column_shares_v2(orig);
+        const auto                parsed    = ui::parse_column_shares_v2(formatted);
+        tests::expect(parsed.has_value() && *parsed == orig,
+                      "format/parse_column_shares_v2 round-trips all 10 columns");
+
+        const auto bad = ui::parse_column_shares_v2("100,200");
+        tests::expect(!bad.has_value(), "wrong column count returns nullopt");
     }};
 }

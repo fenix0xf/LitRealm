@@ -4,6 +4,7 @@
 
 #include "books_common.hpp"
 #include "ui/BookSort.hpp"
+#include "ui/DuplicateGroup.hpp"
 
 #include <condition_variable>
 #include <mutex>
@@ -14,13 +15,16 @@ namespace ui
 {
     struct search_result
     {
-        uint64_t                                generation{};
-        std::string                             query;
-        std::vector<const litrealm::book_item*> books;
-        double                                  elapsed_ms{};
-        std::string                             error;
-        bool                                    catalog_sort{};
-        sort_spec                               sort{};
+        uint64_t                                 generation{};
+        std::string                              query;
+        std::vector<const litrealm::book_item*>  books;
+        std::shared_ptr<const edition_group_map> edition_groups;
+        size_t                                   total_catalog_count{};
+        size_t                                   hidden_duplicates{};
+        double                                   elapsed_ms{};
+        std::string                              error;
+        bool                                     catalog_sort{};
+        sort_spec                                sort{};
     };
 
     class SearchService
@@ -36,8 +40,14 @@ namespace ui
         void search(std::shared_ptr<const litrealm::book_collection> collection,
                     std::string                                      query,
                     litrealm::search_options                         options,
-                    sort_spec                                        sort = {});
-        void sort_catalog(std::shared_ptr<const litrealm::book_collection> collection, sort_spec sort);
+                    sort_spec                                        sort            = {},
+                    std::shared_ptr<const genre_label_map>           genre_labels    = nullptr,
+                    bool                                             hide_duplicates = false);
+        void filter_and_sort_catalog(std::shared_ptr<const litrealm::book_collection> collection,
+                                     litrealm::books_filter                           filter,
+                                     sort_spec                                        sort,
+                                     bool                                             hide_duplicates,
+                                     std::shared_ptr<const genre_label_map>           genre_labels = nullptr);
         void stop();
 
         // Generation of the latest request; results carry the generation they were computed for.
@@ -50,8 +60,10 @@ namespace ui
             std::string                                      query;
             litrealm::search_options                         options;
             sort_spec                                        sort;
+            std::shared_ptr<const genre_label_map>           genre_labels;
             uint64_t                                         generation{};
             bool                                             catalog_sort{};
+            bool                                             hide_duplicates{};
         };
 
         void run();
