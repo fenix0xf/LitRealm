@@ -20,6 +20,7 @@ pot)
         echo "error: failed to read LitRealm VERSION from CMakeLists.txt" >&2
         exit 1
     fi
+    package_version="${app_version%%.*}.x"
     mkdir -p "$(dirname "$pot")"
     xgettext \
         --language=C++ \
@@ -30,7 +31,7 @@ pot)
         --keyword=wxTRANSLATE \
         --add-comments=TRANSLATORS \
         --package-name=LitRealm \
-        --package-version="$app_version" \
+        --package-version="$package_version" \
         --output="$pot" \
         "${sources[@]}"
     sed -i 's/charset=CHARSET/charset=UTF-8/' "$pot"
