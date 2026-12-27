@@ -1,5 +1,7 @@
 #include "pch.hpp"
 
+#include "version.h"
+
 #include "inpx/index_cache.hpp"
 #include "inpx/inpx_loader.hpp"
 #include "opds/opds_server.hpp"
@@ -77,17 +79,31 @@ namespace detail
         setvbuf(stdout, nullptr, _IONBF, 0);
     }
 
-    int run_headless_opds(const litrealm::opds::headless_options& opts)
+    std::string program_display_name(const std::vector<std::string>& args)
+    {
+        if (args.empty() || args.front().empty())
+        {
+            return "LitRealm";
+        }
+        const auto name = litrealm::path_from_utf8(args.front()).filename();
+        return name.empty() ? std::string{"LitRealm"} : litrealm::path_to_utf8(name);
+    }
+
+    int run_headless_opds(const litrealm::opds::headless_options& opts, const std::string_view prog)
     {
         attach_console();
         if (!opts.error.empty())
         {
-            std::println(stderr, "Error: {}", opts.error);
+            std::println(stderr, "Error: {}\nRun '{} --help' for usage.", opts.error, prog);
             return 2;
         }
         if (opts.inpx_path.empty())
         {
-            std::println(stderr, "Usage: LitRealm --headless-opds <library.inpx> [--opds-host 0.0.0.0] [--opds-port 8085] [--opds-user u --opds-pass p]");
+            std::println(stderr,
+                         "Usage: {} --headless-opds <library.inpx> [--opds-host 0.0.0.0] [--opds-port 8085] [--opds-user u --opds-pass p]\n"
+                         "Run '{} --help' for full details.",
+                         prog,
+                         prog);
             return 2;
         }
 
@@ -199,6 +215,35 @@ namespace detail
         server.stop();
         std::println("LitRealm headless OPDS stopped.");
         return 0;
+    }
+
+    std::optional<int> handle_early_cli(const std::vector<std::string>& args)
+    {
+        const auto        opts = litrealm::opds::parse_headless_args(args);
+        const std::string prog = program_display_name(args);
+
+        if (opts.show_help)
+        {
+            attach_console();
+            std::print("{}", litrealm::opds::format_cli_help(prog, LITREALM_VERSION, LITREALM_GIT_REVISION));
+            std::fflush(stdout);
+            return 0;
+        }
+
+        if (opts.show_version)
+        {
+            attach_console();
+            std::println("LitRealm {} ({})", LITREALM_VERSION, LITREALM_GIT_REVISION);
+            std::fflush(stdout);
+            return 0;
+        }
+
+        if (opts.enabled || !opts.error.empty())
+        {
+            return run_headless_opds(opts, prog);
+        }
+
+        return std::nullopt;
     }
 }
 
@@ -352,9 +397,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         ::LocalFree(wargv);
     }
 
-    if (const auto headless = litrealm::opds::parse_headless_args(args); headless.enabled)
+    if (const auto rc = detail::handle_early_cli(args))
     {
-        return detail::run_headless_opds(headless);
+        return *rc;
     }
 
     return wxEntry(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
@@ -369,9 +414,9 @@ int main(int argc, char** argv)
         args.emplace_back(argv[i] ? argv[i] : "");
     }
 
-    if (const auto headless = litrealm::opds::parse_headless_args(args); headless.enabled)
+    if (const auto rc = detail::handle_early_cli(args))
     {
-        return detail::run_headless_opds(headless);
+        return *rc;
     }
 
     return wxEntry(argc, argv);

@@ -158,7 +158,7 @@ set_source_files_properties(src/lib/pugixml/pugixml.cpp src/opds/socket_platform
 set_source_files_properties(src/lib/roaring/roaring.c PROPERTIES LANGUAGE CXX SKIP_PRECOMPILE_HEADERS ON)
 list(APPEND SRC_FILES ${SRC_FILES_RGLOB} ${LITREALM_CONVERT_SOURCES} ${LITREALM_VENDOR_SOURCES})
 
-set_source_files_properties(src/ui/MainFrame.cpp PROPERTIES
+set_source_files_properties(src/main.cpp src/ui/MainFrame.cpp PROPERTIES
     OBJECT_DEPENDS "${LITREALM_VERSION_STAMP}"
 )
 

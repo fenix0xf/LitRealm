@@ -622,6 +622,32 @@ namespace
                           "missing --opds-user value sets error");
             tests::expect(!litrealm::opds::parse_headless_args({"LitRealm", "--headless-opds", "/a.inpx", "--opds-port", "99999"}).error.empty(),
                           "out-of-range --opds-port sets error");
+
+            // Help, version, and validation flags.
+            tests::expect(litrealm::opds::parse_headless_args({"LitRealm", "-h"}).show_help,
+                          "-h sets show_help");
+            tests::expect(litrealm::opds::parse_headless_args({"LitRealm", "--help"}).show_help,
+                          "--help sets show_help");
+            tests::expect(litrealm::opds::parse_headless_args({"LitRealm", "--headless-opds", "--help"}).show_help,
+                          "--headless-opds --help sets show_help without consuming --help as path");
+            tests::expect(litrealm::opds::parse_headless_args({"LitRealm", "-v"}).show_version,
+                          "-v sets show_version");
+            tests::expect(litrealm::opds::parse_headless_args({"LitRealm", "--version"}).show_version,
+                          "--version sets show_version");
+            tests::expect(!litrealm::opds::parse_headless_args({"LitRealm", "--opds-port", "8085"}).error.empty(),
+                          "--opds-port without --headless-opds sets error");
+            tests::expect(!litrealm::opds::parse_headless_args({"LitRealm", "--headless-opds", "/a.inpx", "--unknown"}).error.empty(),
+                          "unknown option in headless mode sets error");
+
+            const auto help = litrealm::opds::format_cli_help("LitRealm", "1.1", "abc1234");
+            tests::expect(help.find("--headless-opds") != std::string::npos
+                              && help.find("--opds-host") != std::string::npos
+                              && help.find("--opds-port") != std::string::npos
+                              && help.find("--opds-user") != std::string::npos
+                              && help.find("--opds-pass") != std::string::npos
+                              && help.find("--help") != std::string::npos
+                              && help.find("--version") != std::string::npos,
+                          "CLI help documents headless OPDS and all OPDS options");
         }
     }};
 }

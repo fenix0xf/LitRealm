@@ -82,19 +82,40 @@ namespace litrealm::opds
     headless_options parse_headless_args(const std::vector<std::string>& args)
     {
         headless_options opts;
+        bool             saw_opds_option = false;
+        bool             after_dashdash  = false;
+
         for (size_t i = 1; i < args.size(); ++i)
         {
             const std::string_view arg = args[i];
-            if (arg == "--headless-opds")
+            if (!after_dashdash && arg == "--")
+            {
+                after_dashdash = true;
+                continue;
+            }
+            if (!after_dashdash && (arg == "-h" || arg == "--help" || arg == "-?"))
+            {
+                opts.show_help = true;
+                opts.error.clear();
+                return opts;
+            }
+            if (!after_dashdash && (arg == "-v" || arg == "--version"))
+            {
+                opts.show_version = true;
+                opts.error.clear();
+                return opts;
+            }
+            if (!after_dashdash && arg == "--headless-opds")
             {
                 opts.enabled = true;
-                if (i + 1 < args.size() && !args[i + 1].starts_with("--"))
+                if (i + 1 < args.size() && !args[i + 1].starts_with('-'))
                 {
                     opts.inpx_path = litrealm::path_from_utf8(args[++i]);
                 }
             }
-            else if (arg == "--opds-host")
+            else if (!after_dashdash && arg == "--opds-host")
             {
+                saw_opds_option = true;
                 if (i + 1 >= args.size())
                 {
                     opts.error = "missing value for --opds-host";
@@ -102,8 +123,9 @@ namespace litrealm::opds
                 }
                 opts.host = args[++i];
             }
-            else if (arg == "--opds-port")
+            else if (!after_dashdash && arg == "--opds-port")
             {
+                saw_opds_option = true;
                 if (i + 1 >= args.size())
                 {
                     opts.error = "missing value for --opds-port";
@@ -119,8 +141,9 @@ namespace litrealm::opds
                 }
                 opts.port = p;
             }
-            else if (arg == "--opds-user")
+            else if (!after_dashdash && arg == "--opds-user")
             {
+                saw_opds_option = true;
                 if (i + 1 >= args.size())
                 {
                     opts.error = "missing value for --opds-user";
@@ -128,8 +151,9 @@ namespace litrealm::opds
                 }
                 opts.user = args[++i];
             }
-            else if (arg == "--opds-pass")
+            else if (!after_dashdash && arg == "--opds-pass")
             {
+                saw_opds_option = true;
                 if (i + 1 >= args.size())
                 {
                     opts.error = "missing value for --opds-pass";
@@ -137,12 +161,66 @@ namespace litrealm::opds
                 }
                 opts.pass = args[++i];
             }
-            else if (opts.enabled && opts.inpx_path.empty() && !arg.starts_with("--"))
+            else if (!after_dashdash && arg.starts_with('-'))
+            {
+                if (opts.enabled)
+                {
+                    opts.error = std::format("unknown option: {}", arg);
+                    return opts;
+                }
+            }
+            else if (opts.enabled && opts.inpx_path.empty())
             {
                 opts.inpx_path = litrealm::path_from_utf8(arg);
             }
         }
+
+        if (saw_opds_option && !opts.enabled && opts.error.empty())
+        {
+            opts.error = "--opds-* options require --headless-opds";
+        }
         return opts;
+    }
+
+    std::string format_cli_help(const std::string_view program_name,
+                                const std::string_view version,
+                                const std::string_view git_revision)
+    {
+        const std::string_view prog = program_name.empty() ? "LitRealm" : program_name;
+        return std::format(
+            "LitRealm {} ({}) - Offline INPX book library browser and OPDS 1.2 server\n"
+            "\n"
+            "Usage:\n"
+            "  {} [library.inpx]\n"
+            "  {} --headless-opds <library.inpx> [OPDS options]\n"
+            "\n"
+            "General options:\n"
+            "  -h, --help                 Show this help message and exit\n"
+            "  -v, --version              Show version information and exit\n"
+            "  --verbose                  Enable verbose wxWidgets logging (GUI mode)\n"
+            "\n"
+            "Headless OPDS 1.2 server options (no GUI or display server required):\n"
+            "  --headless-opds <file>     Run OPDS 1.2 server in console mode for <file> (.inpx)\n"
+            "  --opds-host <addr>         Bind address (default: 0.0.0.0; 127.0.0.1 for local only)\n"
+            "  --opds-port <port>         TCP listen port (default: 8085; 0 for automatic port)\n"
+            "  --opds-user <user>         Username for HTTP Basic Auth (optional)\n"
+            "  --opds-pass <pass>         Password for HTTP Basic Auth (optional)\n"
+            "\n"
+            "Portable mode:\n"
+            "  Place LitRealm.ini or an empty 'portable' file next to the executable\n"
+            "  to store settings, index caches, and user_library.json locally.\n"
+            "\n"
+            "Examples:\n"
+            "  {} /path/to/library.inpx\n"
+            "  {} --headless-opds /path/to/library.inpx --opds-port 8085\n"
+            "  {} --headless-opds /path/to/library.inpx --opds-host 127.0.0.1 --opds-user reader --opds-pass secret\n",
+            version,
+            git_revision,
+            prog,
+            prog,
+            prog,
+            prog,
+            prog);
     }
 
     opds_server::opds_server() = default;

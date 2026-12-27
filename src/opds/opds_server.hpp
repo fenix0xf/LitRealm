@@ -48,6 +48,8 @@ namespace litrealm::opds
 
     struct headless_options
     {
+        bool                  show_help{};
+        bool                  show_version{};
         bool                  enabled{};
         std::filesystem::path inpx_path;
         std::string           host{"0.0.0.0"};
@@ -58,6 +60,9 @@ namespace litrealm::opds
     };
 
     [[nodiscard]] headless_options parse_headless_args(const std::vector<std::string>& args);
+    [[nodiscard]] std::string      format_cli_help(std::string_view program_name,
+                                                   std::string_view version,
+                                                   std::string_view git_revision);
 
     class opds_server
     {
