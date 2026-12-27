@@ -15,6 +15,10 @@ namespace ui
         std::filesystem::path data_dir;
     };
 
+    // Resolves the runtime assets directory: prefers `<exe_dir>/assets` (standalone/portable/build),
+    // and on non-Windows falls back to `<exe_dir>/../share/litrealm/assets` (standard FHS install).
+    [[nodiscard]] std::filesystem::path resolve_assets_dir(const std::filesystem::path& exe_dir);
+
     // Pure path resolution helper (testable without wxApp initialization).
     // Switches to portable mode when `<exe_dir>/LitRealm.ini` or `<exe_dir>/portable` exists.
     [[nodiscard]] app_paths resolve_app_paths(const std::filesystem::path& exe_dir,

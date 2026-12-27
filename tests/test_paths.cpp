@@ -91,6 +91,36 @@ namespace
             tests::expect(content == "new-content", "target has new content");
         }
 
+        // 5. Runtime assets directory resolution (local preferred, FHS fallback on non-Windows).
+        {
+            const auto prefix     = base / "fhs_prefix";
+            const auto bin_dir    = prefix / "bin";
+            const auto fhs_assets = prefix / "share" / "litrealm" / "assets";
+            std::filesystem::create_directories(bin_dir, ec);
+
+            // Neither exists -> defaults to `<exe_dir>/assets`.
+            tests::expect(ui::resolve_assets_dir(bin_dir) == bin_dir / "assets",
+                          "resolve_assets_dir falls back to <exe_dir>/assets when missing");
+
+            // Only FHS share/litrealm/assets exists.
+            std::filesystem::create_directories(fhs_assets, ec);
+#ifdef _WIN32
+            tests::expect(ui::resolve_assets_dir(bin_dir) == bin_dir / "assets",
+                          "Windows keeps <exe_dir>/assets");
+#else
+            tests::expect(ui::resolve_assets_dir(bin_dir) == fhs_assets,
+                          "non-Windows falls back to <prefix>/share/litrealm/assets");
+            tests::expect(ui::resolve_assets_dir(bin_dir / "") == fhs_assets,
+                          "resolve_assets_dir handles trailing slash on exe_dir");
+#endif
+
+            // Local `<exe_dir>/assets` takes precedence over FHS share dir.
+            const auto local_assets = bin_dir / "assets";
+            std::filesystem::create_directories(local_assets, ec);
+            tests::expect(ui::resolve_assets_dir(bin_dir) == local_assets,
+                          "local <exe_dir>/assets overrides FHS share dir");
+        }
+
         std::filesystem::remove_all(base, ec);
     }
 

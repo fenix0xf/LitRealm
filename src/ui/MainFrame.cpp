@@ -580,7 +580,7 @@ namespace
         auto* top  = new wxBoxSizer(wxHORIZONTAL);
 
         const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
-        const auto       icon_path = ui::to_fs_path(executable.GetPath()) / "assets" / "LitRealm_128x128.png";
+        const auto       icon_path = ui::resolve_assets_dir(ui::to_fs_path(executable.GetPath())) / "LitRealm_128x128.png";
         {
             wxLogNull no_log;
             wxImage   img;
@@ -667,7 +667,7 @@ namespace ui
         const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
         {
             wxLogNull    no_log;
-            const auto   assets_dir = to_fs_path(executable.GetPath()) / "assets";
+            const auto   assets_dir = resolve_assets_dir(to_fs_path(executable.GetPath()));
             wxIconBundle icons;
 
             for (const int size : {16, 32, 48, 64, 128, 256})
@@ -3736,7 +3736,7 @@ namespace ui
         current.double_click  = m_double_click;
 
         const wxFileName executable{wxStandardPaths::Get().GetExecutablePath()};
-        const auto       i18n_dir = to_fs_path(executable.GetPath()) / "assets" / "i18n";
+        const auto       i18n_dir = resolve_assets_dir(to_fs_path(executable.GetPath())) / "i18n";
 
         SettingsDialog dialog{this, current, m_selected_book, i18n_dir};
         if (dialog.ShowModal() != wxID_OK)

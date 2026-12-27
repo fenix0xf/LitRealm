@@ -1,0 +1,57 @@
+# Maintainer: Alexander Kotikov <alexandr.kotikov@gmail.com>
+# Generated from packaging/arch/litrealm-bin/PKGBUILD.in by scripts/build-release.py.
+
+pkgname=litrealm-bin
+pkgver=@LITREALM_VERSION@
+pkgrel=1
+pkgdesc="Fast offline INPX book library browser, converter, and OPDS 1.2 server"
+arch=('x86_64')
+url="https://github.com/fenix0xf/LitRealm"
+license=('MIT')
+depends=(
+    'at-spi2-core'
+    'cairo'
+    'gdk-pixbuf2'
+    'glib2'
+    'glibc'
+    'gtk3'
+    'hicolor-icon-theme'
+    'libsm'
+    'libx11'
+    'libxkbcommon'
+    'pango'
+    'wayland'
+)
+provides=('litrealm')
+conflicts=('litrealm')
+options=('!strip' '!debug')
+source_x86_64=("https://github.com/fenix0xf/LitRealm/releases/download/v${pkgver}/LitRealm-${pkgver}-linux-x86_64.tar.gz")
+sha256sums_x86_64=('@LITREALM_LINUX_SHA256@')
+
+package() {
+    local _src="${srcdir}/LitRealm-${pkgver}-linux-x86_64"
+
+    install -Dm755 "${_src}/LitRealm" "${pkgdir}/usr/bin/LitRealm"
+    ln -s LitRealm "${pkgdir}/usr/bin/litrealm"
+
+    local _size
+    for _size in 16 32 48 64 128 256; do
+        install -Dm644 "${_src}/assets/LitRealm_${_size}x${_size}.png" \
+            "${pkgdir}/usr/share/litrealm/assets/LitRealm_${_size}x${_size}.png"
+        install -Dm644 "${_src}/assets/LitRealm_${_size}x${_size}.png" \
+            "${pkgdir}/usr/share/icons/hicolor/${_size}x${_size}/apps/LitRealm.png"
+    done
+
+    local _mo _rel
+    while IFS= read -r -d '' _mo; do
+        _rel="${_mo#"${_src}/assets/i18n/"}"
+        install -Dm644 "${_mo}" "${pkgdir}/usr/share/litrealm/assets/i18n/${_rel}"
+    done < <(find "${_src}/assets/i18n" -type f -name '*.mo' -print0 | LC_ALL=C sort -z)
+
+    install -Dm644 "${_src}/assets/LitRealm.desktop" \
+        "${pkgdir}/usr/share/applications/LitRealm.desktop"
+    install -Dm644 "${_src}/LICENSE.md" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.md"
+    install -Dm644 "${_src}/README.md" \
+        "${pkgdir}/usr/share/doc/${pkgname}/README.md"
+}

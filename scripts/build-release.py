@@ -21,11 +21,13 @@ WIN64_PRESET = "win64-release"
 LINUX_BUILD_DIR = "cmake-build-linux-release"
 WIN64_BUILD_DIR = "cmake-build-win64-release"
 OUTPUT_ROOT_NAME = "cmake-build-releases"
+PKGBUILD_TEMPLATE_REL = Path("packaging") / "arch" / "litrealm-bin" / "PKGBUILD.in"
 
 VERSION_RE = re.compile(
     r"project\s*\(\s*LitRealm\b[^)]*\bVERSION\s+([0-9]+(?:\.[0-9]+)*)",
     re.DOTALL,
 )
+PLACEHOLDER_RE = re.compile(r"@LITREALM_[A-Z0-9_]+@")
 
 
 class ReleaseError(RuntimeError):
@@ -367,6 +369,31 @@ def verify_7z(
         raise ReleaseError(f"contents mismatch inside {archive_path.name}")
 
 
+def render_arch_pkgbuild(repo_root: Path, version: str, linux_sha256: str, output_path: Path) -> None:
+    template_path = repo_root / PKGBUILD_TEMPLATE_REL
+    if not template_path.is_file():
+        raise ReleaseError(f"missing Arch PKGBUILD template: {template_path}")
+
+    template = template_path.read_text(encoding="utf-8")
+    for token in ("@LITREALM_VERSION@", "@LITREALM_LINUX_SHA256@"):
+        if token not in template:
+            raise ReleaseError(f"{template_path} is missing required placeholder {token}")
+
+    rendered = (
+        template.replace("@LITREALM_VERSION@", version)
+        .replace("@LITREALM_LINUX_SHA256@", linux_sha256)
+    )
+    if match := PLACEHOLDER_RE.search(rendered):
+        raise ReleaseError(f"unresolved placeholder {match.group(0)} in rendered PKGBUILD")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(rendered, encoding="utf-8")
+    os.chmod(output_path, 0o644)
+
+    if bash := shutil.which("bash"):
+        run_cmd([bash, "-n", str(output_path)], cwd=output_path.parent, capture=True)
+
+
 def package_releases(
     repo_root: Path,
     version: str,
@@ -404,21 +431,34 @@ def package_releases(
         verify_tar_gz(linux_archive_tmp, linux_bundle.name, linux_hashes)
         verify_7z(win64_archive_tmp, seven_zip, win64_bundle.name, win64_hashes, verify_dir)
 
+        linux_sha256 = sha256_file(linux_archive_tmp)
+        win64_sha256 = sha256_file(win64_archive_tmp)
+
+        print("==> Generating Arch Linux PKGBUILD")
+        pkgbuild_tmp = tmp_path / "PKGBUILD"
+        render_arch_pkgbuild(repo_root, version, linux_sha256, pkgbuild_tmp)
+
+        sums_tmp = tmp_path / "SHA256SUMS.txt"
+        sums_tmp.write_text(
+            f"{linux_sha256}  {linux_archive_tmp.name}\n{win64_sha256}  {win64_archive_tmp.name}\n",
+            encoding="utf-8",
+        )
+        os.chmod(sums_tmp, 0o644)
+
         linux_archive = version_dir / linux_archive_tmp.name
         win64_archive = version_dir / win64_archive_tmp.name
-        existing = [p.name for p in (linux_archive, win64_archive, version_dir / "SHA256SUMS.txt") if p.exists()]
+        sums_path = version_dir / "SHA256SUMS.txt"
+        pkgbuild_path = version_dir / "PKGBUILD"
+        existing = [p.name for p in (linux_archive, win64_archive, sums_path, pkgbuild_path) if p.exists()]
         if existing:
             print(f"note: overwriting existing artifact(s) in {version_dir.relative_to(repo_root)}: {', '.join(existing)}")
 
         shutil.move(str(linux_archive_tmp), str(linux_archive))
         shutil.move(str(win64_archive_tmp), str(win64_archive))
+        shutil.move(str(sums_tmp), str(sums_path))
+        shutil.move(str(pkgbuild_tmp), str(pkgbuild_path))
 
-    archives = [linux_archive, win64_archive]
-    checksums: list[tuple[Path, str]] = [(archive, sha256_file(archive)) for archive in archives]
-    sums_path = version_dir / "SHA256SUMS.txt"
-    sums_content = "".join(f"{digest}  {archive.name}\n" for archive, digest in checksums)
-    sums_path.write_text(sums_content, encoding="utf-8")
-
+    checksums: list[tuple[Path, str]] = [(linux_archive, linux_sha256), (win64_archive, win64_sha256)]
     return version_dir, checksums
 
 
@@ -465,6 +505,8 @@ def main(argv: list[str] | None = None) -> int:
     short_hash, tags = check_head_tag(repo_root)
     version = parse_cmake_version(repo_root / "CMakeLists.txt")
     languages = expected_languages(repo_root)
+    if not (repo_root / PKGBUILD_TEMPLATE_REL).is_file():
+        raise ReleaseError(f"missing Arch PKGBUILD template: {repo_root / PKGBUILD_TEMPLATE_REL}")
 
     print(f"Release version : {version}")
     print(f"HEAD commit     : {short_hash}")
@@ -503,6 +545,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {archive.name} ({archive.stat().st_size} bytes, {size_mib:.2f} MiB)")
         print(f"    SHA-256: {digest}")
     print(f"  SHA256SUMS.txt: {(output_dir / 'SHA256SUMS.txt').relative_to(repo_root)}")
+    print(f"  PKGBUILD      : {(output_dir / 'PKGBUILD').relative_to(repo_root)}")
     return 0
 
 

@@ -137,9 +137,18 @@ all UI translation catalogs are compiled), `7z`, the Linux GCC/GTK 3 and
 MinGW-w64 toolchains (`gcc`/`g++`/`windres`), and `ctest` + `wine`/`wine64`
 (unless `--skip-tests` is passed). Output files
 (`LitRealm-<version>-linux-x86_64.tar.gz`,
-`LitRealm-<version>-windows-x86_64.7z`, and `SHA256SUMS.txt`) are written to
-the gitignored `cmake-build-releases/<version>/` directory (optional flags:
+`LitRealm-<version>-windows-x86_64.7z`, `SHA256SUMS.txt`, and an Arch Linux
+`PKGBUILD` rendered from `packaging/arch/litrealm-bin/PKGBUILD.in`) are written
+to the gitignored `cmake-build-releases/<version>/` directory (optional flags:
 `--clean`, `--skip-tests`, `-j/--jobs`).
+
+On Arch Linux, install the packaged `litrealm-bin` release directly from that
+output directory (reuses the local `.tar.gz` and verifies its SHA-256):
+
+```sh
+cd cmake-build-releases/<version>
+makepkg -si
+```
 
 ## Run
 

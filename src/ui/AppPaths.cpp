@@ -56,6 +56,42 @@ namespace ui
         bool      g_paths_initialized{};
     }
 
+    std::filesystem::path resolve_assets_dir(const std::filesystem::path& exe_dir)
+    {
+        if (exe_dir.empty())
+        {
+            return std::filesystem::path{"assets"};
+        }
+
+        std::error_code ec;
+        const auto      local_assets = exe_dir / "assets";
+        if (std::filesystem::is_directory(local_assets, ec) && !ec)
+        {
+            return local_assets;
+        }
+
+#ifndef _WIN32
+        // Standard FHS install layout: <prefix>/bin/LitRealm -> <prefix>/share/litrealm/assets.
+        auto normalized = exe_dir.lexically_normal();
+        if (!normalized.has_filename() && normalized != normalized.root_path())
+        {
+            normalized = normalized.parent_path();
+        }
+        const auto parent = normalized.parent_path();
+        if (!parent.empty())
+        {
+            ec.clear();
+            const auto fhs_assets = parent / "share" / "litrealm" / "assets";
+            if (std::filesystem::is_directory(fhs_assets, ec) && !ec)
+            {
+                return fhs_assets;
+            }
+        }
+#endif
+
+        return local_assets;
+    }
+
     app_paths resolve_app_paths(const std::filesystem::path& exe_dir,
                                 const std::filesystem::path& standard_cache_root,
                                 const std::filesystem::path& standard_data_root)

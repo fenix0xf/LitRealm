@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.1)
 
-project(LitRealm VERSION 1.1 LANGUAGES C CXX)
+project(LitRealm VERSION 1.1.1 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -226,19 +226,21 @@ else ()
     endif ()
 
     include(GNUInstallDirs)
+    set(LITREALM_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/litrealm")
     install(TARGETS ${TARGET_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets"
-            DESTINATION "${CMAKE_INSTALL_BINDIR}"
-            PATTERN "*.mo" EXCLUDE)
-    install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm.desktop"
-            DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
-            COMPONENT desktop)
     foreach (icon_size 16 32 48 64 128 256)
+        install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm_${icon_size}x${icon_size}.png"
+                DESTINATION "${LITREALM_INSTALL_DATADIR}/assets")
         install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm_${icon_size}x${icon_size}.png"
                 DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${icon_size}x${icon_size}/apps"
                 RENAME "LitRealm.png"
                 COMPONENT desktop)
     endforeach ()
+    install(FILES "${CMAKE_SOURCE_DIR}/assets/LitRealm.desktop"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+            COMPONENT desktop)
+    install(FILES "${CMAKE_SOURCE_DIR}/LICENSE.md"
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/litrealm")
 endif ()
 
 
@@ -278,9 +280,12 @@ if (MSGFMT_EXECUTABLE)
     add_dependencies(${TARGET_NAME} translations)
 
     if (NOT WIN32)
-        install(DIRECTORY "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets/i18n"
-                DESTINATION "${CMAKE_INSTALL_BINDIR}/assets"
-                FILES_MATCHING PATTERN "*.mo")
+        foreach (po_file IN LISTS PO_FILES)
+            file(RELATIVE_PATH po_rel "${CMAKE_SOURCE_DIR}/assets/i18n" "${po_file}")
+            get_filename_component(po_dir "${po_rel}" DIRECTORY)
+            install(FILES "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets/i18n/${po_dir}/litrealm.mo"
+                    DESTINATION "${LITREALM_INSTALL_DATADIR}/assets/i18n/${po_dir}")
+        endforeach ()
     endif ()
 else ()
     message(STATUS "msgfmt has not been found. UI translations will not be compiled.")

@@ -128,7 +128,7 @@ namespace detail
         {
             config->Read("ui/language", &language);
         }
-        (void)ui::init_i18n({exe_dir / "assets" / "i18n", language.ToStdString(wxConvUTF8)});
+        (void)ui::init_i18n({ui::resolve_assets_dir(exe_dir) / "i18n", language.ToStdString(wxConvUTF8)});
 
         std::error_code ec;
         auto            abs_path = std::filesystem::absolute(opts.inpx_path, ec);
@@ -334,7 +334,7 @@ public:
 
             ui::apply_app_appearance(ui::parse_theme_mode(theme_key.ToStdString(wxConvUTF8)));
 
-            const auto        assets_dir          = exe_dir / "assets";
+            const auto        assets_dir          = ui::resolve_assets_dir(exe_dir);
             const std::string configured_language = language.ToStdString(wxConvUTF8);
             const auto        i18n                = ui::init_i18n({assets_dir / "i18n", configured_language});
 
